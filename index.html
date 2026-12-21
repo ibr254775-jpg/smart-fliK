@@ -175,19 +175,28 @@
                 <div><div id="modal-grade-badge" class="text-xs font-extrabold text-brand-blue"></div><h3 id="modal-subject-title" class="text-xl font-black"></h3></div>
                 <button onclick="closeLessonModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
             </div>
-            <div class="p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-8 space-y-4">
-                    <div id="video-player-wrapper" class="aspect-video rounded-2xl bg-slate-900 text-white flex items-center justify-center overflow-hidden"></div>
-                    <button id="mark-complete-btn" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800"></button>
-                    <div id="active-lesson-summary" class="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-800 text-sm font-medium"></div>
-                </div>
-                <div class="lg:col-span-4 space-y-3">
-                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
-                        <div class="flex justify-between text-xs font-extrabold mb-1.5"><span>الإنجاز</span><span id="modal-progress-text">0%</span></div>
-                        <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div id="modal-progress-bar" class="h-full bg-brand-blue w-0"></div></div>
+            <div class="flex flex-wrap gap-2 px-6 pt-4">
+                <button onclick="switchSubjectTab('videos')" id="subtab-videos" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">🎬 الدروس</button>
+                <button onclick="switchSubjectTab('materials')" id="subtab-materials" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800">📄 الورق والملخصات</button>
+                <button onclick="switchSubjectTab('assignments')" id="subtab-assignments" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800">📝 الواجبات والاختبارات</button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">
+                <div id="subject-tab-videos" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div id="video-player-wrapper" class="aspect-video rounded-2xl bg-slate-900 text-white flex items-center justify-center overflow-hidden"></div>
+                        <button id="mark-complete-btn" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800"></button>
+                        <div id="active-lesson-summary" class="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-800 text-sm font-medium"></div>
                     </div>
-                    <div id="modal-lessons-list" class="space-y-2 max-h-[320px] overflow-y-auto"></div>
+                    <div class="lg:col-span-4 space-y-3">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                            <div class="flex justify-between text-xs font-extrabold mb-1.5"><span>الإنجاز</span><span id="modal-progress-text">0%</span></div>
+                            <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div id="modal-progress-bar" class="h-full bg-brand-blue w-0"></div></div>
+                        </div>
+                        <div id="modal-lessons-list" class="space-y-2 max-h-[320px] overflow-y-auto"></div>
+                    </div>
                 </div>
+                <div id="subject-tab-materials" class="hidden space-y-3"></div>
+                <div id="subject-tab-assignments" class="hidden space-y-4"></div>
             </div>
         </div>
     </div>
@@ -220,6 +229,8 @@
             </div>
             <div class="flex flex-wrap gap-2 p-3 bg-slate-100 dark:bg-slate-800">
                 <button data-admin-tab="videos" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">الفيديوهات</button>
+                <button data-admin-tab="materials" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الورق والملخصات</button>
+                <button data-admin-tab="assignments" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الواجبات والاختبارات</button>
                 <button data-admin-tab="settings" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">النصوص</button>
                 <button data-admin-tab="prices" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الأسعار</button>
                 <button data-admin-tab="students" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الطلاب</button>
@@ -238,6 +249,58 @@
                     </form>
                     <div id="adm-lessons-list" class="space-y-2"></div>
                 </div>
+
+                <div id="admin-tab-materials" class="admin-tab-content hidden space-y-4">
+                    <form id="admin-add-material-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
+                        <select id="mat-grade" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
+                        <select id="mat-subject" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
+                        <select id="mat-access" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"><option value="free">مجاني</option><option value="paid">للمشتركين</option></select>
+                        <input id="mat-title" type="text" required placeholder="عنوان المذكرة أو الورقة (مثلاً: ملخص الوحدة الأولى PDF)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
+                        <input id="mat-url" type="url" required placeholder="رابط الملف (Google Drive أو رابط PDF مباشر)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm text-left" dir="ltr">
+                        <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">إضافة الورقة / الملخص</button>
+                    </form>
+                    <div id="adm-materials-list" class="space-y-2"></div>
+                </div>
+
+                <div id="admin-tab-assignments" class="admin-tab-content hidden space-y-4">
+                    <form id="admin-add-assignment-form" class="space-y-3 bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <select id="asg-grade" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
+                            <select id="asg-subject" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
+                            <select id="asg-type" onchange="toggleQuizBuilder()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm">
+                                <option value="homework">واجب</option>
+                                <option value="quiz">اختبار إلكتروني</option>
+                            </select>
+                        </div>
+                        <input id="asg-title" type="text" required placeholder="عنوان الواجب أو الاختبار" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
+                        <textarea id="asg-desc" rows="2" placeholder="تفاصيل الواجب أو رابط الحل / التعليمات..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm"></textarea>
+
+                        <div id="quiz-builder-box" class="hidden space-y-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-xs font-black text-brand-blue">إضافة سؤال للاختبار (اختيار من متعدد)</div>
+                            <input id="qb-q" type="text" placeholder="اكتب السؤال هنا..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input id="qb-o0" type="text" placeholder="الاختيار 1" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
+                                <input id="qb-o1" type="text" placeholder="الاختيار 2" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
+                                <input id="qb-o2" type="text" placeholder="الاختيار 3" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
+                                <input id="qb-o3" type="text" placeholder="الاختيار 4" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="qb-ans" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold text-xs">
+                                    <option value="0">الإجابة الصحيحة: الاختيار 1</option>
+                                    <option value="1">الإجابة الصحيحة: الاختيار 2</option>
+                                    <option value="2">الإجابة الصحيحة: الاختيار 3</option>
+                                    <option value="3">الإجابة الصحيحة: الاختيار 4</option>
+                                </select>
+                                <button type="button" onclick="addQuestionToDraft()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">+ إضافة السؤال</button>
+                            </div>
+                            <div id="qb-draft-list" class="space-y-1.5 text-xs font-bold"></div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">نشر الواجب / الاختبار</button>
+                    </form>
+                    <div id="adm-assignments-list" class="space-y-2"></div>
+                </div>
+
                 <div id="admin-tab-settings" class="admin-tab-content hidden">
                     <form id="admin-settings-form" class="space-y-3 max-w-2xl">
                         <input id="set-brand-title" type="text" placeholder="اسم المنصة" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm font-bold">
@@ -300,8 +363,11 @@
 
         let settings = JSON.parse(localStorage.getItem('sf_settings') || 'null') || structuredClone(DEFAULT_SETTINGS);
         let lessons = [];
+        let materials = [];
+        let assignments = [];
         let students = [];
         let completedLessons = [];
+        let draftQuestions = [];
         let currentStudentId = localStorage.getItem('sf_current_student') || null;
         let activeGrade = "الصف الثالث الإعدادي";
         let currentModalSubject = null, currentModalLessonId = null;
@@ -331,12 +397,14 @@
             badge.textContent = reasonText;
             badge.className = "text-[10px] font-bold text-amber-600";
             lessons = JSON.parse(localStorage.getItem('sf_lessons') || '[]');
+            materials = JSON.parse(localStorage.getItem('sf_materials') || '[]');
+            assignments = JSON.parse(localStorage.getItem('sf_assignments') || '[]');
             students = JSON.parse(localStorage.getItem('sf_students') || '[]');
             completedLessons = JSON.parse(localStorage.getItem('sf_completed') || '[]');
         }
 
         // ==========================================
-        // 2. Supabase Data Layer (Lessons, Students, Settings, Progress)
+        // 2. Supabase Data Layer
         // ==========================================
         async function loadAllData() {
             const badge = document.getElementById('db-status-badge');
@@ -346,10 +414,12 @@
                 return;
             }
 
-            const [setRes, lesRes, stuRes] = await Promise.all([
+            const [setRes, lesRes, stuRes, matRes, asgRes] = await Promise.all([
                 sb.from('platform_settings').select('data').eq('id', 'main').maybeSingle(),
                 sb.from('lessons').select('*').order('created_at', { ascending: false }),
-                sb.from('students').select('id, name, phone, grade, subscribed, subscription_plan, subscription_expires_at, created_at').order('created_at', { ascending: false })
+                sb.from('students').select('id, name, phone, grade, subscribed, subscription_plan, subscription_expires_at, created_at').order('created_at', { ascending: false }),
+                sb.from('materials').select('*').order('created_at', { ascending: false }),
+                sb.from('assignments').select('*').order('created_at', { ascending: false })
             ]);
 
             const authFailed = [setRes.error, lesRes.error, stuRes.error].some(e => e && (e.status === 401 || /401|jwt|api key|unauthorized/i.test(e.message || '')));
@@ -372,6 +442,13 @@
                 title: r.title, duration: r.duration, videoUrl: r.video_url, summary: r.summary
             }));
             students = stuRes.data || [];
+            materials = (matRes.data || []).map(r => ({
+                id: r.id, grade: r.grade, subject: r.subject, title: r.title, fileUrl: r.file_url, access: r.access
+            }));
+            assignments = (asgRes.data || []).map(r => ({
+                id: r.id, grade: r.grade, subject: r.subject, type: r.type, title: r.title,
+                description: r.description || '', questions: Array.isArray(r.questions) ? r.questions : []
+            }));
 
             if (currentStudentId) await loadStudentProgress(currentStudentId);
             updateStats(); applySettings(); renderNavAuth(); renderSubjects();
@@ -388,10 +465,9 @@
             localStorage.setItem('sf_settings', JSON.stringify(settings));
             if (sb) {
                 const { error } = await sb.from('platform_settings').upsert({ id: 'main', data: settings, updated_at: new Date().toISOString() });
-                if (error) return showToast('تعذر حفظ الإعدادات في Supabase: ' + error.message, 'error');
+                if (error) return showToast('تعذر حفظ الإعدادات: ' + error.message, 'error');
             }
-            applySettings();
-            showToast('تم حفظ الإعدادات');
+            applySettings(); showToast('تم حفظ الإعدادات');
         }
 
         async function addLessonToDb(payload) {
@@ -406,8 +482,7 @@
                 lessons.unshift({ id: 'l_' + Date.now(), ...payload });
                 localStorage.setItem('sf_lessons', JSON.stringify(lessons));
             }
-            updateStats(); renderSubjects(); renderAdminLists();
-            showToast('تم نشر الدرس');
+            updateStats(); renderSubjects(); renderAdminLists(); showToast('تم نشر الدرس');
         }
 
         async function deleteLessonFromDb(id) {
@@ -418,8 +493,56 @@
             lessons = lessons.filter(l => l.id !== id);
             completedLessons = completedLessons.filter(x => x !== id);
             if (!sb) localStorage.setItem('sf_lessons', JSON.stringify(lessons));
-            updateStats(); renderSubjects(); renderAdminLists();
-            showToast('تم حذف الدرس', 'info');
+            updateStats(); renderSubjects(); renderAdminLists(); showToast('تم حذف الدرس', 'info');
+        }
+
+        async function addMaterialToDb(payload) {
+            if (sb) {
+                const { data, error } = await sb.from('materials').insert({
+                    grade: payload.grade, subject: payload.subject, title: payload.title, file_url: payload.fileUrl, access: payload.access
+                }).select().single();
+                if (error) return showToast('خطأ أثناء إضافة الورقة: ' + error.message, 'error');
+                materials.unshift({ id: data.id, grade: data.grade, subject: data.subject, title: data.title, fileUrl: data.file_url, access: data.access });
+            } else {
+                materials.unshift({ id: 'm_' + Date.now(), ...payload });
+                localStorage.setItem('sf_materials', JSON.stringify(materials));
+            }
+            renderAdminLists(); showToast('تم إضافة الورقة / الملخص');
+        }
+
+        async function deleteMaterialFromDb(id) {
+            if (sb) {
+                const { error } = await sb.from('materials').delete().eq('id', id);
+                if (error) return showToast('تعذر حذف الورقة: ' + error.message, 'error');
+            }
+            materials = materials.filter(m => m.id !== id);
+            if (!sb) localStorage.setItem('sf_materials', JSON.stringify(materials));
+            renderAdminLists(); showToast('تم حذف الورقة', 'info');
+        }
+
+        async function addAssignmentToDb(payload) {
+            if (sb) {
+                const { data, error } = await sb.from('assignments').insert({
+                    grade: payload.grade, subject: payload.subject, type: payload.type,
+                    title: payload.title, description: payload.description, questions: payload.questions
+                }).select().single();
+                if (error) return showToast('خطأ أثناء النشر: ' + error.message, 'error');
+                assignments.unshift({ id: data.id, grade: data.grade, subject: data.subject, type: data.type, title: data.title, description: data.description || '', questions: data.questions || [] });
+            } else {
+                assignments.unshift({ id: 'a_' + Date.now(), ...payload });
+                localStorage.setItem('sf_assignments', JSON.stringify(assignments));
+            }
+            renderAdminLists(); showToast('تم نشر الواجب / الاختبار');
+        }
+
+        async function deleteAssignmentFromDb(id) {
+            if (sb) {
+                const { error } = await sb.from('assignments').delete().eq('id', id);
+                if (error) return showToast('تعذر الحذف: ' + error.message, 'error');
+            }
+            assignments = assignments.filter(a => a.id !== id);
+            if (!sb) localStorage.setItem('sf_assignments', JSON.stringify(assignments));
+            renderAdminLists(); showToast('تم الحذف', 'info');
         }
 
         async function toggleStudentSubDb(id) {
@@ -431,8 +554,7 @@
                 const { error } = await sb.from('students').update({ subscribed: nextVal, subscription_plan: nextVal ? 'monthly' : null, subscription_expires_at: expiresAt }).eq('id', id);
                 if (error) return showToast('تعذر تحديث الاشتراك: ' + error.message, 'error');
             }
-            st.subscribed = nextVal;
-            st.subscription_expires_at = expiresAt;
+            st.subscribed = nextVal; st.subscription_expires_at = expiresAt;
             renderAdminLists(); renderNavAuth();
             showToast(nextVal ? `تم تفعيل اشتراك ${st.name}` : `تم إلغاء اشتراك ${st.name}`, 'info');
         }
@@ -504,8 +626,8 @@
         }
         function clearSearch() { document.getElementById('search-input').value=''; document.getElementById('search-results-box').classList.add('hidden'); document.getElementById('clear-search-btn').classList.add('hidden'); }
         function populateSelects() {
-            ['reg-grade','login-grade','adm-grade'].forEach(id => { document.getElementById(id).innerHTML = GRADES.map(g => `<option value="${g}" ${g===activeGrade?'selected':''}>${g}</option>`).join(''); });
-            document.getElementById('adm-subject').innerHTML = Object.keys(SUBJECT_META).map(s => `<option value="${s}">${s}</option>`).join('');
+            ['reg-grade','login-grade','adm-grade','mat-grade','asg-grade'].forEach(id => { document.getElementById(id).innerHTML = GRADES.map(g => `<option value="${g}" ${g===activeGrade?'selected':''}>${g}</option>`).join(''); });
+            ['adm-subject','mat-subject','asg-subject'].forEach(id => { document.getElementById(id).innerHTML = Object.keys(SUBJECT_META).map(s => `<option value="${s}">${s}</option>`).join(''); });
         }
         function renderGradeTabs() {
             const c = document.getElementById('grade-tabs'); c.innerHTML = '';
@@ -520,30 +642,118 @@
         function renderSubjects() {
             const grid = document.getElementById('subjects-grid'); grid.innerHTML = '';
             Object.keys(SUBJECT_META).forEach(sub => {
-                const m = SUBJECT_META[sub], list = lessons.filter(l => l.grade === activeGrade && l.subject === sub);
+                const m = SUBJECT_META[sub];
+                const list = lessons.filter(l => l.grade === activeGrade && l.subject === sub);
+                const matCount = materials.filter(x => x.grade === activeGrade && x.subject === sub).length;
+                const asgCount = assignments.filter(x => x.grade === activeGrade && x.subject === sub).length;
                 const pct = list.length ? Math.round((list.filter(l => completedLessons.includes(l.id)).length / list.length) * 100) : 0;
                 const card = document.createElement('div');
                 card.className = "bg-brand-surface dark:bg-slate-800/80 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 hover:border-brand-blue cursor-pointer";
-                card.innerHTML = `<div class="flex justify-between mb-4"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${m.color} text-white font-black flex items-center justify-center">${m.icon}</div><span class="text-xs font-extrabold text-slate-500">${list.length} دروس</span></div><h3 class="text-lg font-black">${escapeHtml(sub)}</h3><div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden my-3"><div class="h-full bg-brand-blue" style="width:${pct}%"></div></div><div class="text-xs font-extrabold text-brand-blue">دخول المادة ←</div>`;
+                card.innerHTML = `<div class="flex justify-between mb-4"><div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${m.color} text-white font-black flex items-center justify-center">${m.icon}</div><span class="text-xs font-extrabold text-slate-500">${list.length} دروس • ${matCount} ورق • ${asgCount} مهام</span></div><h3 class="text-lg font-black">${escapeHtml(sub)}</h3><div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden my-3"><div class="h-full bg-brand-blue" style="width:${pct}%"></div></div><div class="text-xs font-extrabold text-brand-blue">دخول المادة ←</div>`;
                 card.onclick = () => openLessonModal(sub);
                 grid.appendChild(card);
             });
         }
+
+        function switchSubjectTab(tab) {
+            ['videos','materials','assignments'].forEach(t => {
+                document.getElementById('subject-tab-'+t).classList.toggle('hidden', t !== tab);
+                document.getElementById('subtab-'+t).className = t === tab
+                    ? "px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white"
+                    : "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800";
+            });
+            if (tab === 'materials') renderSubjectMaterials();
+            if (tab === 'assignments') renderSubjectAssignments();
+        }
+
+        function isStudentSubActive() {
+            const st = getCurrentStudent();
+            return Boolean(st?.subscribed && (!st.subscription_expires_at || new Date(st.subscription_expires_at) > new Date()));
+        }
+
+        function renderSubjectMaterials() {
+            const box = document.getElementById('subject-tab-materials');
+            const list = materials.filter(m => m.grade === activeGrade && m.subject === currentModalSubject);
+            if (!list.length) { box.innerHTML = `<div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800 text-sm font-bold">لا توجد أوراق أو ملخصات مضافة لهذه المادة بعد.</div>`; return; }
+            const activeSub = isStudentSubActive();
+            box.innerHTML = list.map(m => {
+                const locked = m.access === 'paid' && !activeSub;
+                return `<div class="flex flex-wrap justify-between items-center gap-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <div class="font-bold text-sm">📄 ${escapeHtml(m.title)} ${m.access==='paid'?'<span class="text-xs text-amber-600">(للمشتركين)</span>':''}</div>
+                    ${locked
+                        ? `<a href="#pricing" onclick="closeLessonModal()" class="px-4 py-2 rounded-xl bg-brand-amber text-brand-navy font-black text-xs">اشترك للفتح</a>`
+                        : `<a href="${escapeHtml(m.fileUrl)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-brand-blue text-white font-black text-xs">فتح / تحميل</a>`}
+                </div>`;
+            }).join('');
+        }
+
+        function renderSubjectAssignments() {
+            const box = document.getElementById('subject-tab-assignments');
+            const list = assignments.filter(a => a.grade === activeGrade && a.subject === currentModalSubject);
+            if (!list.length) { box.innerHTML = `<div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800 text-sm font-bold">لا توجد واجبات أو اختبارات مضافة لهذه المادة بعد.</div>`; return; }
+            box.innerHTML = list.map(a => {
+                if (a.type === 'homework') {
+                    return `<div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 space-y-2">
+                        <div class="font-black text-sm">📝 واجب: ${escapeHtml(a.title)}</div>
+                        <div class="text-sm font-medium whitespace-pre-wrap">${escapeHtml(a.description || '—')}</div>
+                    </div>`;
+                }
+                const qsHtml = (a.questions || []).map((q, qi) => `
+                    <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div class="text-sm font-black">${qi+1}. ${escapeHtml(q.q)}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${(q.options || []).map((opt, oi) => `
+                                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-bold">
+                                    <input type="radio" name="asgq_${a.id}_${qi}" value="${oi}">
+                                    <span>${escapeHtml(opt)}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+                return `<div class="p-4 rounded-2xl border border-blue-200 dark:border-slate-700 bg-blue-50/40 dark:bg-slate-800 space-y-3">
+                    <div class="font-black text-sm text-brand-blue">🎯 اختبار: ${escapeHtml(a.title)}</div>
+                    ${a.description ? `<div class="text-xs font-bold">${escapeHtml(a.description)}</div>` : ''}
+                    ${qsHtml || `<div class="text-xs font-bold">لم يتم إضافة أسئلة بعد</div>`}
+                    ${(a.questions || []).length ? `<div class="flex items-center gap-3"><button onclick="gradeAssignmentQuiz('${a.id}')" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">تصحيح الاختبار</button><span id="asgres_${a.id}" class="text-sm font-black"></span></div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function gradeAssignmentQuiz(id) {
+            const a = assignments.find(x => x.id === id);
+            if (!a) return;
+            let score = 0;
+            (a.questions || []).forEach((q, qi) => {
+                const chosen = document.querySelector(`input[name="asgq_${id}_${qi}"]:checked`);
+                if (chosen && +chosen.value === +q.answer) score++;
+            });
+            const el = document.getElementById('asgres_' + id);
+            if (el) el.textContent = `نتيجتك: ${score} / ${a.questions.length}`;
+        }
+
         function openLessonModal(sub) {
             currentModalSubject = sub;
             const list = lessons.filter(l => l.grade === activeGrade && l.subject === sub);
             document.getElementById('modal-grade-badge').textContent = activeGrade;
             document.getElementById('modal-subject-title').textContent = sub;
-            if (!list.length) { document.getElementById('video-player-wrapper').innerHTML = `<div class="p-6 font-black">لا توجد دروس مضافة بعد</div>`; document.getElementById('active-lesson-summary').textContent = ""; document.getElementById('modal-lessons-list').innerHTML = ''; document.getElementById('mark-complete-btn').classList.add('hidden'); }
-            else { document.getElementById('mark-complete-btn').classList.remove('hidden'); currentModalLessonId = list[0].id; updateLessonModal(list); }
+            switchSubjectTab('videos');
+            if (!list.length) {
+                document.getElementById('video-player-wrapper').innerHTML = `<div class="p-6 font-black">لا توجد دروس مضافة بعد</div>`;
+                document.getElementById('active-lesson-summary').textContent = "";
+                document.getElementById('modal-lessons-list').innerHTML = '';
+                document.getElementById('mark-complete-btn').classList.add('hidden');
+            } else {
+                document.getElementById('mark-complete-btn').classList.remove('hidden');
+                currentModalLessonId = list[0].id;
+                updateLessonModal(list);
+            }
             openModal('lesson-modal');
         }
         function updateLessonModal(list) {
             const lesson = list.find(l => l.id === currentModalLessonId) || list[0];
             currentModalLessonId = lesson.id;
-            const st = getCurrentStudent();
-            const activeSub = st?.subscribed && (!st.subscription_expires_at || new Date(st.subscription_expires_at) > new Date());
-            const locked = lesson.access === 'paid' && !activeSub;
+            const locked = lesson.access === 'paid' && !isStudentSubActive();
             const wrap = document.getElementById('video-player-wrapper');
             if (locked) wrap.innerHTML = `<div class="p-6 text-center"><div class="font-black text-lg mb-2">🔒 هذا الدرس للمشتركين</div><a href="#pricing" onclick="closeLessonModal()" class="px-4 py-2 rounded-xl bg-brand-amber text-brand-navy font-black text-sm">عرض الباقات</a></div>`;
             else { const emb = getYouTubeEmbedUrl(lesson.videoUrl); wrap.innerHTML = emb ? `<iframe class="w-full h-full" src="${emb}" allowfullscreen></iframe>` : `<div class="p-6 font-black">${escapeHtml(lesson.title)}</div>`; }
@@ -595,9 +805,7 @@
                 if (error) return showToast('خطأ في الاتصال: ' + error.message, 'error');
                 if (!data) return showToast('بيانات الدخول غير صحيحة', 'error');
                 await sb.from('students').update({ grade }).eq('id', data.id);
-                data.grade = grade;
-                currentStudentId = data.id;
-                await loadStudentProgress(data.id);
+                data.grade = grade; currentStudentId = data.id; await loadStudentProgress(data.id);
             } else {
                 const st = students.find(s => s.phone === phone && s.password_hash === pwHash);
                 if (!st) return showToast('بيانات الدخول غير صحيحة', 'error');
@@ -621,6 +829,27 @@
             if (i === q.answer) { quizScore++; fb.className = "mt-3 p-3 rounded-2xl text-sm font-bold bg-emerald-50 text-emerald-700"; fb.textContent = "✓ صحيح — " + q.explanation; }
             else { fb.className = "mt-3 p-3 rounded-2xl text-sm font-bold bg-red-50 text-red-700"; fb.textContent = "✕ خطأ — " + q.explanation; }
             document.getElementById('nq').classList.remove('hidden');
+        }
+
+        // Quiz Builder (Admin)
+        function toggleQuizBuilder() {
+            const isQuiz = document.getElementById('asg-type').value === 'quiz';
+            document.getElementById('quiz-builder-box').classList.toggle('hidden', !isQuiz);
+        }
+        function addQuestionToDraft() {
+            const q = document.getElementById('qb-q').value.trim();
+            const options = [0,1,2,3].map(i => document.getElementById('qb-o'+i).value.trim());
+            const answer = +document.getElementById('qb-ans').value;
+            if (!q || options.some(o => !o)) return showToast('أكمل نص السؤال وجميع الاختيارات الأربعة', 'error');
+            draftQuestions.push({ q, options, answer });
+            document.getElementById('qb-q').value = '';
+            [0,1,2,3].forEach(i => document.getElementById('qb-o'+i).value = '');
+            renderDraftQuestions();
+        }
+        function renderDraftQuestions() {
+            document.getElementById('qb-draft-list').innerHTML = draftQuestions.map((dq, idx) =>
+                `<div class="flex justify-between items-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><span>${idx+1}. ${escapeHtml(dq.q)}</span><button type="button" onclick="draftQuestions.splice(${idx},1);renderDraftQuestions();" class="text-red-500">حذف</button></div>`
+            ).join('');
         }
 
         function openAdminPasswordModal() { document.getElementById('admin-pass-input').value = ''; openModal('admin-password-modal'); }
@@ -654,6 +883,31 @@
             await addLessonToDb({ grade: document.getElementById('adm-grade').value, subject: document.getElementById('adm-subject').value, access: document.getElementById('adm-access').value, title: document.getElementById('adm-title').value.trim(), duration: document.getElementById('adm-duration').value.trim() || '15:00', videoUrl: url, summary: document.getElementById('adm-summary').value.trim() });
             e.target.reset();
         };
+        document.getElementById('admin-add-material-form').onsubmit = async (e) => {
+            e.preventDefault();
+            await addMaterialToDb({
+                grade: document.getElementById('mat-grade').value,
+                subject: document.getElementById('mat-subject').value,
+                access: document.getElementById('mat-access').value,
+                title: document.getElementById('mat-title').value.trim(),
+                fileUrl: document.getElementById('mat-url').value.trim()
+            });
+            e.target.reset();
+        };
+        document.getElementById('admin-add-assignment-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const type = document.getElementById('asg-type').value;
+            if (type === 'quiz' && !draftQuestions.length) return showToast('أضف سؤالاً واحداً على الأقل للاختبار', 'error');
+            await addAssignmentToDb({
+                grade: document.getElementById('asg-grade').value,
+                subject: document.getElementById('asg-subject').value,
+                type,
+                title: document.getElementById('asg-title').value.trim(),
+                description: document.getElementById('asg-desc').value.trim(),
+                questions: type === 'quiz' ? [...draftQuestions] : []
+            });
+            draftQuestions = []; renderDraftQuestions(); e.target.reset(); toggleQuizBuilder();
+        };
         document.getElementById('admin-settings-form').onsubmit = async (e) => {
             e.preventDefault();
             await saveSettingsToDb({
@@ -680,6 +934,8 @@
         };
         function renderAdminLists() {
             document.getElementById('adm-lessons-list').innerHTML = lessons.map(l => `<div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold"><span>${escapeHtml(l.title)} — ${escapeHtml(l.subject)}</span><button onclick="deleteLessonFromDb('${l.id}')" class="text-red-500">حذف</button></div>`).join('');
+            document.getElementById('adm-materials-list').innerHTML = materials.map(m => `<div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold"><span>📄 ${escapeHtml(m.title)} — ${escapeHtml(m.subject)} (${escapeHtml(m.grade)})</span><button onclick="deleteMaterialFromDb('${m.id}')" class="text-red-500">حذف</button></div>`).join('');
+            document.getElementById('adm-assignments-list').innerHTML = assignments.map(a => `<div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold"><span>${a.type==='quiz'?'🎯':'📝'} ${escapeHtml(a.title)} — ${escapeHtml(a.subject)} (${escapeHtml(a.grade)})</span><button onclick="deleteAssignmentFromDb('${a.id}')" class="text-red-500">حذف</button></div>`).join('');
             document.getElementById('adm-students-list').innerHTML = students.map(s => `<div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold"><span>${escapeHtml(s.name)} (${escapeHtml(s.phone)})</span><button onclick="toggleStudentSubDb('${s.id}')" class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-700">${s.subscribed?'مفعل ✓':'تفعيل'}</button></div>`).join('');
         }
 
