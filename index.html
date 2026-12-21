@@ -16,7 +16,15 @@
                 extend: {
                     fontFamily: { cairo: ['Cairo', 'sans-serif'] },
                     colors: {
-                        brand: { blue: '#0066FF', cyan: '#00C2FF', amber: '#FFA500', navy: '#0B132B', surface: '#F4F7FC' }
+                        brand: {
+                            blue: '#0066FF',
+                            cyan: '#00C2FF',
+                            amber: '#FFA500',
+                            violet: '#7C3AED',
+                            emerald: '#10B981',
+                            navy: '#0B132B',
+                            surface: '#EEF4FF'
+                        }
                     }
                 }
             }
@@ -24,213 +32,280 @@
     </script>
     <style>
         body { font-family: 'Cairo', sans-serif; overflow-x: hidden; }
-        .gradient-text { background: linear-gradient(135deg, #0066FF 0%, #00C2FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .chess-sq { width: 100%; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; font-size: clamp(1.3rem, 3.2vw, 2.3rem); cursor: pointer; user-select: none; }
+        .gradient-text {
+            background: linear-gradient(135deg, #0066FF 0%, #00C2FF 55%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chess-sq {
+            width: 100%;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.3rem, 3.2vw, 2.3rem);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* 3D Colorful Logo Intro */
+        #intro-3d {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 30% 25%, #1d4ed8 0%, #0f172a 55%, #31105f 100%);
+            perspective: 1400px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #intro-3d.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .logo-3d-stage {
+            transform-style: preserve-3d;
+            animation: spin3d 3.4s cubic-bezier(.16, 1, .3, 1) forwards;
+        }
+        .logo-3d-card {
+            width: 154px;
+            height: 154px;
+            border-radius: 36px;
+            background: linear-gradient(145deg, rgba(0, 194, 255, 0.28), rgba(124, 58, 237, 0.26));
+            border: 2px solid rgba(255, 165, 0, 0.7);
+            box-shadow: 0 26px 65px rgba(0, 102, 255, 0.55), inset 0 0 28px rgba(0, 194, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @keyframes spin3d {
+            0% { transform: rotateY(-160deg) rotateX(18deg) scale(0.65); opacity: 0; }
+            45% { transform: rotateY(16deg) rotateX(-6deg) scale(1.05); opacity: 1; }
+            75% { transform: rotateY(-6deg) rotateX(3deg) scale(1); }
+            100% { transform: rotateY(0deg) rotateX(0deg) scale(1); opacity: 1; }
+        }
     </style>
 </head>
 <body class="bg-brand-surface text-brand-navy dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased">
 
-    <div id="toast-container" class="fixed bottom-5 left-5 z-[120] flex flex-col gap-3 pointer-events-none"></div>
-    <div id="announcement-banner" class="bg-brand-navy text-white text-center text-xs sm:text-sm font-bold py-2 px-4 hidden"><span id="announcement-text"></span></div>
+    <!-- 3D Colorful Channel Logo Intro -->
+    <div id="intro-3d">
+        <div class="logo-3d-stage">
+            <div class="logo-3d-card p-6">
+                <svg viewBox="0 0 120 120" fill="none" class="w-full h-full drop-shadow-[0_0_18px_rgba(0,194,255,0.85)]">
+                    <path d="M60 14C39.5 14 23 30.5 23 51C23 64.5 30.5 76.2 41.5 82.5V91C41.5 94 44 96.5 47 96.5H73C76 96.5 78.5 94 78.5 91V82.5C89.5 76.2 97 64.5 97 51C97 30.5 80.5 14 60 14Z" stroke="#00C2FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M30 78L53 45L61 59L90 18L72 68L57 54L30 78Z" fill="#FFA500"/>
+                </svg>
+            </div>
+        </div>
+        <div class="mt-6 text-3xl font-black text-white">تِكّة ذكاء <span class="text-brand-cyan">| Smart Flick</span></div>
+        <button onclick="hideIntro()" class="mt-6 px-5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-xs font-black border border-amber-300/40">تخطي</button>
+    </div>
 
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[120] flex flex-col gap-3 pointer-events-none"></div>
+    <div id="announcement-banner" class="bg-gradient-to-r from-brand-blue via-brand-violet to-sky-600 text-white text-center text-xs sm:text-sm font-extrabold py-2.5 px-4 hidden">
+        <span id="announcement-text"></span>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-blue-100 dark:border-slate-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20 gap-3">
             <a href="#home" class="flex items-center gap-2.5 shrink-0">
-                <div class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-slate-800 p-1.5 flex items-center justify-center">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 p-1.5 flex items-center justify-center shadow-md shadow-blue-500/25">
                     <svg viewBox="0 0 120 120" fill="none" class="w-full h-full">
-                        <path d="M60 14C39.5 14 23 30.5 23 51C23 64.5 30.5 76.2 41.5 82.5V91C41.5 94 44 96.5 47 96.5H73C76 96.5 78.5 94 78.5 91V82.5C89.5 76.2 97 64.5 97 51C97 30.5 80.5 14 60 14Z" stroke="#0066FF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M30 78L53 45L61 59L90 18L72 68L57 54L30 78Z" fill="#00C2FF"/>
+                        <path d="M60 14C39.5 14 23 30.5 23 51C23 64.5 30.5 76.2 41.5 82.5V91C41.5 94 44 96.5 47 96.5H73C76 96.5 78.5 94 78.5 91V82.5C89.5 76.2 97 64.5 97 51C97 30.5 80.5 14 60 14Z" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M30 78L53 45L61 59L90 18L72 68L57 54L30 78Z" fill="#FFA500"/>
                     </svg>
                 </div>
                 <div class="leading-tight">
-                    <span id="nav-brand-title" class="text-lg sm:text-xl font-black block">تِكّة ذكاء</span>
+                    <span id="nav-brand-title" class="text-lg sm:text-xl font-black block text-brand-blue dark:text-sky-300">تِكّة ذكاء</span>
                     <span id="db-status-badge" class="text-[10px] font-bold text-amber-600">وضع محلي</span>
                 </div>
             </a>
 
-            <nav class="hidden xl:flex items-center gap-5 text-sm font-bold text-slate-600 dark:text-slate-300">
+            <nav class="hidden xl:flex items-center gap-5 text-sm font-extrabold text-blue-950/80 dark:text-sky-100">
                 <a href="#stages" class="hover:text-brand-blue">المناهج</a>
-                <a href="#schedule" class="hover:text-brand-blue">جدول الحصص</a>
-                <a href="#pricing" class="hover:text-brand-blue">الباقات</a>
-                <a href="#quiz-section" class="hover:text-brand-blue">بنك الأسئلة</a>
-                <a href="#chess-section" class="hover:text-brand-blue">الشطرنج</a>
+                <a href="#schedule" class="hover:text-violet-600">جدول الحصص</a>
+                <a href="#pricing" class="hover:text-emerald-600">الباقات</a>
+                <a href="#chess-section" class="hover:text-amber-600">الشطرنج</a>
             </nav>
 
             <div class="flex items-center gap-2">
-                <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"><span id="theme-icon">🌙</span></button>
-                <button onclick="openAdminPasswordModal()" class="px-3 py-2.5 rounded-xl bg-brand-amber text-brand-navy font-black text-xs sm:text-sm">لوحة الإدارة</button>
+                <button id="theme-toggle" class="p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-slate-800"><span id="theme-icon">🌙</span></button>
+                <button onclick="openAdminPasswordModal()" class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow">لوحة الإدارة</button>
                 <div id="nav-auth-area"></div>
             </div>
         </div>
     </header>
 
     <main>
-        <section id="home" class="py-12 sm:py-16 bg-gradient-to-b from-white to-brand-surface dark:from-slate-900 dark:to-slate-950 border-b border-slate-200/70 dark:border-slate-800">
+        <section id="home" class="py-12 sm:py-16 bg-gradient-to-br from-blue-50 via-white to-violet-50 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950 border-b border-blue-100 dark:border-slate-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-right">
-                    <div class="inline-flex px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-brand-blue dark:text-brand-cyan text-xs font-extrabold"><span id="hero-badge-text">تم تطويرها من قبل ابراهيم محمود</span></div>
+                    <div class="inline-flex px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-600/10 to-violet-600/10 border border-blue-200 text-brand-blue dark:text-sky-300 text-xs font-extrabold">
+                        <span id="hero-badge-text">تم تطويرها من قبل ابراهيم محمود</span>
+                    </div>
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2]">
                         <span id="hero-headline">خطتك الواضحة للتفوق في</span>
                         <span id="hero-highlight" class="gradient-text block mt-1">الصف الثالث الإعدادي</span>
                     </h1>
                     <p id="hero-subtitle" class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 font-medium"></p>
-                    <div class="max-w-xl mx-auto lg:mx-0 flex items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-md">
+                    <div class="max-w-xl mx-auto lg:mx-0 flex items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border-2 border-blue-200 dark:border-slate-700 shadow-lg shadow-blue-500/10">
                         <input id="search-input" type="text" placeholder="ابحث عن درس أو مادة..." class="flex-1 bg-transparent px-3 py-2 text-sm font-bold focus:outline-none">
-                        <button onclick="applySearch()" class="px-5 py-2.5 rounded-xl bg-brand-blue text-white font-extrabold text-sm">بحث</button>
+                        <button onclick="applySearch()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-sky-500 text-white font-extrabold text-sm shadow">بحث</button>
                     </div>
                     <div class="flex flex-wrap gap-3 justify-center lg:justify-start">
-                        <button onclick="openAuthModal('register')" class="px-7 py-3.5 rounded-2xl bg-brand-blue text-white font-black">ابدأ خطتك مجاناً</button>
-                        <a href="#schedule" class="px-7 py-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-extrabold">جدول الحصص</a>
+                        <button onclick="openAuthModal('register')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-brand-blue to-violet-600 text-white font-black shadow-lg shadow-blue-600/25">ابدأ خطتك مجاناً</button>
+                        <a href="#schedule" class="px-7 py-3.5 rounded-2xl bg-amber-400/20 text-amber-900 dark:text-amber-300 border border-amber-300 font-extrabold">جدول الحصص</a>
                     </div>
                 </div>
                 <div class="lg:col-span-5">
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-7 border border-slate-200 dark:border-slate-800 shadow-xl space-y-5">
-                        <div class="text-xs font-extrabold text-brand-blue">إحصائيات المنصة المباشرة</div>
-                        <div id="hero-card-title" class="text-2xl font-black">تِكّة ذكاء</div>
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-7 border-2 border-blue-100 dark:border-slate-800 shadow-xl shadow-blue-500/10 space-y-5">
+                        <div class="text-xs font-extrabold text-brand-violet">إحصائيات المنصة المباشرة</div>
+                        <div id="hero-card-title" class="text-2xl font-black text-brand-blue dark:text-sky-300">تِكّة ذكاء</div>
                         <div class="grid grid-cols-3 gap-3 text-center">
-                            <div class="p-3 rounded-2xl bg-brand-surface dark:bg-slate-800"><div id="stat-lessons" class="text-2xl font-black text-brand-blue">0</div><div class="text-[11px] font-bold text-slate-500">حصة</div></div>
-                            <div class="p-3 rounded-2xl bg-brand-surface dark:bg-slate-800"><div id="stat-students" class="text-2xl font-black text-emerald-600">0</div><div class="text-[11px] font-bold text-slate-500">طالب</div></div>
-                            <div class="p-3 rounded-2xl bg-brand-surface dark:bg-slate-800"><div id="stat-grades" class="text-2xl font-black text-brand-amber">6</div><div class="text-[11px] font-bold text-slate-500">صفوف</div></div>
+                            <div class="p-3 rounded-2xl bg-blue-50 dark:bg-slate-800"><div id="stat-lessons" class="text-2xl font-black text-brand-blue">0</div><div class="text-[11px] font-bold text-blue-900/70 dark:text-sky-200">حصة</div></div>
+                            <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-slate-800"><div id="stat-students" class="text-2xl font-black text-emerald-600">0</div><div class="text-[11px] font-bold text-emerald-900/70 dark:text-emerald-200">طالب</div></div>
+                            <div class="p-3 rounded-2xl bg-amber-50 dark:bg-slate-800"><div id="stat-grades" class="text-2xl font-black text-amber-600">6</div><div class="text-[11px] font-bold text-amber-900/70 dark:text-amber-200">صفوف</div></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="stages" class="py-14 bg-white dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800">
+        <section id="stages" class="py-14 bg-white dark:bg-slate-900/60 border-b border-blue-100 dark:border-slate-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-3xl font-black">اختر صفّك الدراسي</h2>
-                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">إلغاء البحث</button>
+                    <h2 class="text-3xl font-black text-brand-blue dark:text-sky-300">اختر صفّك الدراسي</h2>
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden px-4 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">إلغاء البحث</button>
                 </div>
                 <div id="grade-tabs" class="flex flex-wrap gap-2 mb-6"></div>
-                <div id="search-results-box" class="hidden mb-6 p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-800"></div>
+                <div id="search-results-box" class="hidden mb-6 p-4 rounded-2xl bg-blue-50 dark:bg-slate-800 border border-blue-200"></div>
                 <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
             </div>
         </section>
 
         <section id="schedule" class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-black mb-6">جدول الحصص الأسبوعي</h2>
-            <div class="overflow-x-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+            <h2 class="text-3xl font-black mb-6 text-violet-700 dark:text-violet-300">جدول الحصص الأسبوعي</h2>
+            <div class="overflow-x-auto bg-white dark:bg-slate-900 rounded-3xl border border-violet-100 dark:border-slate-800 shadow-sm">
                 <table class="w-full text-right text-sm font-bold">
-                    <thead class="bg-slate-50 dark:bg-slate-800/70"><tr><th class="p-4">اليوم</th><th class="p-4">المادة</th><th class="p-4">النشاط</th></tr></thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        <tr><td class="p-4">السبت</td><td class="p-4 text-brand-blue">دراسات اجتماعية</td><td class="p-4">شرح درس + خرائط</td></tr>
-                        <tr><td class="p-4">الأحد</td><td class="p-4 text-cyan-600">علوم</td><td class="p-4">شرح + 10 أسئلة</td></tr>
+                    <thead class="bg-gradient-to-r from-blue-600 to-violet-600 text-white"><tr><th class="p-4">اليوم</th><th class="p-4">المادة</th><th class="p-4">النشاط</th></tr></thead>
+                    <tbody class="divide-y divide-blue-50 dark:divide-slate-800">
+                        <tr><td class="p-4">السبت</td><td class="p-4 text-amber-600">دراسات اجتماعية</td><td class="p-4">شرح درس + خرائط</td></tr>
+                        <tr><td class="p-4">الأحد</td><td class="p-4 text-cyan-600">علوم</td><td class="p-4">شرح + مراجعة</td></tr>
                         <tr><td class="p-4">الاثنين</td><td class="p-4 text-indigo-600">رياضيات</td><td class="p-4">تطبيقات ومسائل</td></tr>
                         <tr><td class="p-4">الثلاثاء</td><td class="p-4 text-emerald-600">عربي</td><td class="p-4">نحو وقراءة</td></tr>
                         <tr><td class="p-4">الأربعاء</td><td class="p-4 text-rose-600">إنجليزي</td><td class="p-4">قواعد وكلمات</td></tr>
-                        <tr><td class="p-4">الخميس</td><td class="p-4 text-brand-amber">تكنولوجيا المعلومات</td><td class="p-4">مراجعة أسبوعية</td></tr>
+                        <tr><td class="p-4">الخميس</td><td class="p-4 text-violet-600">تكنولوجيا المعلومات</td><td class="p-4">مراجعة أسبوعية</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <section id="pricing" class="py-14 bg-white dark:bg-slate-900/60 border-y border-slate-200/70 dark:border-slate-800">
+        <section id="pricing" class="py-14 bg-gradient-to-b from-emerald-50/70 to-blue-50/70 dark:from-slate-900 dark:to-slate-950 border-y border-emerald-100 dark:border-slate-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h2 class="text-3xl font-black text-center mb-8">باقات الاشتراك</h2>
+                <h2 class="text-3xl font-black text-center mb-8 text-emerald-700 dark:text-emerald-300">باقات الاشتراك</h2>
                 <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-3 gap-7"></div>
             </div>
         </section>
 
-        <section id="quiz-section" class="py-14 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-black text-center mb-2">بنك الأسئلة (10 أسئلة لكل سنة دراسية)</h2>
-            <p class="text-center text-sm font-bold text-slate-500 mb-6">اختر السنة الدراسية لعرض 10 أسئلة مخصصة لها مع التصحيح الفوري</p>
-            <div id="quiz-selector" class="flex flex-wrap justify-center gap-2 mb-5"></div>
-            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800"><div id="quiz-container"></div></div>
-        </section>
-
-        <section id="chess-section" class="py-14 bg-white dark:bg-slate-900/60 border-t border-slate-200/70 dark:border-slate-800">
+        <section id="chess-section" class="py-14 bg-white dark:bg-slate-900/60">
             <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div>
-                        <h2 class="text-3xl font-black">استراحة الشطرنج</h2>
-                        <p id="chess-status" class="text-sm font-bold text-brand-blue">دور الأبيض (أنت)</p>
+                        <h2 class="text-3xl font-black text-amber-600 dark:text-amber-300">استراحة الشطرنج</h2>
+                        <p id="chess-status" class="text-sm font-bold text-brand-blue">دور الأبيض</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <select id="chess-mode" onchange="resetChess()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
+                        <select id="chess-mode" onchange="resetChess()" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-extrabold border border-blue-200">
                             <option value="bot">ضد الذكاء الاصطناعي</option>
                             <option value="pvp">لاعبان (محلي)</option>
                         </select>
-                        <button onclick="resetChess()" class="px-4 py-2 rounded-xl bg-brand-navy text-white text-xs font-black">لعبة جديدة</button>
+                        <button onclick="resetChess()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-blue to-violet-600 text-white text-xs font-black">لعبة جديدة</button>
                     </div>
                 </div>
-                <div id="chess-board" class="grid grid-cols-8 rounded-2xl overflow-hidden border-4 border-brand-navy shadow-xl"></div>
+                <div id="chess-board" class="grid grid-cols-8 rounded-2xl overflow-hidden border-4 border-brand-blue shadow-xl"></div>
             </div>
         </section>
     </main>
 
-    <footer class="bg-slate-900 text-slate-300 py-8">
+    <footer class="bg-gradient-to-r from-indigo-950 via-blue-950 to-violet-950 text-sky-100 py-8">
         <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4 text-sm font-bold">
             <div id="footer-credit"></div>
-            <a id="footer-whatsapp-link" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white">واتساب</a>
+            <a id="footer-whatsapp-link" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black">واتساب</a>
         </div>
     </footer>
 
     <!-- AI Assistant Floating Widget -->
-    <button onclick="toggleAiChat()" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-brand-blue text-white font-black shadow-2xl flex items-center gap-2">
+    <button onclick="toggleAiChat()" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-gradient-to-r from-brand-blue to-violet-600 text-white font-black shadow-2xl flex items-center gap-2">
         <span>🤖</span><span class="text-sm">مساعد المنصة</span>
     </button>
-    <div id="ai-chat-panel" class="fixed bottom-20 right-5 z-50 hidden w-[92vw] max-w-sm bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
-        <div class="flex items-center justify-between px-4 py-3 bg-brand-navy text-white">
+    <div id="ai-chat-panel" class="fixed bottom-20 right-5 z-50 hidden w-[92vw] max-w-sm bg-white dark:bg-slate-900 rounded-3xl border-2 border-blue-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-brand-blue to-violet-600 text-white">
             <span class="font-black text-sm">مساعد تِكّة ذكاء</span>
-            <button onclick="toggleAiChat()" class="text-xs font-bold px-2 py-1 rounded bg-white/10">✕</button>
+            <button onclick="toggleAiChat()" class="text-xs font-bold px-2 py-1 rounded bg-white/20">✕</button>
         </div>
         <div id="ai-messages" class="p-4 h-72 overflow-y-auto space-y-2.5 text-xs font-bold"></div>
-        <form id="ai-form" class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
-            <input id="ai-input" type="text" required placeholder="اسأل عن الباقات، الصفوف، الجدول..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold focus:outline-none">
+        <form id="ai-form" class="p-3 border-t border-blue-100 dark:border-slate-800 flex gap-2">
+            <input id="ai-input" type="text" required placeholder="اسأل عن الباقات، الصفوف، الجدول..." class="flex-1 px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold focus:outline-none">
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-blue text-white text-xs font-black">إرسال</button>
         </form>
     </div>
 
-    <!-- Modals -->
-    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700">
-            <div class="flex justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800"><h3 class="font-black">حساب الطالب</h3><button onclick="closeModal('auth-modal')">✕</button></div>
-            <div class="grid grid-cols-2 p-2 gap-2 bg-slate-100 dark:bg-slate-800 m-4 rounded-2xl">
-                <button onclick="switchAuthTab('login')" class="py-2 rounded-xl font-extrabold text-sm">دخول</button>
-                <button onclick="switchAuthTab('register')" class="py-2 rounded-xl font-extrabold text-sm">حساب جديد</button>
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/75 p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl overflow-hidden border-2 border-blue-200 dark:border-slate-700">
+            <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-brand-blue to-violet-600 text-white">
+                <h3 class="font-black">حساب الطالب</h3>
+                <button onclick="closeModal('auth-modal')">✕</button>
+            </div>
+            <div class="grid grid-cols-2 p-2 gap-2 bg-blue-50 dark:bg-slate-800 m-4 rounded-2xl">
+                <button onclick="switchAuthTab('login')" class="py-2 rounded-xl font-extrabold text-sm bg-white dark:bg-slate-700 text-brand-blue">دخول</button>
+                <button onclick="switchAuthTab('register')" class="py-2 rounded-xl font-extrabold text-sm text-violet-700 dark:text-violet-300">حساب جديد</button>
             </div>
             <form id="login-form" class="px-6 pb-6 space-y-3">
-                <input id="login-email" type="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-left" dir="ltr">
-                <input id="login-phone" type="tel" required placeholder="رقم الهاتف" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-left" dir="ltr">
-                <select id="login-grade" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold"></select>
-                <input id="login-password" type="password" required placeholder="كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border">
-                <button type="submit" class="w-full py-3 rounded-xl bg-brand-blue text-white font-black">دخول</button>
+                <input id="login-email" type="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-3 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200 text-left" dir="ltr">
+                <input id="login-phone" type="tel" required placeholder="رقم الهاتف" class="w-full px-4 py-3 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200 text-left" dir="ltr">
+                <select id="login-grade" class="w-full px-4 py-3 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200 font-bold"></select>
+                <input id="login-password" type="password" required placeholder="كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200">
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-blue to-cyan-500 text-white font-black">دخول</button>
             </form>
             <form id="register-form" class="px-6 pb-6 space-y-3 hidden">
-                <input id="reg-name" type="text" required placeholder="اسم الطالب" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border">
-                <input id="reg-email" type="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border text-left" dir="ltr">
-                <input id="reg-phone" type="tel" required placeholder="رقم الهاتف" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border text-left" dir="ltr">
-                <select id="reg-grade" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold"></select>
-                <input id="reg-password" type="password" required minlength="4" placeholder="كلمة المرور" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border">
-                <button type="submit" class="w-full py-3 rounded-xl bg-brand-blue text-white font-black">إنشاء الحساب</button>
+                <input id="reg-name" type="text" required placeholder="اسم الطالب" class="w-full px-4 py-2.5 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200">
+                <input id="reg-email" type="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-2.5 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200 text-left" dir="ltr">
+                <input id="reg-phone" type="tel" required placeholder="رقم الهاتف" class="w-full px-4 py-2.5 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200 text-left" dir="ltr">
+                <select id="reg-grade" class="w-full px-4 py-2.5 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200 font-bold"></select>
+                <input id="reg-password" type="password" required minlength="4" placeholder="كلمة المرور" class="w-full px-4 py-2.5 rounded-xl bg-blue-50/50 dark:bg-slate-800 border border-blue-200">
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-blue to-violet-600 text-white font-black">إنشاء الحساب</button>
             </form>
         </div>
     </div>
 
-    <div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-5xl rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 my-auto max-h-[92vh] flex flex-col">
-            <div class="flex justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-                <div><div id="modal-grade-badge" class="text-xs font-extrabold text-brand-blue"></div><h3 id="modal-subject-title" class="text-xl font-black"></h3></div>
-                <button onclick="closeLessonModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+    <!-- Lesson Modal -->
+    <div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/75 p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-5xl rounded-3xl overflow-hidden border-2 border-blue-200 dark:border-slate-700 my-auto max-h-[92vh] flex flex-col">
+            <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-blue-600 to-sky-500 text-white">
+                <div><div id="modal-grade-badge" class="text-xs font-extrabold text-amber-200"></div><h3 id="modal-subject-title" class="text-xl font-black"></h3></div>
+                <button onclick="closeLessonModal()" class="px-3 py-1.5 rounded-xl bg-white/20 font-bold">✕</button>
             </div>
             <div class="flex flex-wrap gap-2 px-6 pt-4">
                 <button onclick="switchSubjectTab('videos')" id="subtab-videos" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">🎬 الدروس</button>
-                <button onclick="switchSubjectTab('materials')" id="subtab-materials" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800">📄 الورق والملخصات</button>
-                <button onclick="switchSubjectTab('assignments')" id="subtab-assignments" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800">📝 الواجبات والاختبارات</button>
+                <button onclick="switchSubjectTab('materials')" id="subtab-materials" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-50 dark:bg-slate-800 text-brand-blue">📄 الورق والملخصات</button>
+                <button onclick="switchSubjectTab('assignments')" id="subtab-assignments" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-50 dark:bg-slate-800 text-brand-blue">📝 الواجبات</button>
             </div>
             <div class="p-5 overflow-y-auto flex-1">
                 <div id="subject-tab-videos" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-8 space-y-4">
-                        <div id="video-player-wrapper" class="aspect-video rounded-2xl bg-slate-900 text-white flex items-center justify-center overflow-hidden"></div>
-                        <button id="mark-complete-btn" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800"></button>
-                        <div id="active-lesson-summary" class="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-800 text-sm font-medium"></div>
+                        <div id="video-player-wrapper" class="aspect-video rounded-2xl bg-indigo-950 text-white flex items-center justify-center overflow-hidden"></div>
+                        <button id="mark-complete-btn" class="px-4 py-2 rounded-xl font-bold text-sm bg-emerald-100 text-emerald-800"></button>
+                        <div id="active-lesson-summary" class="p-4 rounded-2xl bg-blue-50 dark:bg-slate-800 text-sm font-medium"></div>
                     </div>
                     <div class="lg:col-span-4 space-y-3">
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                        <div class="p-4 rounded-2xl bg-blue-50 dark:bg-slate-800">
                             <div class="flex justify-between text-xs font-extrabold mb-1.5"><span>الإنجاز</span><span id="modal-progress-text">0%</span></div>
-                            <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"><div id="modal-progress-bar" class="h-full bg-brand-blue w-0"></div></div>
+                            <div class="h-2 bg-blue-100 dark:bg-slate-700 rounded-full overflow-hidden"><div id="modal-progress-bar" class="h-full bg-gradient-to-r from-brand-blue to-emerald-500 w-0"></div></div>
                         </div>
                         <div id="modal-lessons-list" class="space-y-2 max-h-[320px] overflow-y-auto"></div>
                     </div>
@@ -241,43 +316,49 @@
         </div>
     </div>
 
-    <div id="subscribe-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 text-center space-y-4">
-            <h3 class="text-xl font-black">تفعيل الاشتراك</h3>
+    <!-- Subscribe Modal -->
+    <div id="subscribe-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/75 p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 text-center space-y-4 border-2 border-emerald-200">
+            <h3 class="text-xl font-black text-emerald-700">تفعيل الاشتراك</h3>
             <p id="sub-modal-plan" class="font-extrabold text-brand-blue"></p>
-            <p id="sub-modal-price" class="text-sm font-bold text-slate-500"></p>
-            <a id="sub-whatsapp-btn" href="#" target="_blank" class="block w-full py-3 rounded-2xl bg-emerald-600 text-white font-black">إرسال على واتساب</a>
-            <button onclick="closeModal('subscribe-modal')" class="text-xs font-bold text-slate-500">إغلاق</button>
+            <p id="sub-modal-price" class="text-sm font-bold text-violet-700"></p>
+            <a id="sub-whatsapp-btn" href="#" target="_blank" class="block w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black">إرسال على واتساب</a>
+            <button onclick="closeModal('subscribe-modal')" class="text-xs font-bold text-blue-600">إغلاق</button>
         </div>
     </div>
 
-    <div id="admin-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 text-center space-y-4">
-            <h3 class="text-xl font-black">دخول لوحة الإدارة</h3>
+    <!-- Admin Password Modal -->
+    <div id="admin-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/80 p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 text-center space-y-4 border-2 border-amber-300">
+            <h3 class="text-xl font-black text-amber-600">دخول لوحة الإدارة</h3>
             <form id="admin-pass-form" class="space-y-3">
-                <input id="admin-pass-input" type="password" required placeholder="كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border text-center font-black">
-                <div class="flex gap-2"><button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-blue text-white font-black">دخول</button><button type="button" onclick="closeModal('admin-password-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">إلغاء</button></div>
+                <input id="admin-pass-input" type="password" required placeholder="كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-amber-50/60 dark:bg-slate-800 border border-amber-300 text-center font-black">
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-violet-600 text-white font-black">دخول</button>
+                    <button type="button" onclick="closeModal('admin-password-modal')" class="px-4 py-2.5 rounded-xl bg-blue-50 dark:bg-slate-800 font-bold">إلغاء</button>
+                </div>
             </form>
         </div>
     </div>
 
-    <div id="admin-dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-3 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-5xl rounded-3xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-            <div class="flex justify-between px-6 py-4 bg-brand-navy text-white">
+    <!-- Admin Dashboard Modal -->
+    <div id="admin-dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/85 p-3 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-5xl rounded-3xl overflow-hidden my-auto max-h-[92vh] flex flex-col border-2 border-blue-200">
+            <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-700 text-white">
                 <h3 class="font-black text-lg">لوحة إدارة تِكّة ذكاء</h3>
-                <button onclick="closeModal('admin-dashboard-modal')" class="px-3 py-1.5 rounded-xl bg-white/10 font-bold">✕</button>
+                <button onclick="closeModal('admin-dashboard-modal')" class="px-3 py-1.5 rounded-xl bg-white/20 font-bold">✕</button>
             </div>
-            <div class="flex flex-wrap gap-2 p-3 bg-slate-100 dark:bg-slate-800">
+            <div class="flex flex-wrap gap-2 p-3 bg-blue-50 dark:bg-slate-800">
                 <button data-admin-tab="videos" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white">الفيديوهات</button>
-                <button data-admin-tab="materials" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الورق والملخصات</button>
-                <button data-admin-tab="assignments" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الواجبات والاختبارات</button>
-                <button data-admin-tab="settings" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">النصوص</button>
-                <button data-admin-tab="prices" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الأسعار</button>
-                <button data-admin-tab="students" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700">الطلاب</button>
+                <button data-admin-tab="materials" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700 text-brand-blue">الورق والملخصات</button>
+                <button data-admin-tab="assignments" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700 text-brand-blue">الواجبات</button>
+                <button data-admin-tab="settings" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700 text-brand-blue">النصوص</button>
+                <button data-admin-tab="prices" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700 text-brand-blue">الأسعار</button>
+                <button data-admin-tab="students" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700 text-brand-blue">الطلاب</button>
             </div>
             <div class="p-5 overflow-y-auto flex-1 space-y-5">
                 <div id="admin-tab-videos" class="admin-tab-content space-y-4">
-                    <form id="admin-add-video-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
+                    <form id="admin-add-video-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-blue-50/70 dark:bg-slate-800 p-4 rounded-2xl">
                         <select id="adm-grade" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
                         <select id="adm-subject" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
                         <select id="adm-access" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"><option value="free">مجاني</option><option value="paid">للمشتركين</option></select>
@@ -285,92 +366,77 @@
                         <input id="adm-duration" type="text" placeholder="المدة (15:00)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
                         <input id="adm-video-url" type="url" required placeholder="رابط يوتيوب" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm text-left" dir="ltr">
                         <textarea id="adm-summary" rows="2" required placeholder="ملخص الدرس" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm"></textarea>
-                        <div class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <div class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-blue-200 dark:border-slate-700">
                             <input id="adm-material-title" type="text" placeholder="عنوان الورق/الملخص المرفق (اختياري)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
                             <input id="adm-material-url" type="url" placeholder="رابط الورق/PDF المرفق (اختياري)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm text-left" dir="ltr">
                         </div>
-                        <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">نشر الدرس (والورق إن وجد)</button>
+                        <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-violet-600 text-white font-black text-sm">نشر الدرس (والورق إن وجد)</button>
                     </form>
                     <div id="adm-lessons-list" class="space-y-2"></div>
                 </div>
 
                 <div id="admin-tab-materials" class="admin-tab-content hidden space-y-4">
-                    <form id="admin-add-material-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
+                    <form id="admin-add-material-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-blue-50/70 dark:bg-slate-800 p-4 rounded-2xl">
                         <select id="mat-grade" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
                         <select id="mat-subject" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
                         <select id="mat-access" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"><option value="free">مجاني</option><option value="paid">للمشتركين</option></select>
                         <input id="mat-title" type="text" required placeholder="عنوان المذكرة أو الورقة" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
                         <input id="mat-url" type="url" required placeholder="رابط الملف (Google Drive أو PDF)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm text-left" dir="ltr">
-                        <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">إضافة الورقة / الملخص</button>
+                        <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-sm">إضافة الورقة / الملخص</button>
                     </form>
                     <div id="adm-materials-list" class="space-y-2"></div>
                 </div>
 
                 <div id="admin-tab-assignments" class="admin-tab-content hidden space-y-4">
-                    <form id="admin-add-assignment-form" class="space-y-3 bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <form id="admin-add-assignment-form" class="space-y-3 bg-blue-50/70 dark:bg-slate-800 p-4 rounded-2xl">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <select id="asg-grade" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
                             <select id="asg-subject" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm"></select>
-                            <select id="asg-type" onchange="toggleQuizBuilder()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border font-bold text-sm">
-                                <option value="homework">واجب</option>
-                                <option value="quiz">اختبار إلكتروني</option>
-                            </select>
                         </div>
-                        <input id="asg-title" type="text" required placeholder="عنوان الواجب أو الاختبار" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
+                        <input id="asg-title" type="text" required placeholder="عنوان الواجب" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm">
                         <textarea id="asg-desc" rows="2" placeholder="تفاصيل الواجب أو التعليمات..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border text-sm"></textarea>
-                        <div id="quiz-builder-box" class="hidden space-y-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                            <input id="qb-q" type="text" placeholder="اكتب السؤال هنا..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <input id="qb-o0" type="text" placeholder="الاختيار 1" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                                <input id="qb-o1" type="text" placeholder="الاختيار 2" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                                <input id="qb-o2" type="text" placeholder="الاختيار 3" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                                <input id="qb-o3" type="text" placeholder="الاختيار 4" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <select id="qb-ans" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold text-xs">
-                                    <option value="0">الإجابة الصحيحة: الاختيار 1</option>
-                                    <option value="1">الإجابة الصحيحة: الاختيار 2</option>
-                                    <option value="2">الإجابة الصحيحة: الاختيار 3</option>
-                                    <option value="3">الإجابة الصحيحة: الاختيار 4</option>
-                                </select>
-                                <button type="button" onclick="addQuestionToDraft()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs">+ إضافة السؤال</button>
-                            </div>
-                            <div id="qb-draft-list" class="space-y-1.5 text-xs font-bold"></div>
-                        </div>
-                        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">نشر الواجب / الاختبار</button>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 text-white font-black text-sm">نشر الواجب</button>
                     </form>
                     <div id="adm-assignments-list" class="space-y-2"></div>
                 </div>
 
                 <div id="admin-tab-settings" class="admin-tab-content hidden">
                     <form id="admin-settings-form" class="space-y-3 max-w-2xl">
-                        <input id="set-brand-title" type="text" placeholder="اسم المنصة" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm font-bold">
-                        <input id="set-whatsapp" type="text" placeholder="رقم واتساب" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm text-left" dir="ltr">
-                        <input id="set-announcement" type="text" placeholder="شريط الإعلان" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                        <input id="set-hero-headline" type="text" placeholder="العنوان الرئيسي" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                        <input id="set-hero-highlight" type="text" placeholder="الكلمة الملونة" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
-                        <textarea id="set-hero-subtitle" rows="2" placeholder="الوصف" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm"></textarea>
-                        <input id="set-footer-credit" type="text" placeholder="حقوق التطوير" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border text-sm">
+                        <input id="set-brand-title" type="text" placeholder="اسم المنصة" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm font-bold">
+                        <input id="set-whatsapp" type="text" placeholder="رقم واتساب" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm text-left" dir="ltr">
+                        <input id="set-announcement" type="text" placeholder="شريط الإعلان" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm">
+                        <input id="set-hero-headline" type="text" placeholder="العنوان الرئيسي" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm">
+                        <input id="set-hero-highlight" type="text" placeholder="الكلمة الملونة" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm">
+                        <textarea id="set-hero-subtitle" rows="2" placeholder="الوصف" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm"></textarea>
+                        <input id="set-footer-credit" type="text" placeholder="حقوق التطوير" class="w-full px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border text-sm">
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">حفظ التعديلات</button>
                     </form>
                 </div>
+
                 <div id="admin-tab-prices" class="admin-tab-content hidden">
                     <form id="admin-prices-form" class="grid grid-cols-2 gap-3 max-w-xl">
-                        <input id="price-month-new" type="number" required placeholder="شهري جديد" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold">
-                        <input id="price-month-old" type="number" required placeholder="شهري قديم" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold">
-                        <input id="price-term-new" type="number" required placeholder="ترم جديد" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold">
-                        <input id="price-term-old" type="number" required placeholder="ترم قديم" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold">
-                        <input id="price-year-new" type="number" required placeholder="سنوي جديد" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold">
-                        <input id="price-year-old" type="number" required placeholder="سنوي قديم" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border font-bold">
-                        <button type="submit" class="col-span-2 py-2.5 rounded-xl bg-brand-blue text-white font-black text-sm">تحديث الأسعار</button>
+                        <input id="price-month-new" type="number" required placeholder="شهري جديد" class="px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-slate-800 border font-bold">
+                        <input id="price-month-old" type="number" required placeholder="شهري قديم" class="px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-slate-800 border font-bold">
+                        <input id="price-term-new" type="number" required placeholder="ترم جديد" class="px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border font-bold">
+                        <input id="price-term-old" type="number" required placeholder="ترم قديم" class="px-3 py-2 rounded-xl bg-blue-50/60 dark:bg-slate-800 border font-bold">
+                        <input id="price-year-new" type="number" required placeholder="سنوي جديد" class="px-3 py-2 rounded-xl bg-violet-50/60 dark:bg-slate-800 border font-bold">
+                        <input id="price-year-old" type="number" required placeholder="سنوي قديم" class="px-3 py-2 rounded-xl bg-violet-50/60 dark:bg-slate-800 border font-bold">
+                        <button type="submit" class="col-span-2 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-sm">تحديث الأسعار</button>
                     </form>
                 </div>
+
                 <div id="admin-tab-students" class="admin-tab-content hidden space-y-2"><div id="adm-students-list"></div></div>
             </div>
         </div>
     </div>
 
     <script>
+        function hideIntro() {
+            const el = document.getElementById("intro-3d");
+            if (el) el.classList.add("hide");
+        }
+        setTimeout(hideIntro, 3600);
+
         const SUPABASE_URL = "https://cfhiwovvivrtbhshegkl.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-";
         const ADMIN_PASSWORD = "23102012";
@@ -378,64 +444,77 @@
         const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.includes("YOUR_PROJECT_ID"));
         const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        const GRADES = ["الصف الرابع الابتدائي","الصف الخامس الابتدائي","الصف السادس الابتدائي","الصف الأول الإعدادي","الصف الثاني الإعدادي","الصف الثالث الإعدادي"];
-        const SUBJECTS = Object.keys({
-            "دراسات اجتماعية": 1, "علوم": 1, "تكنولوجيا المعلومات والاتصالات": 1, "عربي": 1, "رياضيات": 1, "إنجليزي": 1
-        });
+        const GRADES = [
+            "الصف الرابع الابتدائي",
+            "الصف الخامس الابتدائي",
+            "الصف السادس الابتدائي",
+            "الصف الأول الإعدادي",
+            "الصف الثاني الإعدادي",
+            "الصف الثالث الإعدادي"
+        ];
+        const SUBJECTS = [
+            "دراسات اجتماعية",
+            "علوم",
+            "تكنولوجيا المعلومات والاتصالات",
+            "عربي",
+            "رياضيات",
+            "إنجليزي"
+        ];
         const SUBJECT_META = {
             "دراسات اجتماعية": { color: "from-amber-500 to-orange-600", icon: "🗺️" },
             "علوم": { color: "from-cyan-500 to-blue-600", icon: "🔬" },
-            "تكنولوجيا المعلومات والاتصالات": { color: "from-blue-600 to-cyan-500", icon: "💻" },
+            "تكنولوجيا المعلومات والاتصالات": { color: "from-violet-600 to-indigo-600", icon: "💻" },
             "عربي": { color: "from-emerald-500 to-teal-600", icon: "ع" },
-            "رياضيات": { color: "from-indigo-500 to-blue-700", icon: "∑" },
+            "رياضيات": { color: "from-blue-600 to-sky-500", icon: "∑" },
             "إنجليزي": { color: "from-rose-500 to-pink-600", icon: "EN" }
         };
         const DEFAULT_SETTINGS = {
-            brandTitle: "تِكّة ذكاء", announcement: "منصة تِكّة ذكاء متصلة بقاعدة بيانات سحابية",
-            heroHeadline: "خطتك الواضحة للتفوق في", heroHighlight: "الصف الثالث الإعدادي",
-            heroSubtitle: "شرح متدرج حسب خطة المنهج، جداول مذاكرة أسبوعية، ملخصات مركزة، وبنك أسئلة بتصحيح فوري.",
-            footerCredit: "تم تطويرها من قبل ابراهيم محمود", whatsapp: "201000000000",
+            brandTitle: "تِكّة ذكاء",
+            announcement: "منصة تِكّة ذكاء متصلة بقاعدة بيانات سحابية",
+            heroHeadline: "خطتك الواضحة للتفوق في",
+            heroHighlight: "الصف الثالث الإعدادي",
+            heroSubtitle: "شرح متدرج حسب خطة المنهج، جداول مذاكرة أسبوعية، وملخصات مركزة.",
+            footerCredit: "تم تطويرها من قبل ابراهيم محمود",
+            whatsapp: "201000000000",
             prices: { month: { new: 100, old: 150 }, term: { new: 500, old: 550 }, year: { new: 1000, old: 1100 } }
         };
 
-        // 10 أسئلة لكل سنة دراسية
-        const GRADE_QUIZZES = Object.fromEntries(GRADES.map((grade, gIdx) => {
-            const items = Array.from({ length: 10 }, (_, i) => ({
-                q: `سؤال (${i + 1}) لـ ${grade}: أيٌّ مما يلي يُعدّ خطوة أساسية للتفوق في المنهج؟`,
-                options: [
-                    "المذاكرة المنتظمة وحل التدريبات",
-                    "تأجيل الدروس حتى ليلة الامتحان",
-                    "إهمال الملخصات والواجبات",
-                    "حفظ الأسئلة دون فهم"
-                ],
-                answer: 0,
-                explanation: `الاستمرارية في المراجعة والتطبيق العملي هي الأساس في ${grade}.`
-            }));
-            if (grade === "الصف الثالث الإعدادي") {
-                items[0] = { q: "أصدر الوالي سعيد باشا اللائحة السعيدية عام:", options: ["1854م","1858م","1863م","1879م"], answer: 1, explanation: "صدرت اللائحة السعيدية عام 1858م." };
-                items[1] = { q: "عند تسخين أكسيد الزئبق الأحمر ينتج:", options: ["زئبق وأكسجين","زئبق وهيدروجين","زئبق ونيتروجين","كلوريد الزئبق"], answer: 0, explanation: "ينحل بالحرارة إلى زئبق ويتصاعد غاز الأكسجين." };
-            }
-            return [grade, items];
-        }));
-
         let state = {
             settings: structuredClone(DEFAULT_SETTINGS),
-            lessons: [], materials: [], assignments: [], students: [],
-            currentGrade: GRADES[5], currentQuizGrade: GRADES[5],
+            lessons: [],
+            materials: [],
+            assignments: [],
+            students: [],
+            currentGrade: GRADES[5],
             currentUser: JSON.parse(localStorage.getItem("sf_user") || "null"),
-            draftQuestions: [], activeSubject: null, activeLessonId: null
+            activeSubject: null
         };
 
         const toast = (msg, ok = true) => {
             const el = document.createElement("div");
-            el.className = `px-4 py-3 rounded-2xl text-white text-xs font-black shadow-xl ${ok ? "bg-slate-900" : "bg-rose-600"}`;
+            el.className = `px-4 py-3 rounded-2xl text-white text-xs font-black shadow-xl ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
             el.textContent = msg;
             document.getElementById("toast-container").appendChild(el);
-            setTimeout(() => el.remove(), 3000);
+            setTimeout(() => el.remove(), 3200);
         };
 
         const openModal = id => { const m = document.getElementById(id); m.classList.remove("hidden"); m.classList.add("flex"); };
         const closeModal = id => { const m = document.getElementById(id); m.classList.add("hidden"); m.classList.remove("flex"); };
+
+        async function hashPassword(pw) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        function saveLocal() {
+            localStorage.setItem("sf_local_db", JSON.stringify({
+                settings: state.settings,
+                lessons: state.lessons,
+                materials: state.materials,
+                assignments: state.assignments,
+                students: state.students
+            }));
+        }
 
         async function loadAllData() {
             const local = JSON.parse(localStorage.getItem("sf_local_db") || "{}");
@@ -443,7 +522,13 @@
             state.materials = local.materials || [];
             state.assignments = local.assignments || [];
             state.students = local.students || [];
-            if (local.settings) state.settings = { ...DEFAULT_SETTINGS, ...local.settings, prices: { ...DEFAULT_SETTINGS.prices, ...(local.settings.prices || {}) } };
+            if (local.settings) {
+                state.settings = {
+                    ...DEFAULT_SETTINGS,
+                    ...local.settings,
+                    prices: { ...DEFAULT_SETTINGS.prices, ...(local.settings.prices || {}) }
+                };
+            }
 
             if (sb) {
                 try {
@@ -473,16 +558,12 @@
                     if (stRes.data) state.students = stRes.data;
                     document.getElementById("db-status-badge").textContent = "متصل بـ Supabase";
                     document.getElementById("db-status-badge").className = "text-[10px] font-bold text-emerald-600";
-                } catch { toast("تعذر جلب بعض البيانات من السحابة، تم استخدام النسخة المحلية", false); }
+                } catch {
+                    toast("تعذر جلب بعض البيانات من السحابة، تم استخدام النسخة المحلية", false);
+                }
             }
             saveLocal();
             renderAll();
-        }
-
-        function saveLocal() {
-            localStorage.setItem("sf_local_db", JSON.stringify({
-                settings: state.settings, lessons: state.lessons, materials: state.materials, assignments: state.assignments, students: state.students
-            }));
         }
 
         function renderAll() {
@@ -505,16 +586,14 @@
             renderGradeTabs();
             renderSubjects();
             renderPricing();
-            renderQuizSelector();
-            renderQuiz();
         }
 
         function renderAuthArea() {
             const area = document.getElementById("nav-auth-area");
             if (state.currentUser) {
-                area.innerHTML = `<div class="flex items-center gap-2"><span class="text-xs font-black hidden sm:inline">${state.currentUser.name}</span><button onclick="logout()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">خروج</button></div>`;
+                area.innerHTML = `<div class="flex items-center gap-2"><span class="text-xs font-black hidden sm:inline text-brand-blue dark:text-sky-300">${state.currentUser.name}</span><button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">خروج</button></div>`;
             } else {
-                area.innerHTML = `<button onclick="openAuthModal('login')" class="px-3.5 py-2.5 rounded-xl bg-brand-blue text-white font-black text-xs sm:text-sm">دخول</button>`;
+                area.innerHTML = `<button onclick="openAuthModal('login')" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-cyan-500 text-white font-black text-xs sm:text-sm shadow">دخول</button>`;
             }
         }
 
@@ -523,23 +602,31 @@
             document.getElementById("login-form").classList.toggle("hidden", tab !== "login");
             document.getElementById("register-form").classList.toggle("hidden", tab !== "register");
         }
-        function logout() { localStorage.removeItem("sf_user"); state.currentUser = null; renderAuthArea(); toast("تم تسجيل الخروج"); }
+        function logout() {
+            localStorage.removeItem("sf_user");
+            state.currentUser = null;
+            renderAuthArea();
+            toast("تم تسجيل الخروج");
+        }
 
         document.getElementById("register-form").addEventListener("submit", async e => {
             e.preventDefault();
+            const email = document.getElementById("reg-email").value.trim().toLowerCase();
             const student = {
                 name: document.getElementById("reg-name").value.trim(),
-                email: document.getElementById("reg-email").value.trim(),
+                email,
                 phone: document.getElementById("reg-phone").value.trim(),
                 grade: document.getElementById("reg-grade").value,
-                password: document.getElementById("reg-password").value,
+                password_hash: await hashPassword(document.getElementById("reg-password").value),
                 subscribed: false
             };
             if (sb) {
                 const { error } = await sb.from("students").insert([student]);
-                if (error) return toast("تعذر التسجيل في السحابة: " + error.message, false);
+                if (error) {
+                    toast("تعذر الحفظ السحابي: " + error.message, false);
+                }
             }
-            state.students.push(student);
+            state.students.unshift(student);
             state.currentUser = student;
             localStorage.setItem("sf_user", JSON.stringify(student));
             saveLocal();
@@ -548,12 +635,16 @@
             toast("تم إنشاء الحساب وحفظ البريد الإلكتروني");
         });
 
-        document.getElementById("login-form").addEventListener("submit", e => {
+        document.getElementById("login-form").addEventListener("submit", async e => {
             e.preventDefault();
-            const email = document.getElementById("login-email").value.trim();
+            const email = document.getElementById("login-email").value.trim().toLowerCase();
             const phone = document.getElementById("login-phone").value.trim();
             const grade = document.getElementById("login-grade").value;
-            const found = state.students.find(st => st.email === email && st.phone === phone);
+            const passHash = await hashPassword(document.getElementById("login-password").value);
+            const found = state.students.find(st => (st.email || "").toLowerCase() === email && st.phone === phone);
+            if (found && found.password_hash && found.password_hash !== passHash) {
+                return toast("كلمة المرور غير صحيحة", false);
+            }
             state.currentUser = found || { name: email.split("@")[0], email, phone, grade, subscribed: false };
             localStorage.setItem("sf_user", JSON.stringify(state.currentUser));
             closeModal("auth-modal");
@@ -563,7 +654,7 @@
 
         function renderGradeTabs() {
             const box = document.getElementById("grade-tabs");
-            box.innerHTML = GRADES.map(g => `<button onclick="selectGrade('${g}')" class="px-4 py-2 rounded-xl text-xs font-black ${g === state.currentGrade ? "bg-brand-blue text-white" : "bg-slate-100 dark:bg-slate-800"}">${g}</button>`).join("");
+            box.innerHTML = GRADES.map(g => `<button onclick="selectGrade('${g}')" class="px-4 py-2 rounded-xl text-xs font-black ${g === state.currentGrade ? "bg-gradient-to-r from-brand-blue to-violet-600 text-white shadow" : "bg-blue-50 dark:bg-slate-800 text-brand-blue dark:text-sky-200"}">${g}</button>`).join("");
         }
         function selectGrade(g) { state.currentGrade = g; renderGradeTabs(); renderSubjects(); }
 
@@ -572,10 +663,10 @@
             grid.innerHTML = SUBJECTS.map(sub => {
                 const meta = SUBJECT_META[sub];
                 const count = state.lessons.filter(l => l.grade === state.currentGrade && l.subject === sub).length;
-                return `<div onclick="openSubjectModal('${sub}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 hover:border-brand-blue transition space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.color} text-white flex items-center justify-center font-black text-xl">${meta.icon}</div>
+                return `<div onclick="openSubjectModal('${sub}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 border-blue-100 dark:border-slate-800 hover:border-brand-blue transition space-y-3 shadow-sm">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.color} text-white flex items-center justify-center font-black text-xl shadow">${meta.icon}</div>
                     <div class="font-black text-lg">${sub}</div>
-                    <div class="text-xs font-bold text-slate-500">${count} درس متاح</div>
+                    <div class="text-xs font-bold text-blue-600 dark:text-sky-300">${count} درس متاح</div>
                 </div>`;
             }).join("");
         }
@@ -588,7 +679,9 @@
             const matches = state.lessons.filter(l => (l.title || "").toLowerCase().includes(q) || (l.subject || "").toLowerCase().includes(q));
             btn.classList.remove("hidden");
             box.classList.remove("hidden");
-            box.innerHTML = matches.length ? matches.map(m => `<div class="py-1.5 font-bold text-sm">• ${m.title} <span class="text-xs text-brand-blue">(${m.grade} - ${m.subject})</span></div>`).join("") : "لا توجد نتائج مطابقة.";
+            box.innerHTML = matches.length
+                ? matches.map(m => `<div class="py-1.5 font-bold text-sm">• ${m.title} <span class="text-xs text-brand-blue">(${m.grade} - ${m.subject})</span></div>`).join("")
+                : "لا توجد نتائج مطابقة.";
         }
         function clearSearch() {
             document.getElementById("search-input").value = "";
@@ -602,8 +695,14 @@
             document.getElementById("modal-subject-title").textContent = subject;
             const lessons = state.lessons.filter(l => l.grade === state.currentGrade && l.subject === subject);
             const list = document.getElementById("modal-lessons-list");
-            list.innerHTML = lessons.length ? lessons.map((l, i) => `<button onclick="playLesson(${i})" class="w-full text-right p-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 font-bold text-xs">${l.title} <span class="text-slate-400">(${l.duration || "درس"})</span></button>`).join("") : `<div class="text-xs font-bold text-slate-500">لا توجد دروس مضافة بعد.</div>`;
-            if (lessons[0]) playLesson(0); else { document.getElementById("video-player-wrapper").innerHTML = "اختر أو أضف درساً من لوحة الإدارة"; document.getElementById("active-lesson-summary").textContent = ""; }
+            list.innerHTML = lessons.length
+                ? lessons.map((l, i) => `<button onclick="playLesson(${i})" class="w-full text-right p-3 rounded-xl bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 font-bold text-xs">${l.title} <span class="text-violet-600">(${l.duration || "درس"})</span></button>`).join("")
+                : `<div class="text-xs font-bold text-slate-500">لا توجد دروس مضافة بعد.</div>`;
+            if (lessons[0]) playLesson(0);
+            else {
+                document.getElementById("video-player-wrapper").innerHTML = "اختر أو أضف درساً من لوحة الإدارة";
+                document.getElementById("active-lesson-summary").textContent = "";
+            }
             renderMaterialsAndAssignments(subject);
             switchSubjectTab("videos");
             openModal("lesson-modal");
@@ -614,7 +713,6 @@
             const lessons = state.lessons.filter(l => l.grade === state.currentGrade && l.subject === state.activeSubject);
             const l = lessons[index];
             if (!l) return;
-            state.activeLessonId = l.id || index;
             const ytMatch = (l.video_url || "").match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
             document.getElementById("video-player-wrapper").innerHTML = ytMatch
                 ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>`
@@ -625,9 +723,9 @@
             document.getElementById("modal-progress-text").textContent = pct + "%";
             document.getElementById("modal-progress-bar").style.width = pct + "%";
             const btn = document.getElementById("mark-complete-btn");
-            btn.textContent = completed.includes(l.id || l.title) ? "✓ مكتمل" : "تحديد كمكتمل";
+            const key = l.id || l.title;
+            btn.textContent = completed.includes(key) ? "✓ مكتمل" : "تحديد كمكتمل";
             btn.onclick = () => {
-                const key = l.id || l.title;
                 const next = completed.includes(key) ? completed.filter(k => k !== key) : [...completed, key];
                 localStorage.setItem("sf_done", JSON.stringify(next));
                 playLesson(index);
@@ -637,33 +735,35 @@
         function renderMaterialsAndAssignments(subject) {
             const mats = state.materials.filter(m => m.grade === state.currentGrade && m.subject === subject);
             document.getElementById("subject-tab-materials").innerHTML = mats.length
-                ? mats.map(m => `<a href="${m.url}" target="_blank" class="block p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 font-bold text-sm hover:border-brand-blue border">📄 ${m.title}</a>`).join("")
+                ? mats.map(m => `<a href="${m.url}" target="_blank" class="block p-4 rounded-2xl bg-emerald-50 dark:bg-slate-800 font-bold text-sm border border-emerald-200">📄 ${m.title}</a>`).join("")
                 : `<div class="text-sm font-bold text-slate-500">لا توجد ملفات أو ملخصات لهذه المادة حالياً.</div>`;
 
             const asgs = state.assignments.filter(a => a.grade === state.currentGrade && a.subject === subject);
             document.getElementById("subject-tab-assignments").innerHTML = asgs.length
-                ? asgs.map(a => `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 space-y-2"><div class="font-black text-sm">${a.title} <span class="text-xs text-brand-blue">(${a.type === "quiz" ? "اختبار" : "واجب"})</span></div><p class="text-xs text-slate-600 dark:text-slate-300">${a.description || ""}</p></div>`).join("")
-                : `<div class="text-sm font-bold text-slate-500">لا توجد واجبات أو اختبارات حالياً.</div>`;
+                ? asgs.map(a => `<div class="p-4 rounded-2xl bg-violet-50 dark:bg-slate-800 space-y-2 border border-violet-200"><div class="font-black text-sm text-violet-700">${a.title}</div><p class="text-xs">${a.description || ""}</p></div>`).join("")
+                : `<div class="text-sm font-bold text-slate-500">لا توجد واجبات حالياً.</div>`;
         }
 
         function switchSubjectTab(tab) {
             ["videos", "materials", "assignments"].forEach(t => {
                 document.getElementById(`subject-tab-${t}`).classList.toggle("hidden", t !== tab);
-                document.getElementById(`subtab-${t}`).className = t === tab ? "px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white" : "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800";
+                document.getElementById(`subtab-${t}`).className = t === tab
+                    ? "px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white"
+                    : "px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-50 dark:bg-slate-800 text-brand-blue";
             });
         }
 
         function renderPricing() {
             const p = state.settings.prices;
             const plans = [
-                { name: "الباقة الشهرية", newP: p.month.new, oldP: p.month.old },
-                { name: "باقة الترم", newP: p.term.new, oldP: p.term.old },
-                { name: "الباقة السنوية", newP: p.year.new, oldP: p.year.old }
+                { name: "الباقة الشهرية", newP: p.month.new, oldP: p.month.old, accent: "border-cyan-300 text-cyan-600" },
+                { name: "باقة الترم", newP: p.term.new, oldP: p.term.old, accent: "border-brand-blue text-brand-blue" },
+                { name: "الباقة السنوية", newP: p.year.new, oldP: p.year.old, accent: "border-violet-400 text-violet-600" }
             ];
-            document.getElementById("pricing-grid").innerHTML = plans.map(pl => `<div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+            document.getElementById("pricing-grid").innerHTML = plans.map(pl => `<div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border-2 ${pl.accent} text-center space-y-4 shadow-sm">
                 <div class="font-black text-xl">${pl.name}</div>
-                <div><span class="text-3xl font-black text-brand-blue">${pl.newP} ج.م</span> <span class="line-through text-xs text-slate-400">${pl.oldP}</span></div>
-                <button onclick="openSubscribe('${pl.name}', ${pl.newP})" class="w-full py-3 rounded-2xl bg-brand-blue text-white font-black text-sm">اشترك الآن</button>
+                <div><span class="text-3xl font-black">${pl.newP} ج.م</span> <span class="line-through text-xs text-slate-400">${pl.oldP}</span></div>
+                <button onclick="openSubscribe('${pl.name}', ${pl.newP})" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm">اشترك الآن</button>
             </div>`).join("");
         }
         function openSubscribe(plan, price) {
@@ -671,35 +771,6 @@
             document.getElementById("sub-modal-price").textContent = `${price} جنيه`;
             document.getElementById("sub-whatsapp-btn").href = `https://wa.me/${state.settings.whatsapp}?text=${encodeURIComponent(`مرحباً، أريد تفعيل ${plan} في منصة تِكّة ذكاء`)}`;
             openModal("subscribe-modal");
-        }
-
-        function renderQuizSelector() {
-            document.getElementById("quiz-selector").innerHTML = GRADES.map(g => `<button onclick="selectQuizGrade('${g}')" class="px-3.5 py-2 rounded-xl text-xs font-black ${g === state.currentQuizGrade ? "bg-brand-blue text-white" : "bg-slate-100 dark:bg-slate-800"}">${g}</button>`).join("");
-        }
-        function selectQuizGrade(g) { state.currentQuizGrade = g; renderQuizSelector(); renderQuiz(); }
-        function renderQuiz() {
-            const qs = GRADE_QUIZZES[state.currentQuizGrade] || [];
-            document.getElementById("quiz-container").innerHTML = `
-                <form id="grade-quiz-form" class="space-y-5">
-                    ${qs.map((item, idx) => `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 space-y-2">
-                        <div class="font-black text-sm">${item.q}</div>
-                        ${item.options.map((op, oIdx) => `<label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="radio" name="q${idx}" value="${oIdx}" required><span>${op}</span></label>`).join("")}
-                        <div id="q-fb-${idx}" class="text-xs font-extrabold hidden"></div>
-                    </div>`).join("")}
-                    <button type="submit" class="w-full py-3 rounded-2xl bg-brand-blue text-white font-black">تصحيح الـ 10 أسئلة</button>
-                </form>`;
-            document.getElementById("grade-quiz-form").addEventListener("submit", e => {
-                e.preventDefault();
-                let score = 0;
-                qs.forEach((item, idx) => {
-                    const chosen = Number(new FormData(e.target).get(`q${idx}`));
-                    const fb = document.getElementById(`q-fb-${idx}`);
-                    fb.classList.remove("hidden");
-                    if (chosen === item.answer) { score++; fb.className = "text-xs font-extrabold text-emerald-600"; fb.textContent = "✓ إجابة صحيحة — " + item.explanation; }
-                    else { fb.className = "text-xs font-extrabold text-rose-600"; fb.textContent = "✕ غير صحيحة — " + item.explanation; }
-                });
-                toast(`نتيجتك في ${state.currentQuizGrade}: ${score} من ${qs.length}`);
-            });
         }
 
         // Chess Game
@@ -729,7 +800,7 @@
             el.innerHTML = chessBoard.map((row, r) => row.map((piece, c) => {
                 const isLight = (r + c) % 2 === 0;
                 const isSel = selectedSq && selectedSq[0] === r && selectedSq[1] === c;
-                return `<div onclick="clickChessSq(${r},${c})" class="chess-sq ${isLight ? "bg-amber-100 text-slate-900" : "bg-amber-700 text-white"} ${isSel ? "ring-4 ring-inset ring-brand-cyan" : ""}">${piece}</div>`;
+                return `<div onclick="clickChessSq(${r},${c})" class="chess-sq ${isLight ? "bg-amber-100 text-indigo-950" : "bg-indigo-700 text-amber-200"} ${isSel ? "ring-4 ring-inset ring-cyan-400" : ""}">${piece}</div>`;
             }).join("")).join("");
         }
         function clickChessSq(r, c) {
@@ -774,13 +845,13 @@
             p.classList.toggle("hidden");
             const box = document.getElementById("ai-messages");
             if (!box.childElementCount) {
-                appendAiMsg("أهلاً بك! أنا مساعد منصة تِكّة ذكاء. اسألني عن الباقات، الأسعار، الصفوف الدراسية، جدول الحصص، بنك الأسئلة، أو الشطرنج.", false);
+                appendAiMsg("أهلاً بك! أنا مساعد منصة تِكّة ذكاء. اسألني عن الباقات، الأسعار، الصفوف الدراسية، جدول الحصص، أو الشطرنج.", false);
             }
         }
         function appendAiMsg(text, isUser) {
             const box = document.getElementById("ai-messages");
             const d = document.createElement("div");
-            d.className = `p-2.5 rounded-2xl max-w-[85%] ${isUser ? "bg-brand-blue text-white mr-auto" : "bg-slate-100 dark:bg-slate-800 ml-auto"}`;
+            d.className = `p-2.5 rounded-2xl max-w-[85%] ${isUser ? "bg-brand-blue text-white mr-auto" : "bg-blue-50 dark:bg-slate-800 ml-auto"}`;
             d.textContent = text;
             box.appendChild(d);
             box.scrollTop = box.scrollHeight;
@@ -788,10 +859,10 @@
         function buildAiAnswer(q) {
             const p = state.settings.prices;
             if (q.includes("باقات") || q.includes("سعر") || q.includes("اشتراك")) {
-                return `الباقات الحالية: الشهرية ${p.month.new} ج.م، الترم ${p.term.new} ج.م، السنوية ${p.year.new} ج.م. يمكنك التفعيل عبر واتساب (${state.settings.whatsapp}).`;
+                return `الباقات الحالية: الشهرية ${p.month.new} ج.م، الترم ${p.term.new} ج.م، السنوية ${p.year.new} ج.م. للتفعيل: ${state.settings.whatsapp}.`;
             }
             if (q.includes("صف") || q.includes("سنة") || q.includes("منهج")) {
-                return `المنصة تغطي 6 صفوف (${GRADES.join("، ")}) و6 مواد، ولكل سنة 10 أسئلة في بنك الأسئلة.`;
+                return `المنصة تغطي 6 صفوف (${GRADES.join("، ")}) و6 مواد دراسية.`;
             }
             if (q.includes("جدول") || q.includes("حصص")) {
                 return "جدول الحصص: السبت دراسات، الأحد علوم، الاثنين رياضيات، الثلاثاء عربي، الأربعاء إنجليزي، الخميس تكنولوجيا المعلومات.";
@@ -799,7 +870,7 @@
             if (q.includes("شطرنج")) {
                 return "يمكنك لعب الشطرنج في قسم (استراحة الشطرنج) ضد الذكاء الاصطناعي أو لاعب آخر.";
             }
-            return `منصة ${state.settings.brandTitle} تضم ${state.lessons.length} درساً، ${state.materials.length} ملفاً، وتسجيل الدخول يتطلب البريد الإلكتروني. للتواصل المباشر: ${state.settings.whatsapp}.`;
+            return `منصة ${state.settings.brandTitle} تضم ${state.lessons.length} درساً، ${state.materials.length} ملفاً، والتسجيل يتطلب البريد الإلكتروني.`;
         }
         document.getElementById("ai-form").addEventListener("submit", e => {
             e.preventDefault();
@@ -825,7 +896,7 @@
 
         document.querySelectorAll(".admin-tab-btn").forEach(btn => btn.addEventListener("click", () => {
             const tab = btn.dataset.adminTab;
-            document.querySelectorAll(".admin-tab-btn").forEach(b => b.className = "admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700");
+            document.querySelectorAll(".admin-tab-btn").forEach(b => b.className = "admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-700 text-brand-blue");
             btn.className = "admin-tab-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-brand-blue text-white";
             document.querySelectorAll(".admin-tab-content").forEach(c => c.classList.add("hidden"));
             document.getElementById(`admin-tab-${tab}`).classList.remove("hidden");
@@ -902,37 +973,22 @@
             toast("تمت إضافة الورقة/الملخص");
         });
 
-        function toggleQuizBuilder() {
-            document.getElementById("quiz-builder-box").classList.toggle("hidden", document.getElementById("asg-type").value !== "quiz");
-        }
-        function addQuestionToDraft() {
-            const q = document.getElementById("qb-q").value.trim();
-            const options = [0,1,2,3].map(i => document.getElementById(`qb-o${i}`).value.trim());
-            const answer = Number(document.getElementById("qb-ans").value);
-            if (!q || options.some(o => !o)) return toast("أكمل السؤال والاختيارات الأربعة", false);
-            state.draftQuestions.push({ q, options, answer });
-            document.getElementById("qb-draft-list").innerHTML = state.draftQuestions.map((d, i) => `<div>${i+1}. ${d.q}</div>`).join("");
-            document.getElementById("qb-q").value = "";
-        }
-
         document.getElementById("admin-add-assignment-form").addEventListener("submit", async e => {
             e.preventDefault();
             const asg = {
                 grade: document.getElementById("asg-grade").value,
                 subject: document.getElementById("asg-subject").value,
-                type: document.getElementById("asg-type").value,
+                type: "homework",
                 title: document.getElementById("asg-title").value.trim(),
                 description: document.getElementById("asg-desc").value.trim(),
-                questions: state.draftQuestions
+                questions: []
             };
             if (sb) await sb.from("assignments").insert([asg]);
             state.assignments.unshift(asg);
-            state.draftQuestions = [];
-            document.getElementById("qb-draft-list").innerHTML = "";
             saveLocal();
             e.target.reset();
             renderAdminLists();
-            toast("تم نشر الواجب/الاختبار");
+            toast("تم نشر الواجب");
         });
 
         document.getElementById("admin-settings-form").addEventListener("submit", async e => {
@@ -947,7 +1003,19 @@
                 heroSubtitle: document.getElementById("set-hero-subtitle").value.trim(),
                 footerCredit: document.getElementById("set-footer-credit").value.trim()
             };
-            if (sb) await sb.from("settings").upsert([{ id: 1, brand_title: state.settings.brandTitle, whatsapp: state.settings.whatsapp, announcement: state.settings.announcement, hero_headline: state.settings.heroHeadline, hero_highlight: state.settings.heroHighlight, hero_subtitle: state.settings.heroSubtitle, footer_credit: state.settings.footerCredit, prices: state.settings.prices }]);
+            if (sb) {
+                await sb.from("settings").upsert([{
+                    id: 1,
+                    brand_title: state.settings.brandTitle,
+                    whatsapp: state.settings.whatsapp,
+                    announcement: state.settings.announcement,
+                    hero_headline: state.settings.heroHeadline,
+                    hero_highlight: state.settings.heroHighlight,
+                    hero_subtitle: state.settings.heroSubtitle,
+                    footer_credit: state.settings.footerCredit,
+                    prices: state.settings.prices
+                }]);
+            }
             saveLocal();
             renderAll();
             toast("تم حفظ النصوص");
@@ -967,10 +1035,10 @@
         });
 
         function renderAdminLists() {
-            document.getElementById("adm-lessons-list").innerHTML = state.lessons.map(l => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold">${l.title} — ${l.grade} (${l.subject})</div>`).join("");
-            document.getElementById("adm-materials-list").innerHTML = state.materials.map(m => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold">${m.title} — ${m.grade} (${m.subject})</div>`).join("");
-            document.getElementById("adm-assignments-list").innerHTML = state.assignments.map(a => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold">${a.title} — ${a.grade} (${a.type})</div>`).join("");
-            document.getElementById("adm-students-list").innerHTML = state.students.map(st => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold">${st.name} | ${st.email || "-"} | ${st.phone} | ${st.grade}</div>`).join("");
+            document.getElementById("adm-lessons-list").innerHTML = state.lessons.map(l => `<div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold">${l.title} — ${l.grade} (${l.subject})</div>`).join("");
+            document.getElementById("adm-materials-list").innerHTML = state.materials.map(m => `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-slate-800 text-xs font-bold">${m.title} — ${m.grade} (${m.subject})</div>`).join("");
+            document.getElementById("adm-assignments-list").innerHTML = state.assignments.map(a => `<div class="p-3 rounded-xl bg-violet-50 dark:bg-slate-800 text-xs font-bold">${a.title} — ${a.grade}</div>`).join("");
+            document.getElementById("adm-students-list").innerHTML = state.students.map(st => `<div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold">${st.name} | ${st.email || "-"} | ${st.phone} | ${st.grade}</div>`).join("");
         }
 
         // Theme & Init
