@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تِكّة ذكاء | Smart Flick - منصة تعليمية (Supabase)</title>
+    <title>تِكّة ذكاء | Smart Flick - منصة تعليمية</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -47,8 +47,6 @@
             cursor: pointer;
             user-select: none;
         }
-
-        /* 3D Colorful Logo Intro */
         #intro-3d {
             position: fixed;
             inset: 0;
@@ -61,15 +59,8 @@
             perspective: 1400px;
             transition: opacity 0.8s ease, visibility 0.8s ease;
         }
-        #intro-3d.hide {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .logo-3d-stage {
-            transform-style: preserve-3d;
-            animation: spin3d 3.4s cubic-bezier(.16, 1, .3, 1) forwards;
-        }
+        #intro-3d.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .logo-3d-stage { transform-style: preserve-3d; animation: spin3d 3.4s cubic-bezier(.16, 1, .3, 1) forwards; }
         .logo-3d-card {
             width: 154px;
             height: 154px;
@@ -91,7 +82,6 @@
 </head>
 <body class="bg-brand-surface text-brand-navy dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased">
 
-    <!-- 3D Colorful Channel Logo Intro -->
     <div id="intro-3d">
         <div class="logo-3d-stage">
             <div class="logo-3d-card p-6">
@@ -121,7 +111,7 @@
                 </div>
                 <div class="leading-tight">
                     <span id="nav-brand-title" class="text-lg sm:text-xl font-black block text-brand-blue dark:text-sky-300">تِكّة ذكاء</span>
-                    <span id="db-status-badge" class="text-[10px] font-bold text-amber-600">وضع محلي</span>
+                    <span id="db-status-badge" class="text-[10px] font-bold text-amber-600">جاري الاتصال...</span>
                 </div>
             </a>
 
@@ -145,7 +135,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-right">
                     <div class="inline-flex px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-600/10 to-violet-600/10 border border-blue-200 text-brand-blue dark:text-sky-300 text-xs font-extrabold">
-                        <span id="hero-badge-text">تم تطويرها من قبل ابراهيم محمود</span>
+                        <span>تم تطويرها من قبل ابراهيم محمود</span>
                     </div>
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.2]">
                         <span id="hero-headline">خطتك الواضحة للتفوق في</span>
@@ -238,7 +228,6 @@
         </div>
     </footer>
 
-    <!-- AI Assistant Floating Widget -->
     <button onclick="toggleAiChat()" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-gradient-to-r from-brand-blue to-violet-600 text-white font-black shadow-2xl flex items-center gap-2">
         <span>🤖</span><span class="text-sm">مساعد المنصة</span>
     </button>
@@ -254,7 +243,6 @@
         </form>
     </div>
 
-    <!-- Auth Modal -->
     <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/75 p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl overflow-hidden border-2 border-blue-200 dark:border-slate-700">
             <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-brand-blue to-violet-600 text-white">
@@ -283,7 +271,6 @@
         </div>
     </div>
 
-    <!-- Lesson Modal -->
     <div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/75 p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 w-full max-w-5xl rounded-3xl overflow-hidden border-2 border-blue-200 dark:border-slate-700 my-auto max-h-[92vh] flex flex-col">
             <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-blue-600 to-sky-500 text-white">
@@ -316,7 +303,6 @@
         </div>
     </div>
 
-    <!-- Subscribe Modal -->
     <div id="subscribe-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/75 p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 text-center space-y-4 border-2 border-emerald-200">
             <h3 class="text-xl font-black text-emerald-700">تفعيل الاشتراك</h3>
@@ -327,7 +313,6 @@
         </div>
     </div>
 
-    <!-- Admin Password Modal -->
     <div id="admin-password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/80 p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 text-center space-y-4 border-2 border-amber-300">
             <h3 class="text-xl font-black text-amber-600">دخول لوحة الإدارة</h3>
@@ -341,7 +326,6 @@
         </div>
     </div>
 
-    <!-- Admin Dashboard Modal -->
     <div id="admin-dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/85 p-3 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 w-full max-w-5xl rounded-3xl overflow-hidden my-auto max-h-[92vh] flex flex-col border-2 border-blue-200">
             <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-700 text-white">
@@ -430,7 +414,6 @@
         </div>
     </div>
 
-    <!-- Admin Edit Modal -->
     <div id="admin-edit-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-indigo-950/80 p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl overflow-hidden border-2 border-blue-200 dark:border-slate-700">
             <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-brand-blue to-violet-600 text-white">
@@ -455,16 +438,10 @@
         setTimeout(hideIntro, 3600);
 
         const SUPABASE_URL = "https://cfgfettnmrqqwsqaxnfw.supabase.co";
-        // ضع مفتاح anon / publishable العام من Supabase -> Project Settings -> API
-        const SUPABASE_ANON_KEY = "ضع_المفتاح_العام_هنا";
+        const SUPABASE_ANON_KEY = "sb_publishable_QfnM4OJwSXlJ58WgmVdpzw_H0ikSZ4Z";
         const ADMIN_PASSWORD = "23102012";
 
-        const isSupabaseConfigured = Boolean(
-            SUPABASE_URL &&
-            SUPABASE_ANON_KEY &&
-            !SUPABASE_ANON_KEY.includes("ضع_المفتاح_العام_هنا")
-        );
-        const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const GRADES = [
             "الصف الرابع الابتدائي",
@@ -509,7 +486,8 @@
             students: [],
             currentGrade: GRADES[5],
             currentUser: JSON.parse(localStorage.getItem("sf_user") || "null"),
-            activeSubject: null
+            activeSubject: null,
+            cloudReady: false
         };
 
         const toast = (msg, ok = true) => {
@@ -517,7 +495,7 @@
             el.className = `px-4 py-3 rounded-2xl text-white text-xs font-black shadow-xl ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
             el.textContent = msg;
             document.getElementById("toast-container").appendChild(el);
-            setTimeout(() => el.remove(), 3400);
+            setTimeout(() => el.remove(), 3600);
         };
 
         const openModal = id => { const m = document.getElementById(id); m.classList.remove("hidden"); m.classList.add("flex"); };
@@ -538,15 +516,17 @@
             }));
         }
 
+        function setCloudBadge(ok, label) {
+            const badge = document.getElementById("db-status-badge");
+            badge.textContent = label;
+            badge.className = ok ? "text-[10px] font-bold text-emerald-600" : "text-[10px] font-bold text-rose-600";
+        }
+
         async function insertAndSync(table, payload) {
-            if (!sb) {
-                toast("Supabase غير متصل — تم الحفظ محلياً فقط", false);
-                return { ...payload, id: "local_" + Date.now() };
-            }
             const { data, error } = await sb.from(table).insert([payload]).select().single();
             if (error) {
                 console.error(table, error);
-                toast(`فشل الحفظ السحابي (${table}): ${error.message}`, false);
+                toast(`فشل الحفظ في Supabase (${table}): ${error.message}`, false);
                 return null;
             }
             return data;
@@ -566,18 +546,23 @@
                 };
             }
 
-            if (sb) {
-                try {
-                    const [sRes, lRes, mRes, aRes, stRes] = await Promise.all([
-                        sb.from("settings").select("*").limit(1),
-                        sb.from("lessons").select("*").order("id", { ascending: false }),
-                        sb.from("materials").select("*").order("id", { ascending: false }),
-                        sb.from("assignments").select("*").order("id", { ascending: false }),
-                        sb.from("students").select("id,name,email,phone,grade,subscribed").order("id", { ascending: false })
-                    ]);
-                    if (sRes.error || lRes.error || mRes.error || aRes.error) {
-                        throw new Error((sRes.error || lRes.error || mRes.error || aRes.error).message);
-                    }
+            try {
+                const [sRes, lRes, mRes, aRes, stRes] = await Promise.all([
+                    sb.from("settings").select("*").limit(1),
+                    sb.from("lessons").select("*").order("id", { ascending: false }),
+                    sb.from("materials").select("*").order("id", { ascending: false }),
+                    sb.from("assignments").select("*").order("id", { ascending: false }),
+                    sb.from("students").select("id,name,email,phone,grade,subscribed").order("id", { ascending: false })
+                ]);
+
+                const firstErr = sRes.error || lRes.error || mRes.error || aRes.error;
+                if (firstErr) {
+                    state.cloudReady = false;
+                    setCloudBadge(false, "خطأ اتصال / RLS");
+                    toast("خطأ Supabase: " + firstErr.message, false);
+                } else {
+                    state.cloudReady = true;
+                    setCloudBadge(true, "متصل بـ Supabase");
                     if (sRes.data?.[0]) {
                         const row = sRes.data[0];
                         state.settings = {
@@ -591,17 +576,17 @@
                             prices: row.prices || DEFAULT_SETTINGS.prices
                         };
                     }
-                    if (lRes.data) state.lessons = lRes.data;
-                    if (mRes.data) state.materials = mRes.data;
-                    if (aRes.data) state.assignments = aRes.data;
-                    if (stRes.data && !stRes.error) state.students = stRes.data;
-                    document.getElementById("db-status-badge").textContent = "متصل بـ Supabase";
-                    document.getElementById("db-status-badge").className = "text-[10px] font-bold text-emerald-600";
-                } catch (err) {
-                    console.error(err);
-                    toast("تعذر الاتصال بـ Supabase — تأكد من المفتاح وسياسات RLS", false);
+                    state.lessons = lRes.data || [];
+                    state.materials = mRes.data || [];
+                    state.assignments = aRes.data || [];
+                    if (!stRes.error && stRes.data) state.students = stRes.data;
                 }
+            } catch (err) {
+                console.error(err);
+                state.cloudReady = false;
+                setCloudBadge(false, "وضع محلي");
             }
+
             saveLocal();
             renderAll();
         }
@@ -668,7 +653,7 @@
             saveLocal();
             closeModal("auth-modal");
             renderAll();
-            toast("تم إنشاء الحساب وحفظ البريد الإلكتروني");
+            toast("تم إنشاء الحساب وحفظه في Supabase");
         });
 
         document.getElementById("login-form").addEventListener("submit", async e => {
@@ -809,7 +794,6 @@
             openModal("subscribe-modal");
         }
 
-        // Chess Game
         const INIT_BOARD = [
             ["♜","♞","♝","♛","♚","♝","♞","♜"],
             ["♟","♟","♟","♟","♟","♟","♟","♟"],
@@ -824,12 +808,7 @@
         const BLACK_PIECES = new Set(["♟","♜","♞","♝","♛","♚"]);
         let chessBoard = [], chessTurn = "w", selectedSq = null;
 
-        function resetChess() {
-            chessBoard = INIT_BOARD.map(r => [...r]);
-            chessTurn = "w";
-            selectedSq = null;
-            renderChess();
-        }
+        function resetChess() { chessBoard = INIT_BOARD.map(r => [...r]); chessTurn = "w"; selectedSq = null; renderChess(); }
         function renderChess() {
             const el = document.getElementById("chess-board");
             document.getElementById("chess-status").textContent = chessTurn === "w" ? "دور الأبيض" : "دور الأسود";
@@ -875,7 +854,6 @@
             renderChess();
         }
 
-        // AI Assistant
         function toggleAiChat() {
             const p = document.getElementById("ai-chat-panel");
             p.classList.toggle("hidden");
@@ -894,19 +872,11 @@
         }
         function buildAiAnswer(q) {
             const p = state.settings.prices;
-            if (q.includes("باقات") || q.includes("سعر") || q.includes("اشتراك")) {
-                return `الباقات الحالية: الشهرية ${p.month.new} ج.م، الترم ${p.term.new} ج.م، السنوية ${p.year.new} ج.م. للتفعيل: ${state.settings.whatsapp}.`;
-            }
-            if (q.includes("صف") || q.includes("سنة") || q.includes("منهج")) {
-                return `المنصة تغطي 6 صفوف (${GRADES.join("، ")}) و6 مواد دراسية.`;
-            }
-            if (q.includes("جدول") || q.includes("حصص")) {
-                return "جدول الحصص: السبت دراسات، الأحد علوم، الاثنين رياضيات، الثلاثاء عربي، الأربعاء إنجليزي، الخميس تكنولوجيا المعلومات.";
-            }
-            if (q.includes("شطرنج")) {
-                return "يمكنك لعب الشطرنج في قسم (استراحة الشطرنج) ضد الذكاء الاصطناعي أو لاعب آخر.";
-            }
-            return `منصة ${state.settings.brandTitle} تضم ${state.lessons.length} درساً، ${state.materials.length} ملفاً، والتسجيل يتطلب البريد الإلكتروني.`;
+            if (q.includes("باقات") || q.includes("سعر") || q.includes("اشتراك")) return `الباقات الحالية: الشهرية ${p.month.new} ج.م، الترم ${p.term.new} ج.م، السنوية ${p.year.new} ج.م.`;
+            if (q.includes("صف") || q.includes("سنة") || q.includes("منهج")) return `المنصة تغطي 6 صفوف (${GRADES.join("، ")}) و6 مواد دراسية.`;
+            if (q.includes("جدول") || q.includes("حصص")) return "جدول الحصص: السبت دراسات، الأحد علوم، الاثنين رياضيات، الثلاثاء عربي، الأربعاء إنجليزي، الخميس تكنولوجيا المعلومات.";
+            if (q.includes("شطرنج")) return "يمكنك لعب الشطرنج في قسم (استراحة الشطرنج) ضد الذكاء الاصطناعي أو لاعب آخر.";
+            return `منصة ${state.settings.brandTitle} تضم ${state.lessons.length} درساً و${state.materials.length} ملفاً.`;
         }
         document.getElementById("ai-form").addEventListener("submit", e => {
             e.preventDefault();
@@ -918,7 +888,6 @@
             inp.value = "";
         });
 
-        // Admin Dashboard
         function openAdminPasswordModal() { openModal("admin-password-modal"); }
         document.getElementById("admin-pass-form").addEventListener("submit", e => {
             e.preventDefault();
@@ -974,13 +943,12 @@
                 video_url: document.getElementById("adm-video-url").value.trim(),
                 summary: document.getElementById("adm-summary").value.trim()
             };
-            const matTitle = document.getElementById("adm-material-title").value.trim();
-            const matUrl = document.getElementById("adm-material-url").value.trim();
-
             const savedLesson = await insertAndSync("lessons", lesson);
             if (!savedLesson) return;
             state.lessons.unshift(savedLesson);
 
+            const matTitle = document.getElementById("adm-material-title").value.trim();
+            const matUrl = document.getElementById("adm-material-url").value.trim();
             if (matTitle && matUrl) {
                 const savedMat = await insertAndSync("materials", { grade, subject, access, title: matTitle, url: matUrl });
                 if (savedMat) state.materials.unshift(savedMat);
@@ -989,7 +957,7 @@
             e.target.reset();
             renderAdminLists();
             renderAll();
-            toast(matTitle && matUrl ? "تم نشر الدرس والورق المرفق معاً" : "تم نشر الدرس");
+            toast("تم نشر الدرس في Supabase");
         });
 
         document.getElementById("admin-add-material-form").addEventListener("submit", async e => {
@@ -1007,7 +975,7 @@
             saveLocal();
             e.target.reset();
             renderAdminLists();
-            toast("تمت إضافة الورقة/الملخص");
+            toast("تمت إضافة الورقة في Supabase");
         });
 
         document.getElementById("admin-add-assignment-form").addEventListener("submit", async e => {
@@ -1026,7 +994,7 @@
             saveLocal();
             e.target.reset();
             renderAdminLists();
-            toast("تم نشر الواجب");
+            toast("تم نشر الواجب في Supabase");
         });
 
         document.getElementById("admin-settings-form").addEventListener("submit", async e => {
@@ -1041,23 +1009,21 @@
                 heroSubtitle: document.getElementById("set-hero-subtitle").value.trim(),
                 footerCredit: document.getElementById("set-footer-credit").value.trim()
             };
-            if (sb) {
-                const { error } = await sb.from("settings").upsert([{
-                    id: 1,
-                    brand_title: state.settings.brandTitle,
-                    whatsapp: state.settings.whatsapp,
-                    announcement: state.settings.announcement,
-                    hero_headline: state.settings.heroHeadline,
-                    hero_highlight: state.settings.heroHighlight,
-                    hero_subtitle: state.settings.heroSubtitle,
-                    footer_credit: state.settings.footerCredit,
-                    prices: state.settings.prices
-                }]);
-                if (error) return toast("فشل حفظ النصوص: " + error.message, false);
-            }
+            const { error } = await sb.from("settings").upsert([{
+                id: 1,
+                brand_title: state.settings.brandTitle,
+                whatsapp: state.settings.whatsapp,
+                announcement: state.settings.announcement,
+                hero_headline: state.settings.heroHeadline,
+                hero_highlight: state.settings.heroHighlight,
+                hero_subtitle: state.settings.heroSubtitle,
+                footer_credit: state.settings.footerCredit,
+                prices: state.settings.prices
+            }]);
+            if (error) return toast("فشل حفظ النصوص: " + error.message, false);
             saveLocal();
             renderAll();
-            toast("تم حفظ النصوص");
+            toast("تم حفظ النصوص في Supabase");
         });
 
         document.getElementById("admin-prices-form").addEventListener("submit", async e => {
@@ -1067,33 +1033,27 @@
                 term: { new: Number(document.getElementById("price-term-new").value), old: Number(document.getElementById("price-term-old").value) },
                 year: { new: Number(document.getElementById("price-year-new").value), old: Number(document.getElementById("price-year-old").value) }
             };
-            if (sb) {
-                const { error } = await sb.from("settings").upsert([{ id: 1, prices: state.settings.prices }]);
-                if (error) return toast("فشل تحديث الأسعار: " + error.message, false);
-            }
+            const { error } = await sb.from("settings").upsert([{ id: 1, prices: state.settings.prices }]);
+            if (error) return toast("فشل تحديث الأسعار: " + error.message, false);
             saveLocal();
             renderPricing();
-            toast("تم تحديث الأسعار");
+            toast("تم تحديث الأسعار في Supabase");
         });
 
         let adminEditTarget = null;
-
         function openEditAdminItem(table, index) {
             const item = state[table]?.[index];
             if (!item) return;
             adminEditTarget = { table, index, id: item.id };
-
             const gOpts = GRADES.map(g => `<option value="${g}" ${g === item.grade ? "selected" : ""}>${g}</option>`).join("");
             const sOpts = SUBJECTS.map(s => `<option value="${s}" ${s === item.subject ? "selected" : ""}>${s}</option>`).join("");
-
             let html = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select id="edit-grade" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border font-bold text-sm">${gOpts}</select>
                     <select id="edit-subject" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border font-bold text-sm">${sOpts}</select>
                 </div>
-                <input id="edit-title" type="text" required value="${(item.title || "").replace(/"/g, "&quot;")}" placeholder="العنوان" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm font-bold">
+                <input id="edit-title" type="text" required value="${(item.title || "").replace(/"/g, "&quot;")}" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm font-bold">
             `;
-
             if (table === "lessons") {
                 html += `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1101,10 +1061,10 @@
                             <option value="free" ${item.access === "free" ? "selected" : ""}>مجاني</option>
                             <option value="paid" ${item.access === "paid" ? "selected" : ""}>للمشتركين</option>
                         </select>
-                        <input id="edit-duration" type="text" value="${item.duration || "15:00"}" placeholder="المدة" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">
+                        <input id="edit-duration" type="text" value="${item.duration || "15:00"}" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">
                     </div>
-                    <input id="edit-video-url" type="url" required value="${item.video_url || ""}" placeholder="رابط يوتيوب" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm text-left">
-                    <textarea id="edit-summary" rows="2" placeholder="ملخص الدرس" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">${item.summary || ""}</textarea>
+                    <input id="edit-video-url" type="url" required value="${item.video_url || ""}" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm text-left">
+                    <textarea id="edit-summary" rows="2" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">${item.summary || ""}</textarea>
                 `;
             } else if (table === "materials") {
                 html += `
@@ -1112,14 +1072,12 @@
                         <option value="free" ${item.access === "free" ? "selected" : ""}>مجاني</option>
                         <option value="paid" ${item.access === "paid" ? "selected" : ""}>للمشتركين</option>
                     </select>
-                    <input id="edit-url" type="url" required value="${item.url || ""}" placeholder="رابط الملف" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm text-left">
+                    <input id="edit-url" type="url" required value="${item.url || ""}" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm text-left">
                 `;
             } else if (table === "assignments") {
-                html += `<textarea id="edit-desc" rows="3" placeholder="تفاصيل الواجب" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">${item.description || ""}</textarea>`;
+                html += `<textarea id="edit-desc" rows="3" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">${item.description || ""}</textarea>`;
             }
-
-            document.getElementById("edit-modal-title").textContent =
-                table === "lessons" ? "تعديل الدرس" : table === "materials" ? "تعديل الورقة / الملخص" : "تعديل الواجب";
+            document.getElementById("edit-modal-title").textContent = "تعديل العنصر";
             document.getElementById("edit-fields-container").innerHTML = html;
             openModal("admin-edit-modal");
         }
@@ -1129,14 +1087,12 @@
             if (!adminEditTarget) return;
             const { table, index, id } = adminEditTarget;
             const current = state[table][index];
-
             const updated = {
                 ...current,
                 grade: document.getElementById("edit-grade").value,
                 subject: document.getElementById("edit-subject").value,
                 title: document.getElementById("edit-title").value.trim()
             };
-
             if (table === "lessons") {
                 updated.access = document.getElementById("edit-access").value;
                 updated.duration = document.getElementById("edit-duration").value.trim() || "15:00";
@@ -1148,37 +1104,32 @@
             } else if (table === "assignments") {
                 updated.description = document.getElementById("edit-desc").value.trim();
             }
-
-            if (sb && id && !String(id).startsWith("local_")) {
-                const { id: _ignore, created_at: _ts, ...dbPayload } = updated;
+            if (id) {
+                const { id: _i, created_at: _c, ...dbPayload } = updated;
                 const { error } = await sb.from(table).update(dbPayload).eq("id", id);
-                if (error) return toast("فشل التعديل في Supabase: " + error.message, false);
+                if (error) return toast("فشل التعديل: " + error.message, false);
             }
-
             state[table][index] = updated;
             saveLocal();
             closeModal("admin-edit-modal");
             adminEditTarget = null;
             renderAdminLists();
             renderAll();
-            toast("تم حفظ التعديلات بنجاح");
+            toast("تم حفظ التعديلات");
         });
 
         async function deleteAdminItem(table, index) {
             const item = state[table]?.[index];
-            if (!item) return;
-            if (!confirm(`هل أنت متأكد من حذف "${item.title}"؟`)) return;
-
-            if (sb && item.id && !String(item.id).startsWith("local_")) {
+            if (!item || !confirm(`حذف "${item.title}"؟`)) return;
+            if (item.id) {
                 const { error } = await sb.from(table).delete().eq("id", item.id);
-                if (error) return toast("فشل الحذف من Supabase: " + error.message, false);
+                if (error) return toast("فشل الحذف: " + error.message, false);
             }
-
             state[table].splice(index, 1);
             saveLocal();
             renderAdminLists();
             renderAll();
-            toast("تم الحذف بنجاح");
+            toast("تم الحذف");
         }
 
         function renderAdminLists() {
@@ -1200,7 +1151,7 @@
                         <button onclick="deleteAdminItem('materials', ${idx})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-black">حذف</button>
                     </div>
                 </div>
-            `).join("") || `<div class="text-xs text-slate-500 font-bold">لا توجد ملفات أو ملخصات.</div>`;
+            `).join("") || `<div class="text-xs text-slate-500 font-bold">لا توجد ملفات.</div>`;
 
             document.getElementById("adm-assignments-list").innerHTML = state.assignments.map((a, idx) => `
                 <div class="p-3 rounded-xl bg-violet-50 dark:bg-slate-800 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
@@ -1217,7 +1168,6 @@
             `).join("");
         }
 
-        // Theme & Init
         const themeToggle = document.getElementById("theme-toggle");
         const applyTheme = dark => {
             document.documentElement.classList.toggle("dark", dark);
