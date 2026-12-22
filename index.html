@@ -430,6 +430,23 @@
         </div>
     </div>
 
+    <!-- Admin Edit Modal -->
+    <div id="admin-edit-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-indigo-950/80 p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl overflow-hidden border-2 border-blue-200 dark:border-slate-700">
+            <div class="flex justify-between px-6 py-4 bg-gradient-to-r from-brand-blue to-violet-600 text-white">
+                <h3 id="edit-modal-title" class="font-black text-base">تعديل العنصر</h3>
+                <button onclick="closeModal('admin-edit-modal')" class="px-2.5 py-1 rounded-xl bg-white/20 font-bold">✕</button>
+            </div>
+            <form id="admin-edit-form" class="p-5 space-y-3">
+                <div id="edit-fields-container" class="space-y-3"></div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-sm">حفظ التعديلات</button>
+                    <button type="button" onclick="closeModal('admin-edit-modal')" class="px-4 py-2.5 rounded-xl bg-blue-50 dark:bg-slate-800 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         function hideIntro() {
             const el = document.getElementById("intro-3d");
@@ -437,11 +454,16 @@
         }
         setTimeout(hideIntro, 3600);
 
-        const SUPABASE_URL = "https://cfhiwovvivrtbhshegkl.supabase.co";
-        const SUPABASE_ANON_KEY = "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-";
+        const SUPABASE_URL = "https://cfgfettnmrqqwsqaxnfw.supabase.co";
+        // ضع مفتاح anon / publishable العام من Supabase -> Project Settings -> API
+        const SUPABASE_ANON_KEY = "ضع_المفتاح_العام_هنا";
         const ADMIN_PASSWORD = "23102012";
 
-        const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.includes("YOUR_PROJECT_ID"));
+        const isSupabaseConfigured = Boolean(
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            !SUPABASE_ANON_KEY.includes("ضع_المفتاح_العام_هنا")
+        );
         const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
         const GRADES = [
@@ -495,7 +517,7 @@
             el.className = `px-4 py-3 rounded-2xl text-white text-xs font-black shadow-xl ${ok ? "bg-emerald-600" : "bg-rose-600"}`;
             el.textContent = msg;
             document.getElementById("toast-container").appendChild(el);
-            setTimeout(() => el.remove(), 3200);
+            setTimeout(() => el.remove(), 3400);
         };
 
         const openModal = id => { const m = document.getElementById(id); m.classList.remove("hidden"); m.classList.add("flex"); };
@@ -516,6 +538,20 @@
             }));
         }
 
+        async function insertAndSync(table, payload) {
+            if (!sb) {
+                toast("Supabase غير متصل — تم الحفظ محلياً فقط", false);
+                return { ...payload, id: "local_" + Date.now() };
+            }
+            const { data, error } = await sb.from(table).insert([payload]).select().single();
+            if (error) {
+                console.error(table, error);
+                toast(`فشل الحفظ السحابي (${table}): ${error.message}`, false);
+                return null;
+            }
+            return data;
+        }
+
         async function loadAllData() {
             const local = JSON.parse(localStorage.getItem("sf_local_db") || "{}");
             state.lessons = local.lessons || [];
@@ -534,11 +570,14 @@
                 try {
                     const [sRes, lRes, mRes, aRes, stRes] = await Promise.all([
                         sb.from("settings").select("*").limit(1),
-                        sb.from("lessons").select("*"),
-                        sb.from("materials").select("*"),
-                        sb.from("assignments").select("*"),
-                        sb.from("students").select("id,name,email,phone,grade,subscribed")
+                        sb.from("lessons").select("*").order("id", { ascending: false }),
+                        sb.from("materials").select("*").order("id", { ascending: false }),
+                        sb.from("assignments").select("*").order("id", { ascending: false }),
+                        sb.from("students").select("id,name,email,phone,grade,subscribed").order("id", { ascending: false })
                     ]);
+                    if (sRes.error || lRes.error || mRes.error || aRes.error) {
+                        throw new Error((sRes.error || lRes.error || mRes.error || aRes.error).message);
+                    }
                     if (sRes.data?.[0]) {
                         const row = sRes.data[0];
                         state.settings = {
@@ -555,11 +594,12 @@
                     if (lRes.data) state.lessons = lRes.data;
                     if (mRes.data) state.materials = mRes.data;
                     if (aRes.data) state.assignments = aRes.data;
-                    if (stRes.data) state.students = stRes.data;
+                    if (stRes.data && !stRes.error) state.students = stRes.data;
                     document.getElementById("db-status-badge").textContent = "متصل بـ Supabase";
                     document.getElementById("db-status-badge").className = "text-[10px] font-bold text-emerald-600";
-                } catch {
-                    toast("تعذر جلب بعض البيانات من السحابة، تم استخدام النسخة المحلية", false);
+                } catch (err) {
+                    console.error(err);
+                    toast("تعذر الاتصال بـ Supabase — تأكد من المفتاح وسياسات RLS", false);
                 }
             }
             saveLocal();
@@ -620,15 +660,11 @@
                 password_hash: await hashPassword(document.getElementById("reg-password").value),
                 subscribed: false
             };
-            if (sb) {
-                const { error } = await sb.from("students").insert([student]);
-                if (error) {
-                    toast("تعذر الحفظ السحابي: " + error.message, false);
-                }
-            }
-            state.students.unshift(student);
-            state.currentUser = student;
-            localStorage.setItem("sf_user", JSON.stringify(student));
+            const saved = await insertAndSync("students", student);
+            if (!saved) return;
+            state.students.unshift(saved);
+            state.currentUser = saved;
+            localStorage.setItem("sf_user", JSON.stringify(saved));
             saveLocal();
             closeModal("auth-modal");
             renderAll();
@@ -941,13 +977,13 @@
             const matTitle = document.getElementById("adm-material-title").value.trim();
             const matUrl = document.getElementById("adm-material-url").value.trim();
 
-            if (sb) await sb.from("lessons").insert([lesson]);
-            state.lessons.unshift(lesson);
+            const savedLesson = await insertAndSync("lessons", lesson);
+            if (!savedLesson) return;
+            state.lessons.unshift(savedLesson);
 
             if (matTitle && matUrl) {
-                const mat = { grade, subject, access, title: matTitle, url: matUrl };
-                if (sb) await sb.from("materials").insert([mat]);
-                state.materials.unshift(mat);
+                const savedMat = await insertAndSync("materials", { grade, subject, access, title: matTitle, url: matUrl });
+                if (savedMat) state.materials.unshift(savedMat);
             }
             saveLocal();
             e.target.reset();
@@ -965,8 +1001,9 @@
                 title: document.getElementById("mat-title").value.trim(),
                 url: document.getElementById("mat-url").value.trim()
             };
-            if (sb) await sb.from("materials").insert([mat]);
-            state.materials.unshift(mat);
+            const saved = await insertAndSync("materials", mat);
+            if (!saved) return;
+            state.materials.unshift(saved);
             saveLocal();
             e.target.reset();
             renderAdminLists();
@@ -983,8 +1020,9 @@
                 description: document.getElementById("asg-desc").value.trim(),
                 questions: []
             };
-            if (sb) await sb.from("assignments").insert([asg]);
-            state.assignments.unshift(asg);
+            const saved = await insertAndSync("assignments", asg);
+            if (!saved) return;
+            state.assignments.unshift(saved);
             saveLocal();
             e.target.reset();
             renderAdminLists();
@@ -1004,7 +1042,7 @@
                 footerCredit: document.getElementById("set-footer-credit").value.trim()
             };
             if (sb) {
-                await sb.from("settings").upsert([{
+                const { error } = await sb.from("settings").upsert([{
                     id: 1,
                     brand_title: state.settings.brandTitle,
                     whatsapp: state.settings.whatsapp,
@@ -1015,6 +1053,7 @@
                     footer_credit: state.settings.footerCredit,
                     prices: state.settings.prices
                 }]);
+                if (error) return toast("فشل حفظ النصوص: " + error.message, false);
             }
             saveLocal();
             renderAll();
@@ -1028,17 +1067,154 @@
                 term: { new: Number(document.getElementById("price-term-new").value), old: Number(document.getElementById("price-term-old").value) },
                 year: { new: Number(document.getElementById("price-year-new").value), old: Number(document.getElementById("price-year-old").value) }
             };
-            if (sb) await sb.from("settings").upsert([{ id: 1, prices: state.settings.prices }]);
+            if (sb) {
+                const { error } = await sb.from("settings").upsert([{ id: 1, prices: state.settings.prices }]);
+                if (error) return toast("فشل تحديث الأسعار: " + error.message, false);
+            }
             saveLocal();
             renderPricing();
             toast("تم تحديث الأسعار");
         });
 
+        let adminEditTarget = null;
+
+        function openEditAdminItem(table, index) {
+            const item = state[table]?.[index];
+            if (!item) return;
+            adminEditTarget = { table, index, id: item.id };
+
+            const gOpts = GRADES.map(g => `<option value="${g}" ${g === item.grade ? "selected" : ""}>${g}</option>`).join("");
+            const sOpts = SUBJECTS.map(s => `<option value="${s}" ${s === item.subject ? "selected" : ""}>${s}</option>`).join("");
+
+            let html = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select id="edit-grade" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border font-bold text-sm">${gOpts}</select>
+                    <select id="edit-subject" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border font-bold text-sm">${sOpts}</select>
+                </div>
+                <input id="edit-title" type="text" required value="${(item.title || "").replace(/"/g, "&quot;")}" placeholder="العنوان" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm font-bold">
+            `;
+
+            if (table === "lessons") {
+                html += `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="edit-access" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border font-bold text-sm">
+                            <option value="free" ${item.access === "free" ? "selected" : ""}>مجاني</option>
+                            <option value="paid" ${item.access === "paid" ? "selected" : ""}>للمشتركين</option>
+                        </select>
+                        <input id="edit-duration" type="text" value="${item.duration || "15:00"}" placeholder="المدة" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">
+                    </div>
+                    <input id="edit-video-url" type="url" required value="${item.video_url || ""}" placeholder="رابط يوتيوب" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm text-left">
+                    <textarea id="edit-summary" rows="2" placeholder="ملخص الدرس" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">${item.summary || ""}</textarea>
+                `;
+            } else if (table === "materials") {
+                html += `
+                    <select id="edit-access" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border font-bold text-sm">
+                        <option value="free" ${item.access === "free" ? "selected" : ""}>مجاني</option>
+                        <option value="paid" ${item.access === "paid" ? "selected" : ""}>للمشتركين</option>
+                    </select>
+                    <input id="edit-url" type="url" required value="${item.url || ""}" placeholder="رابط الملف" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm text-left">
+                `;
+            } else if (table === "assignments") {
+                html += `<textarea id="edit-desc" rows="3" placeholder="تفاصيل الواجب" class="w-full px-3 py-2 rounded-xl bg-blue-50 dark:bg-slate-800 border text-sm">${item.description || ""}</textarea>`;
+            }
+
+            document.getElementById("edit-modal-title").textContent =
+                table === "lessons" ? "تعديل الدرس" : table === "materials" ? "تعديل الورقة / الملخص" : "تعديل الواجب";
+            document.getElementById("edit-fields-container").innerHTML = html;
+            openModal("admin-edit-modal");
+        }
+
+        document.getElementById("admin-edit-form").addEventListener("submit", async e => {
+            e.preventDefault();
+            if (!adminEditTarget) return;
+            const { table, index, id } = adminEditTarget;
+            const current = state[table][index];
+
+            const updated = {
+                ...current,
+                grade: document.getElementById("edit-grade").value,
+                subject: document.getElementById("edit-subject").value,
+                title: document.getElementById("edit-title").value.trim()
+            };
+
+            if (table === "lessons") {
+                updated.access = document.getElementById("edit-access").value;
+                updated.duration = document.getElementById("edit-duration").value.trim() || "15:00";
+                updated.video_url = document.getElementById("edit-video-url").value.trim();
+                updated.summary = document.getElementById("edit-summary").value.trim();
+            } else if (table === "materials") {
+                updated.access = document.getElementById("edit-access").value;
+                updated.url = document.getElementById("edit-url").value.trim();
+            } else if (table === "assignments") {
+                updated.description = document.getElementById("edit-desc").value.trim();
+            }
+
+            if (sb && id && !String(id).startsWith("local_")) {
+                const { id: _ignore, created_at: _ts, ...dbPayload } = updated;
+                const { error } = await sb.from(table).update(dbPayload).eq("id", id);
+                if (error) return toast("فشل التعديل في Supabase: " + error.message, false);
+            }
+
+            state[table][index] = updated;
+            saveLocal();
+            closeModal("admin-edit-modal");
+            adminEditTarget = null;
+            renderAdminLists();
+            renderAll();
+            toast("تم حفظ التعديلات بنجاح");
+        });
+
+        async function deleteAdminItem(table, index) {
+            const item = state[table]?.[index];
+            if (!item) return;
+            if (!confirm(`هل أنت متأكد من حذف "${item.title}"؟`)) return;
+
+            if (sb && item.id && !String(item.id).startsWith("local_")) {
+                const { error } = await sb.from(table).delete().eq("id", item.id);
+                if (error) return toast("فشل الحذف من Supabase: " + error.message, false);
+            }
+
+            state[table].splice(index, 1);
+            saveLocal();
+            renderAdminLists();
+            renderAll();
+            toast("تم الحذف بنجاح");
+        }
+
         function renderAdminLists() {
-            document.getElementById("adm-lessons-list").innerHTML = state.lessons.map(l => `<div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold">${l.title} — ${l.grade} (${l.subject})</div>`).join("");
-            document.getElementById("adm-materials-list").innerHTML = state.materials.map(m => `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-slate-800 text-xs font-bold">${m.title} — ${m.grade} (${m.subject})</div>`).join("");
-            document.getElementById("adm-assignments-list").innerHTML = state.assignments.map(a => `<div class="p-3 rounded-xl bg-violet-50 dark:bg-slate-800 text-xs font-bold">${a.title} — ${a.grade}</div>`).join("");
-            document.getElementById("adm-students-list").innerHTML = state.students.map(st => `<div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold">${st.name} | ${st.email || "-"} | ${st.phone} | ${st.grade}</div>`).join("");
+            document.getElementById("adm-lessons-list").innerHTML = state.lessons.map((l, idx) => `
+                <div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+                    <span>${l.title} — ${l.grade} (${l.subject})</span>
+                    <div class="flex gap-2">
+                        <button onclick="openEditAdminItem('lessons', ${idx})" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black">تعديل</button>
+                        <button onclick="deleteAdminItem('lessons', ${idx})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-black">حذف</button>
+                    </div>
+                </div>
+            `).join("") || `<div class="text-xs text-slate-500 font-bold">لا توجد دروس.</div>`;
+
+            document.getElementById("adm-materials-list").innerHTML = state.materials.map((m, idx) => `
+                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-slate-800 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+                    <span>${m.title} — ${m.grade} (${m.subject})</span>
+                    <div class="flex gap-2">
+                        <button onclick="openEditAdminItem('materials', ${idx})" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black">تعديل</button>
+                        <button onclick="deleteAdminItem('materials', ${idx})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-black">حذف</button>
+                    </div>
+                </div>
+            `).join("") || `<div class="text-xs text-slate-500 font-bold">لا توجد ملفات أو ملخصات.</div>`;
+
+            document.getElementById("adm-assignments-list").innerHTML = state.assignments.map((a, idx) => `
+                <div class="p-3 rounded-xl bg-violet-50 dark:bg-slate-800 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+                    <span>${a.title} — ${a.grade} (${a.subject || ""})</span>
+                    <div class="flex gap-2">
+                        <button onclick="openEditAdminItem('assignments', ${idx})" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black">تعديل</button>
+                        <button onclick="deleteAdminItem('assignments', ${idx})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-black">حذف</button>
+                    </div>
+                </div>
+            `).join("") || `<div class="text-xs text-slate-500 font-bold">لا توجد واجبات.</div>`;
+
+            document.getElementById("adm-students-list").innerHTML = state.students.map(st => `
+                <div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-800 text-xs font-bold">${st.name} | ${st.email || "-"} | ${st.phone} | ${st.grade}</div>
+            `).join("");
         }
 
         // Theme & Init
