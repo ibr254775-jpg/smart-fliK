@@ -125,7 +125,6 @@
                     <a href="#exams-section" class="hover:text-sky-500">الامتحانات</a>
                     <a href="#flashcards-section" class="hover:text-sky-500">بطاقات المراجعة</a>
                     <a href="#library-section" class="hover:text-sky-500">مكتبة التلخيصات</a>
-                    <a href="#faq-section" class="hover:text-sky-500">الأسئلة</a>
                     <a href="#pricing-section" class="hover:text-sky-500">الباقات</a>
                 </nav>
                 <div class="flex items-center gap-2">
@@ -313,7 +312,7 @@
 
     <!-- لوحة الإدارة -->
     <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-brandCard border border-brandGold/40 rounded-3xl w-full max-w-4xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
+        <div class="bg-white dark:bg-brandCard border border-brandGold/40 rounded-3xl w-full max-w-5xl p-6 max-h-[92vh] overflow-y-auto space-y-5">
             <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
                 <h2 class="text-xl font-black">🔐 لوحة الإدارة — إبراهيم محمود</h2>
                 <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-black cursor-pointer">✕</button>
@@ -325,43 +324,86 @@
                 </form>
             </div>
             <div id="admin-dashboard-view" class="hidden space-y-5">
-                <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
-                    <h3 class="font-black text-sm">🎬 إضافة حصة (رابط يوتيوب)</h3>
-                    <form id="add-yt-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <input type="text" id="yt-title" required placeholder="عنوان الحصة" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <input type="url" id="yt-url" required placeholder="https://youtu.be/..." class="sm:col-span-6 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <button type="submit" class="sm:col-span-2 bg-red-600 text-white font-extrabold text-xs py-2 rounded-xl cursor-pointer">+ إضافة</button>
-                    </form>
+                <!-- تبويبات لوحة الإدارة -->
+                <div class="flex flex-wrap gap-2 text-xs font-extrabold">
+                    <button type="button" onclick="switchAdminTab('media')" id="tab-media" class="admin-tab px-4 py-2 rounded-xl bg-brandBlue text-white cursor-pointer">📦 المحتوى (حصص / ملفات / امتحانات)</button>
+                    <button type="button" onclick="switchAdminTab('logs')" id="tab-logs" class="admin-tab px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer">📋 سجل الطلاب والتفعيل (<span id="logs-count-badge">0</span>)</button>
                 </div>
-                <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
-                    <h3 class="font-black text-sm">📄 إضافة ملخص (رابط Google Drive)</h3>
-                    <form id="add-material-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <input type="text" id="mat-title" required placeholder="عنوان الملخص" class="sm:col-span-3 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <input type="text" id="mat-grade" placeholder="الصف (مثال: 3 إعدادي)" class="sm:col-span-2 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <input type="url" id="mat-drive-url" required placeholder="https://drive.google.com/file/d/..." class="sm:col-span-5 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <button type="submit" class="sm:col-span-2 bg-brandBlue text-white font-extrabold text-xs py-2 rounded-xl cursor-pointer">+ إضافة</button>
-                    </form>
-                </div>
-                <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
-                    <h3 class="font-black text-sm">📝 إضافة امتحان (رابط Google Drive)</h3>
-                    <form id="add-exam-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <input type="text" id="exam-title" required placeholder="عنوان الامتحان" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <input type="url" id="exam-drive-url" required placeholder="https://drive.google.com/..." class="sm:col-span-6 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-                        <button type="submit" class="sm:col-span-2 bg-emerald-600 text-white font-extrabold text-xs py-2 rounded-xl cursor-pointer">+ إضافة</button>
-                    </form>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
-                        <h4 class="font-black">الحصص المضافة</h4>
-                        <div id="admin-yt-list" class="space-y-1.5"></div>
+
+                <!-- تبويب المحتوى -->
+                <div id="admin-panel-media" class="space-y-5">
+                    <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <h3 class="font-black text-sm">🎬 إضافة حصة (رابط يوتيوب)</h3>
+                        <form id="add-yt-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="yt-title" required placeholder="عنوان الحصة" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="url" id="yt-url" required placeholder="https://youtu.be/..." class="sm:col-span-6 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <button type="submit" class="sm:col-span-2 bg-red-600 text-white font-extrabold text-xs py-2 rounded-xl cursor-pointer">+ إضافة</button>
+                        </form>
                     </div>
-                    <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
-                        <h4 class="font-black">الملخصات المضافة</h4>
-                        <div id="admin-mat-list" class="space-y-1.5"></div>
+                    <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <h3 class="font-black text-sm">📄 إضافة ملخص (رابط Google Drive)</h3>
+                        <form id="add-material-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="mat-title" required placeholder="عنوان الملخص" class="sm:col-span-3 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" id="mat-grade" placeholder="الصف (مثال: 3 إعدادي)" class="sm:col-span-2 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="url" id="mat-drive-url" required placeholder="https://drive.google.com/file/d/..." class="sm:col-span-5 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <button type="submit" class="sm:col-span-2 bg-brandBlue text-white font-extrabold text-xs py-2 rounded-xl cursor-pointer">+ إضافة</button>
+                        </form>
                     </div>
-                    <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
-                        <h4 class="font-black">الامتحانات المضافة</h4>
-                        <div id="admin-exam-list" class="space-y-1.5"></div>
+                    <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <h3 class="font-black text-sm">📝 إضافة امتحان (رابط Google Drive)</h3>
+                        <form id="add-exam-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="exam-title" required placeholder="عنوان الامتحان" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="url" id="exam-drive-url" required placeholder="https://drive.google.com/..." class="sm:col-span-6 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <button type="submit" class="sm:col-span-2 bg-emerald-600 text-white font-extrabold text-xs py-2 rounded-xl cursor-pointer">+ إضافة</button>
+                        </form>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                        <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
+                            <h4 class="font-black">الحصص المضافة</h4>
+                            <div id="admin-yt-list" class="space-y-1.5"></div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
+                            <h4 class="font-black">الملخصات المضافة</h4>
+                            <div id="admin-mat-list" class="space-y-1.5"></div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2">
+                            <h4 class="font-black">الامتحانات المضافة</h4>
+                            <div id="admin-exam-list" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تبويب سجل الطلاب والتفعيل -->
+                <div id="admin-panel-logs" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input id="log-search" oninput="renderStudentLogs()" type="search" placeholder="بحث بالاسم أو الهاتف أو البريد..." class="bg-slate-50 dark:bg-[#070B19] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs outline-none">
+                            <select id="log-filter" onchange="renderStudentLogs()" class="bg-slate-50 dark:bg-[#070B19] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none">
+                                <option value="all">الكل</option>
+                                <option value="تسجيل">تسجيل دخول</option>
+                                <option value="طلب تفعيل">طلبات التفعيل</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportLogsCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">تصدير CSV</button>
+                            <button type="button" onclick="clearStudentLogs()" class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer">مسح السجل</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl">
+                        <table class="w-full text-right text-xs">
+                            <thead class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                                <tr>
+                                    <th class="p-3">النوع</th>
+                                    <th class="p-3">الاسم</th>
+                                    <th class="p-3">الصف / المادة</th>
+                                    <th class="p-3">الهاتف</th>
+                                    <th class="p-3">البريد</th>
+                                    <th class="p-3">التفاصيل</th>
+                                    <th class="p-3">الوقت</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-logs-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -379,6 +421,7 @@
             yt: 'sf_yt_v5',
             mats: 'sf_mats_v5',
             exams: 'sf_exams_v5',
+            logs: 'sf_student_logs_v5',
             theme: 'sf_theme_v5',
             schedule: 'sf_schedule_v5'
         };
@@ -463,17 +506,43 @@
             return u;
         }
 
-        async function syncCloudFiles() {
+        async function recordStudentLog(type, user, details = '') {
+            const entry = {
+                type,
+                name: user.name || 'طالب',
+                grade: user.grade || '',
+                subject: user.subject || '',
+                phone: user.phone || '',
+                email: user.email || '',
+                details,
+                created_at: new Date().toLocaleString('ar-EG')
+            };
+            const logs = getList(KEYS.logs);
+            logs.unshift(entry);
+            setList(KEYS.logs, logs.slice(0, 500));
+            renderStudentLogs();
+
+            if (sb) {
+                try {
+                    await sb.from('student_logs').insert({
+                        event_type: type,
+                        student_name: entry.name,
+                        grade: entry.grade,
+                        subject: entry.subject,
+                        phone: entry.phone,
+                        email: entry.email,
+                        details
+                    });
+                } catch {}
+            }
+        }
+
+        async function syncCloudData() {
             if (!sb) return;
             try {
                 const { data, error } = await sb.from('materials').select('id, title, grade, file_url, storage_path').order('created_at', { ascending: false });
                 if (!error && Array.isArray(data) && data.length) {
-                    const mapped = data.map(d => ({
-                        id: d.id,
-                        title: d.title || 'ملخص',
-                        grade: d.grade || 'عام',
-                        url: d.file_url || d.storage_path || ''
-                    })).filter(m => m.url);
+                    const mapped = data.map(d => ({ id: d.id, title: d.title || 'ملخص', grade: d.grade || 'عام', url: d.file_url || d.storage_path || '' })).filter(m => m.url);
                     if (mapped.length) setList(KEYS.mats, mapped);
                 }
             } catch {}
@@ -481,14 +550,84 @@
             try {
                 const { data, error } = await sb.from('assignments').select('id, title, exam_url, question').order('created_at', { ascending: false });
                 if (!error && Array.isArray(data) && data.length) {
-                    const mapped = data.map(d => ({
-                        id: d.id,
-                        title: d.title || d.question || 'امتحان',
-                        url: d.exam_url || d.question || ''
-                    })).filter(e => e.url);
+                    const mapped = data.map(d => ({ id: d.id, title: d.title || d.question || 'امتحان', url: d.exam_url || d.question || '' })).filter(e => e.url);
                     if (mapped.length) setList(KEYS.exams, mapped);
                 }
             } catch {}
+
+            try {
+                const { data, error } = await sb.from('student_logs').select('*').order('created_at', { ascending: false }).limit(200);
+                if (!error && Array.isArray(data) && data.length) {
+                    const cloudLogs = data.map(d => ({
+                        type: d.event_type || 'تسجيل',
+                        name: d.student_name || 'طالب',
+                        grade: d.grade || '',
+                        subject: d.subject || '',
+                        phone: d.phone || '',
+                        email: d.email || '',
+                        details: d.details || '',
+                        created_at: d.created_at ? new Date(d.created_at).toLocaleString('ar-EG') : ''
+                    }));
+                    setList(KEYS.logs, cloudLogs);
+                }
+            } catch {}
+        }
+
+        function renderStudentLogs() {
+            const logs = getList(KEYS.logs);
+            const q = (document.getElementById('log-search')?.value || '').trim().toLowerCase();
+            const filter = document.getElementById('log-filter')?.value || 'all';
+            const badge = document.getElementById('logs-count-badge');
+            if (badge) badge.textContent = logs.length;
+
+            const filtered = logs.filter(l => {
+                const matchType = filter === 'all' || l.type === filter;
+                const matchQ = !q || [l.name, l.phone, l.email, l.grade, l.details].some(v => (v || '').toLowerCase().includes(q));
+                return matchType && matchQ;
+            });
+
+            const tbody = document.getElementById('student-logs-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = filtered.length ? filtered.map(l => `
+                <tr>
+                    <td class="p-3 font-extrabold ${l.type === 'طلب تفعيل' ? 'text-emerald-500' : 'text-brandBlue'}">${l.type}</td>
+                    <td class="p-3 font-bold">${l.name}</td>
+                    <td class="p-3">${l.grade} - ${l.subject}</td>
+                    <td class="p-3" dir="ltr">${l.phone}</td>
+                    <td class="p-3" dir="ltr">${l.email}</td>
+                    <td class="p-3">${l.details || '-'}</td>
+                    <td class="p-3 text-slate-500">${l.created_at}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="7" class="p-4 text-center text-slate-500">لا توجد سجلات مطابقة.</td></tr>';
+        }
+
+        function exportLogsCSV() {
+            const logs = getList(KEYS.logs);
+            if (!logs.length) return showToast('لا يوجد سجل لتصديره');
+            const rows = [['النوع', 'الاسم', 'الصف', 'المادة', 'الهاتف', 'البريد', 'التفاصيل', 'الوقت']];
+            logs.forEach(l => rows.push([l.type, l.name, l.grade, l.subject, l.phone, l.email, l.details, l.created_at]));
+            const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'smart-flick-student-logs.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearStudentLogs() {
+            localStorage.removeItem(KEYS.logs);
+            renderStudentLogs();
+            showToast('تم مسح السجل المحلي');
+        }
+
+        function switchAdminTab(tab) {
+            document.getElementById('admin-panel-media').classList.toggle('hidden', tab !== 'media');
+            document.getElementById('admin-panel-logs').classList.toggle('hidden', tab !== 'logs');
+            document.getElementById('tab-media').className = `admin-tab px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${tab === 'media' ? 'bg-brandBlue text-white' : 'bg-slate-100 dark:bg-slate-800'}`;
+            document.getElementById('tab-logs').className = `admin-tab px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${tab === 'logs' ? 'bg-brandBlue text-white' : 'bg-slate-100 dark:bg-slate-800'}`;
+            if (tab === 'logs') renderStudentLogs();
         }
 
         function renderAllMedia() {
@@ -623,9 +762,10 @@
             document.getElementById('selected-plan-input').value = plan;
             document.getElementById('activation-box').scrollIntoView({ behavior: 'smooth' });
         }
-        function sendActivationRequest() {
+        async function sendActivationRequest() {
             const plan = document.getElementById('selected-plan-input').value;
             const user = JSON.parse(localStorage.getItem(KEYS.user) || '{}');
+            await recordStudentLog('طلب تفعيل', user, plan);
             const text = encodeURIComponent(`مرحباً أ/ إبراهيم، أريد تفعيل ${plan} للطالب: ${user.name || ''} (${user.grade || ''})`);
             window.open(`https://wa.me/201122251199?text=${text}`, '_blank', 'noopener,noreferrer');
         }
@@ -634,11 +774,12 @@
             if (sessionStorage.getItem(KEYS.admin) === 'ok') {
                 document.getElementById('admin-auth-view').classList.add('hidden');
                 document.getElementById('admin-dashboard-view').classList.remove('hidden');
+                renderStudentLogs();
             }
         }
         function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
-        document.getElementById('visitor-form').addEventListener('submit', (e) => {
+        document.getElementById('visitor-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const user = {
                 name: document.getElementById('v-name').value.trim(),
@@ -648,8 +789,9 @@
                 grade: document.getElementById('v-grade').value
             };
             localStorage.setItem(KEYS.user, JSON.stringify(user));
+            await recordStudentLog('تسجيل', user, 'دخول المنصة');
             enterMainPlatform(user);
-            showToast('تم حفظ بياناتك بنجاح');
+            showToast('تم حفظ بياناتك وتسجيلها في السجل');
         });
 
         document.getElementById('admin-login-form').addEventListener('submit', (e) => {
@@ -659,6 +801,7 @@
                 sessionStorage.setItem(KEYS.admin, 'ok');
                 document.getElementById('admin-auth-view').classList.add('hidden');
                 document.getElementById('admin-dashboard-view').classList.remove('hidden');
+                renderStudentLogs();
                 showToast('تم الدخول للوحة الإدارة');
             } else {
                 showToast('الرمز السري غير صحيح');
@@ -709,8 +852,10 @@
             renderFlashcards();
             renderLibrary();
             renderAllMedia();
-            await syncCloudFiles();
+            renderStudentLogs();
+            await syncCloudData();
             renderAllMedia();
+            renderStudentLogs();
             try {
                 const savedUser = JSON.parse(localStorage.getItem(KEYS.user));
                 if (savedUser && savedUser.name) enterMainPlatform(savedUser);
