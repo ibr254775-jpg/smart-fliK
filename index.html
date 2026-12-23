@@ -109,7 +109,7 @@
                     </span>
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-2">منصة تِكّة ذكاء التعليمية ⚡</h1>
                     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
-                        مذاكرتك منظمة بخطة واضحة: فيديوهات شرح مركزة في <strong>الدراسات، العلوم، وتكنولوجيا المعلومات</strong> + <strong>المحاضرة الأولى مجاناً</strong>!
+                        فيديوهات شرح، <strong>ورق وملخصات</strong>، و<strong>اختبارات إلكترونية</strong> في الدراسات، العلوم، وتكنولوجيا المعلومات.
                     </p>
                     <button type="button" onclick="showRegistrationGate()"
                         class="w-full bg-gradient-to-l from-brandBlue via-sky-500 to-brandBlue bg-[length:200%_auto] hover:bg-right text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg shadow-brandBlue/30 transition-all duration-500 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
@@ -231,13 +231,13 @@
                     </div>
                 </a>
 
-                <nav class="hidden lg:flex items-center gap-5 text-sm font-bold text-slate-600 dark:text-slate-300">
-                    <a href="#grades-plan-section" class="hover:text-sky-500 transition-colors">اختر صفك</a>
-                    <a href="#free-lecture-section" class="hover:text-sky-500 transition-colors">المحاضرة المجانية</a>
-                    <a href="#youtube-channel" class="hover:text-sky-500 transition-colors">الحصص المسجلة</a>
-                    <a data-yt-channel href="https://www.youtube.com/@SmartFlickEdu" target="_blank" rel="noopener noreferrer" class="text-red-500 hover:underline">قناة يوتيوب</a>
-                    <a href="#subscriptions-section" class="hover:text-sky-500 transition-colors">الباقات</a>
-                    <a href="#contact-section" class="hover:text-sky-500 transition-colors">تواصل معنا</a>
+                <nav class="hidden lg:flex items-center gap-4 text-sm font-bold text-slate-600 dark:text-slate-300">
+                    <a href="#grades-plan-section" class="hover:text-sky-500 transition-colors">الصفوف</a>
+                    <a href="#youtube-channel" class="hover:text-sky-500 transition-colors">الحصص</a>
+                    <a href="#materials-section" class="hover:text-sky-500 transition-colors">الورق والملخصات</a>
+                    <a href="#quiz-section" class="hover:text-sky-500 transition-colors">الاختبار الإلكتروني</a>
+                    <a data-yt-channel href="https://www.youtube.com/@SmartFlickEdu" target="_blank" rel="noopener noreferrer" class="text-red-500 hover:underline">يوتيوب</a>
+                    <a href="#subscriptions-section" class="hover:text-sky-500 transition-colors">الاشتراك</a>
                 </nav>
 
                 <div class="flex items-center gap-2">
@@ -256,7 +256,7 @@
         <div id="admin-quick-bar" class="hidden bg-gradient-to-l from-amber-600 via-amber-500 to-brandGold text-slate-950 py-2 px-4 shadow-md sticky top-[65px] z-30">
             <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
                 <span>👑 وضع الأدمن نشط — أهلاً يا إبراهيم!</span>
-                <button type="button" onclick="openAdminModal()" class="bg-slate-950 text-white px-3 py-1 rounded-lg shadow cursor-pointer">⚙️ إدارة الطلاب والفيديوهات</button>
+                <button type="button" onclick="openAdminModal()" class="bg-slate-950 text-white px-3 py-1 rounded-lg shadow cursor-pointer">⚙️ إدارة الطلاب والملخصات والاختبارات</button>
             </div>
         </div>
 
@@ -269,7 +269,7 @@
                         <span id="welcome-student-meta" class="text-xs text-slate-500 dark:text-slate-400"></span>
                     </p>
                     <span id="user-sub-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        🔒 بانتظار التفعيل
+                        🔒 بانتظار تفعيل الإدارة
                     </span>
                 </div>
                 <div class="flex items-center gap-3">
@@ -282,6 +282,7 @@
         </div>
 
         <main class="flex-grow">
+            <!-- Hero -->
             <section id="hero-section" class="relative py-12 sm:py-16 px-4">
                 <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <div class="lg:col-span-7 text-center lg:text-right space-y-5">
@@ -293,17 +294,17 @@
                             افهم منهجك صح.. وحقق أعلى الدرجات مع <span class="text-transparent bg-clip-text bg-gradient-to-l from-sky-500 via-brandBlue to-brandGold">تِكّة ذكاء</span>
                         </h1>
                         <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-lg leading-relaxed">
-                            منصة تعليمية متكاملة لطلاب المرحلة الابتدائية والإعدادية (حتى <strong>الصف الثالث الإعدادي</strong>) في مواد <strong>الدراسات الاجتماعية، العلوم، وتكنولوجيا المعلومات والاتصالات</strong>.
+                            فيديوهات شرح، <strong>ورق وملخصات PDF/صور</strong>، و<strong>اختبارات إلكترونية</strong> في الدراسات الاجتماعية، العلوم، وتكنولوجيا المعلومات.
                         </p>
                         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-                            <a href="#free-lecture-section" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg text-sm">
-                                🎁 ابدأ المحاضرة الأولى مجاناً
+                            <a href="#materials-section" class="bg-brandBlue hover:bg-sky-600 text-white font-extrabold px-5 py-3.5 rounded-2xl shadow-lg text-sm">
+                                📄 الورق والملخصات
+                            </a>
+                            <a href="#quiz-section" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3.5 rounded-2xl shadow-lg text-sm">
+                                📝 الاختبار الإلكتروني
                             </a>
                             <a data-yt-channel href="https://www.youtube.com/@SmartFlickEdu" target="_blank" rel="noopener noreferrer" class="bg-red-600 hover:bg-red-700 text-white font-extrabold px-5 py-3.5 rounded-2xl shadow-lg text-sm">
                                 ▶ قناتي على يوتيوب
-                            </a>
-                            <a href="#subscriptions-section" class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-extrabold px-5 py-3.5 rounded-2xl text-sm">
-                                باقات الاشتراك 💳
                             </a>
                         </div>
                     </div>
@@ -330,10 +331,11 @@
                 </div>
             </section>
 
-            <section id="grades-plan-section" class="py-12 px-4">
+            <!-- الصفوف -->
+            <section id="grades-plan-section" class="py-10 px-4">
                 <div class="max-w-6xl mx-auto">
-                    <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">اختر مرحلتك الدراسية 🎒</h2>
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">اختر مرحلتك الدراسية 🎒</h2>
                         <div class="flex flex-wrap justify-center gap-2">
                             <button type="button" onclick="selectPlanSubject('all')" data-subj="all" class="plan-subj-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-brandBlue text-white cursor-pointer">كل المواد</button>
                             <button type="button" onclick="selectPlanSubject('دراسات')" data-subj="دراسات" class="plan-subj-btn px-4 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-brandCard border border-slate-200 dark:border-slate-700 cursor-pointer">🌍 دراسات</button>
@@ -341,30 +343,15 @@
                             <button type="button" onclick="selectPlanSubject('تكنولوجيا المعلومات والاتصالات')" data-subj="تكنولوجيا المعلومات والاتصالات" class="plan-subj-btn px-4 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-brandCard border border-slate-200 dark:border-slate-700 cursor-pointer">💻 تكنولوجيا</button>
                         </div>
                     </div>
-                    <div id="grades-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                    <div id="grades-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </div>
             </section>
 
-            <section id="free-lecture-section" class="py-12 px-4 bg-emerald-500/5 border-y border-emerald-500/20">
-                <div class="max-w-5xl mx-auto bg-white dark:bg-brandCard border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <div class="lg:col-span-7 space-y-3">
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">🎁 هدية للطلاب الجدد</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">احضر المحاضرة الأولى مجاناً!</h2>
-                        <button type="button" onclick="openFreeLecturePlayer()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-2xl text-sm cursor-pointer">▶️ تشغيل المحاضرة المجانية</button>
-                    </div>
-                    <div class="lg:col-span-5">
-                        <div id="free-lecture-box" class="rounded-2xl overflow-hidden border border-emerald-500/30 bg-slate-950 aspect-video flex flex-col items-center justify-center p-5 text-center">
-                            <span class="text-4xl mb-2">🎓</span>
-                            <h3 class="text-white font-black text-sm">المحاضرة التأسيسية المجانية</h3>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section id="youtube-channel" class="py-12 px-4">
+            <!-- الفيديوهات -->
+            <section id="youtube-channel" class="py-10 px-4">
                 <div class="max-w-5xl mx-auto">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-                        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white">فيديوهات الشرح والمراجعات 🎬</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">فيديوهات الشرح والمراجعات 🎬</h2>
                         <a data-yt-channel href="https://www.youtube.com/@SmartFlickEdu" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">
                             ▶ زيارة القناة على يوتيوب
                         </a>
@@ -374,7 +361,7 @@
                             <iframe id="main-yt-iframe" class="hidden w-full h-full" src="" data-src="https://www.youtube.com/embed/yzgjJ2MBaUo" title="شرح الخديوي إسماعيل" frameborder="0" allowfullscreen></iframe>
                             <div id="main-yt-locked-overlay" class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center p-6 text-center gap-2.5">
                                 <span class="text-4xl">🔒</span>
-                                <span class="text-base font-black text-white">هذه الحصة متاحة بعد تفعيل حسابك من الإدارة</span>
+                                <span class="text-base font-black text-white">هذه الحصة متاحة بعد تفعيل حسابك بواسطة الإدارة</span>
                                 <a href="#subscriptions-section" class="px-5 py-2.5 rounded-2xl bg-amber-500 text-slate-950 text-xs font-black">طلب تفعيل الحساب 💳</a>
                             </div>
                         </div>
@@ -394,12 +381,53 @@
                 </div>
             </section>
 
-            <section id="subscriptions-section" class="py-12 px-4 bg-white/80 dark:bg-brandCard/50 border-y border-slate-200 dark:border-slate-800">
+            <!-- الورق والملخصات -->
+            <section id="materials-section" class="py-10 px-4 bg-white/70 dark:bg-brandCard/40 border-y border-slate-200 dark:border-slate-800">
+                <div class="max-w-5xl mx-auto space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">📄 الورق والملخصات</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">ملفات PDF ومذكرات وصور مراجعة يرفعها الأدمن مباشرة للطلاب</p>
+                        </div>
+                        <span id="materials-count-badge" class="px-3 py-1 rounded-full bg-brandBlue/15 text-brandBlue dark:text-brandCyan text-xs font-extrabold">0 ملف</span>
+                    </div>
+                    <div id="materials-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <p class="text-xs text-slate-400">جاري تحميل الملخصات...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- الاختبار الإلكتروني -->
+            <section id="quiz-section" class="py-10 px-4">
+                <div class="max-w-4xl mx-auto bg-white dark:bg-brandCard border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-lg space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">📝 تقييم فوري</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">الاختبار الإلكتروني</h2>
+                        </div>
+                        <select id="quiz-select" onchange="loadSelectedQuiz()" class="bg-slate-50 dark:bg-[#070B19] border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold outline-none">
+                            <option value="default">اختبار مراجعة عام (افتراضي)</option>
+                        </select>
+                    </div>
+
+                    <div id="quiz-questions-container" class="space-y-4"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="submitElectronicQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-2xl text-sm cursor-pointer">
+                            تسليم الاختبار ومعرفة النتيجة ✅
+                        </button>
+                        <div id="quiz-result-box" class="text-sm font-black text-brandBlue dark:text-brandCyan"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- الاشتراك والتفعيل اليدوي (بدون أكواد للطلاب) -->
+            <section id="subscriptions-section" class="py-10 px-4 bg-white/80 dark:bg-brandCard/50 border-y border-slate-200 dark:border-slate-800">
                 <div class="max-w-4xl mx-auto bg-white dark:bg-brandCard border border-brandBlue/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-lg">
                     <div>
-                        <h2 class="text-2xl font-black text-slate-900 dark:text-white">💳 الاشتراك والتفعيل المباشر</h2>
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white">💳 الاشتراك والتفعيل المباشر بواسطة الإدارة</h2>
                         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-                            مش لازم كود: حوّل على المحفظة <strong dir="ltr">01010111046</strong> أو تواصل واتساب <strong dir="ltr">01122251199</strong>، واضغط «إرسال طلب التفعيل» عشان أفعّلك مباشرة من لوحة الإدارة.
+                            لا توجد أكواد للطلاب: حوّل على المحفظة <strong dir="ltr">01010111046</strong> أو تواصل واتساب <strong dir="ltr">01122251199</strong>، ثم اضغط «إرسال طلب التفعيل» ليقوم إبراهيم محمود بتفعيل حسابك مباشرة من لوحة الإدارة.
                         </p>
                     </div>
 
@@ -413,18 +441,11 @@
                             إرسال طلب تفعيل ✅
                         </button>
                     </div>
-
-                    <details class="pt-3 border-t border-slate-200 dark:border-slate-800">
-                        <summary class="text-xs font-bold text-slate-500 cursor-pointer">عندك كود اشتراك خاص؟ اضغط هنا</summary>
-                        <div class="flex flex-col sm:flex-row gap-2.5 mt-3">
-                            <input type="text" id="student-activation-code-input" placeholder="مثال: FLICK2027" dir="ltr" class="flex-grow bg-slate-50 dark:bg-[#070B19] border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-sm font-mono font-bold uppercase text-center outline-none">
-                            <button type="button" id="redeem-code-btn" onclick="redeemActivationCode()" class="px-6 py-2.5 rounded-2xl bg-emerald-600 text-white text-sm font-black cursor-pointer">تفعيل الكود</button>
-                        </div>
-                    </details>
                 </div>
             </section>
 
-            <section id="contact-section" class="py-12 px-4">
+            <!-- تواصل معنا -->
+            <section id="contact-section" class="py-10 px-4">
                 <div class="max-w-4xl mx-auto bg-white dark:bg-brandCard border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-lg">
                     <h2 class="text-2xl font-black mb-4 text-center">📩 تواصل مع إبراهيم محمود</h2>
                     <form id="contact-ibrahim-form" class="space-y-3">
@@ -447,21 +468,24 @@
 
     <!-- لوحة الإدارة -->
     <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-brandCard border border-brandGold/40 rounded-3xl w-full max-w-4xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
+        <div class="bg-white dark:bg-brandCard border border-brandGold/40 rounded-3xl w-full max-w-5xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
             <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
-                <h2 class="text-xl font-black">🔐 لوحة الإدارة</h2>
+                <h2 class="text-xl font-black">🔐 لوحة الإدارة — إبراهيم محمود</h2>
                 <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-black cursor-pointer">✕</button>
             </div>
+
             <div id="admin-auth-view" class="py-6 max-w-sm mx-auto text-center space-y-3">
                 <form id="admin-login-form" class="space-y-3">
                     <input type="password" id="admin-secret-input" required placeholder="الرمز السري" dir="ltr" class="w-full bg-slate-50 dark:bg-[#070B19] border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 text-center font-bold outline-none">
                     <button type="submit" class="w-full bg-amber-500 text-slate-950 font-black py-3 rounded-2xl cursor-pointer">دخول 🔓</button>
                 </form>
             </div>
+
             <div id="admin-dashboard-view" class="hidden space-y-6">
+                <!-- الطلاب والتفعيل اليدوي -->
                 <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
                     <div class="flex justify-between items-center">
-                        <h3 class="font-black text-sm">👥 الطلاب (تفعيل مباشر من هنا)</h3>
+                        <h3 class="font-black text-sm">👥 الطلاب (تفعيل يدوي مباشر)</h3>
                         <span id="admin-visitors-count" class="text-xs font-bold text-brandBlue">0</span>
                     </div>
                     <div class="overflow-x-auto">
@@ -469,8 +493,9 @@
                     </div>
                 </div>
 
+                <!-- رفع الفيديوهات -->
                 <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
-                    <h3 class="font-black text-sm">☁️ رفع فيديو</h3>
+                    <h3 class="font-black text-sm">🎬 رفع فيديو</h3>
                     <form id="admin-add-video-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                         <input type="text" id="admin-video-title" required placeholder="عنوان الحصة" class="sm:col-span-5 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
                         <label class="sm:col-span-5 bg-white dark:bg-brandCard border border-dashed border-brandBlue rounded-xl px-3 py-2 text-xs cursor-pointer truncate">
@@ -485,35 +510,58 @@
                     <div id="admin-videos-manage-list" class="space-y-2"></div>
                 </div>
 
+                <!-- رفع الورق والملخصات -->
+                <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+                    <h3 class="font-black text-sm">📄 رفع ورق وملخصات (PDF / صور / مستندات)</h3>
+                    <form id="admin-add-material-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <input type="text" id="admin-material-title" required placeholder="عنوان الملخص أو الورقة" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                        <input type="text" id="admin-material-grade" placeholder="الصف (مثال: 3 إعدادي)" class="sm:col-span-3 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                        <label class="sm:col-span-3 bg-white dark:bg-brandCard border border-dashed border-sky-500 rounded-xl px-3 py-2 text-xs cursor-pointer truncate">
+                            <span id="admin-material-file-label">📎 اختر ملف...</span>
+                            <input type="file" id="admin-material-file" accept=".pdf,.doc,.docx,.ppt,.pptx,image/*" required class="hidden" onchange="updateSelectedMaterialFileName(this)">
+                        </label>
+                        <button type="submit" id="admin-upload-material-btn" class="sm:col-span-2 bg-sky-600 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer">+ رفع</button>
+                    </form>
+                    <div id="admin-materials-manage-list" class="space-y-2"></div>
+                </div>
+
+                <!-- إضافة اختبار إلكتروني -->
+                <div class="bg-slate-50 dark:bg-[#070B19] border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+                    <h3 class="font-black text-sm text-emerald-600 dark:text-emerald-400">📝 إضافة اختبار إلكتروني (اختيار من متعدد)</h3>
+                    <form id="admin-add-quiz-form" class="space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="admin-quiz-title" required placeholder="عنوان الاختبار (مثال: اختبار الخديوي إسماعيل)" class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" id="admin-quiz-question" required placeholder="نص السؤال..." class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <input type="text" id="admin-quiz-opt1" required placeholder="الاختيار 1" class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" id="admin-quiz-opt2" required placeholder="الاختيار 2" class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <input type="text" id="admin-quiz-opt3" required placeholder="الاختيار 3" class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                            <select id="admin-quiz-correct" class="bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="0">الإجابة الصحيحة: 1</option>
+                                <option value="1">الإجابة الصحيحة: 2</option>
+                                <option value="2">الإجابة الصحيحة: 3</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="bg-emerald-600 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer">+ حفظ السؤال في الاختبار</button>
+                    </form>
+                    <div id="admin-quizzes-manage-list" class="space-y-2 text-xs"></div>
+                </div>
+
+                <!-- الرسائل وطلبات التفعيل -->
                 <div class="bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
                     <h3 class="font-black text-sm">✉️ الرسائل وطلبات التفعيل</h3>
                     <div id="admin-messages-list" class="space-y-2 text-xs"></div>
                 </div>
-
-                <details class="bg-slate-50 dark:bg-[#070B19] border border-amber-500/30 rounded-2xl p-4 space-y-3">
-                    <summary class="font-black text-sm text-amber-600 dark:text-brandGold cursor-pointer">🔑 أكواد اشتراك (اختياري)</summary>
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mt-3">
-                        <select id="admin-code-plan" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
-                            <option value="باقة الشهر (125 ج)">باقة الشهر (125 ج)</option>
-                            <option value="باقة الترم كامل (550 ج)">باقة الترم كامل (550 ج)</option>
-                            <option value="باقة السنة كاملة (1100 ج)">باقة السنة كاملة (1100 ج)</option>
-                        </select>
-                        <input type="text" id="admin-custom-code" placeholder="كود مخصص" dir="ltr" class="sm:col-span-4 bg-white dark:bg-brandCard border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-center">
-                        <div class="sm:col-span-4 flex gap-2">
-                            <button type="button" onclick="generateAndSaveCode(true)" class="flex-1 bg-amber-500 text-slate-950 font-black text-xs rounded-xl cursor-pointer">توليد ونسخ</button>
-                            <button type="button" onclick="generateAndSaveCode(false)" class="px-3 bg-brandBlue text-white font-bold text-xs rounded-xl cursor-pointer">حفظ</button>
-                        </div>
-                    </div>
-                    <div id="admin-codes-list" class="flex flex-wrap gap-2"></div>
-                </details>
             </div>
         </div>
     </div>
 
     <script>
         const SUPABASE_URL = "https://cfhiwovvivrtbhshegkl.supabase.co";
-        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-";
+        const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmaGl3b3Z2aXZydGJoc2hlZ2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDUzODMsImV4cCI6MjExMzI4MTM4M30.x4l8KpOrmPCFr9sX3_HcVca6ie2Yyvq1U6kW4D_cDjQ";
         const LESSONS_BUCKET = "lessons-videos";
+        const MATERIALS_BUCKET = "materials-files";
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
         const ADMIN_SECRET = "23102012";
@@ -521,43 +569,57 @@
         const FREE_VIDEO_EMBED_URL = "https://www.youtube.com/embed/yzgjJ2MBaUo";
 
         const STORAGE_KEYS = {
-            currentUser: "smart_flick_current_user_v3",
-            isAdmin: "smart_flick_is_admin_v3"
+            currentUser: "smart_flick_current_user_v4",
+            isAdmin: "smart_flick_is_admin_v4",
+            localQuizzes: "smart_flick_quizzes_v4",
+            localMaterials: "smart_flick_materials_v4"
         };
+
+        const DEFAULT_QUIZZES = [
+            {
+                id: "default-1",
+                title: "اختبار مراجعة عام",
+                question: "أنشأ الخديوي إسماعيل مجلس شورى النواب عام:",
+                options: ["1866 م", "1856 م", "1882 م"],
+                correctIndex: 0
+            },
+            {
+                id: "default-2",
+                title: "اختبار مراجعة عام",
+                question: "أي من المواد التالية تُعد من مصادر الطاقة المتجددة؟",
+                options: ["الفحم", "الطاقة الشمسية", "البترول"],
+                correctIndex: 1
+            }
+        ];
 
         let isAdminLoggedIn = localStorage.getItem(STORAGE_KEYS.isAdmin) === "true";
         let selectedPlanSubject = "all";
+        let loadedQuizzes = [];
 
         function showToast(message, type = "info") {
             const container = document.getElementById("toast-container");
             if (!container) return;
-
             const colors = {
                 success: "bg-emerald-600 text-white border-emerald-400",
                 error: "bg-red-600 text-white border-red-400",
                 info: "bg-slate-900 dark:bg-brandCard text-white border-brandBlue"
             };
-
             const el = document.createElement("div");
             el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-extrabold text-center ${colors[type] || colors.info}`;
             el.textContent = message;
             container.appendChild(el);
-
-            setTimeout(() => {
-                el.style.opacity = "0";
-                setTimeout(() => el.remove(), 300);
-            }, 3500);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3500);
         }
 
         function handleSupabaseError(err, fallbackMsg) {
             console.error(err);
             const status = err?.status || err?.code;
             if (status === 401 || String(err?.message || "").includes("401")) {
-                showToast("رفض صلاحيات (401): راجع مفتاح API وسياسات RLS.", "error");
+                showToast("رفض صلاحيات (401): راجع مفتاح API و Data API في Supabase.", "error");
                 return;
             }
             if (status === 403 || String(err?.message || "").includes("403")) {
-                showToast("غير مسموح (403): راجع سياسات الوصول.", "error");
+                showToast("غير مسموح (403): راجع سياسات RLS.", "error");
                 return;
             }
             showToast(err?.message || fallbackMsg, "error");
@@ -579,12 +641,8 @@
         function toggleTheme() {
             document.documentElement.classList.toggle("dark");
             const isDark = document.documentElement.classList.contains("dark");
-            document.querySelectorAll(".theme-icon").forEach(el => {
-                el.textContent = isDark ? "☀️" : "🌙";
-            });
-            document.querySelectorAll(".theme-label").forEach(el => {
-                el.textContent = isDark ? "الوضع المشمس" : "الوضع المظلم";
-            });
+            document.querySelectorAll(".theme-icon").forEach(el => el.textContent = isDark ? "☀️" : "🌙");
+            document.querySelectorAll(".theme-label").forEach(el => el.textContent = isDark ? "الوضع المشمس" : "الوضع المظلم");
         }
 
         let splashBulbOn = true;
@@ -613,11 +671,7 @@
         }
 
         function getCurrentUser() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser));
-            } catch {
-                return null;
-            }
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser)); } catch { return null; }
         }
 
         function isCurrentUserSubscribed() {
@@ -635,14 +689,12 @@
         async function refreshCurrentUserFromCloud() {
             const user = getCurrentUser();
             if (!user?.email) return;
-
             const { data, error } = await sb
                 .from("students")
                 .select("id, name, full_name, email, phone, subject, grade, subscribed, plan")
                 .eq("email", user.email)
                 .maybeSingle();
-
-            if (error) return handleSupabaseError(error, "تعذر تحديث بيانات الطالب.");
+            if (error) return;
             if (data) {
                 const updated = {
                     id: data.id,
@@ -710,17 +762,17 @@
                 main.classList.remove("hidden");
                 setTimeout(() => main.classList.remove("opacity-0"), 30);
             }
-
             const nameEl = document.getElementById("welcome-visitor-name");
             const metaEl = document.getElementById("welcome-student-meta");
             if (nameEl) nameEl.textContent = isAdminLoggedIn ? "إبراهيم محمود (الأدمن)" : (user?.name || "طالب");
             if (metaEl && user && !isAdminLoggedIn) metaEl.textContent = ` (${user.grade} • ${user.subject})`;
-
             document.getElementById("admin-quick-bar")?.classList.toggle("hidden", !isAdminLoggedIn);
             applyChannelLinks();
             updateSubscriptionUI();
             renderGradesGrid();
             renderExtraVideos();
+            renderMaterials();
+            loadQuizzes();
         }
 
         function logoutVisitor() {
@@ -756,7 +808,7 @@
                 }
             } else {
                 if (pill) {
-                    pill.textContent = "🔒 بانتظار التفعيل";
+                    pill.textContent = "🔒 بانتظار تفعيل الإدارة";
                     pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-700";
                 }
                 if (iframe) iframe.src = "";
@@ -775,18 +827,11 @@
         async function requestManualActivation() {
             const user = getCurrentUser();
             if (!user?.id) return showToast("سجّل بياناتك كطالب أولاً.", "error");
-
             const plan = document.getElementById("student-plan-select")?.value || "باقة الترم كامل";
             const msg = `طلب تفعيل حساب: ${user.name} | ${user.grade} | ${user.subject} | هاتف: ${user.phone} | الباقة: ${plan}`;
-
-            const { error } = await sb.from("messages").insert({
-                sender_name: user.name,
-                phone: user.phone,
-                body: msg
-            });
-
+            const { error } = await sb.from("messages").insert({ sender_name: user.name, phone: user.phone, body: msg });
             if (error) return handleSupabaseError(error, "تعذر إرسال طلب التفعيل.");
-            showToast("تم إرسال طلبك لإبراهيم محمود — سيتم تفعيل حسابك من لوحة الإدارة ✅", "success");
+            showToast("تم إرسال طلبك لإبراهيم محمود — سيتم تفعيلك من لوحة الإدارة ✅", "success");
         }
 
         const GRADES_DATA = [
@@ -823,52 +868,14 @@
             `).join("");
         }
 
-        function openFreeLecturePlayer() {
-            const box = document.getElementById("free-lecture-box");
-            if (box) {
-                box.innerHTML = `<iframe class="w-full h-full" src="${FREE_VIDEO_EMBED_URL}?autoplay=1" allowfullscreen></iframe>`;
-            }
-        }
-
-        async function redeemActivationCode() {
-            const input = document.getElementById("student-activation-code-input");
-            const entered = (input?.value || "").trim().toUpperCase();
-            if (!entered) return showToast("اكتب كود التفعيل أولاً!", "error");
-            const user = getCurrentUser();
-            if (!user?.id) return showToast("سجّل بياناتك كطالب أولاً.", "error");
-
-            const { data: codeRow, error } = await sb
-                .from("activation_codes")
-                .select("code, plan, is_used")
-                .eq("code", entered)
-                .maybeSingle();
-            if (error) return handleSupabaseError(error, "تعذر التحقق من الكود.");
-            if (!codeRow) return showToast("الكود غير صحيح!", "error");
-            if (codeRow.is_used) return showToast("الكود مستخدم مسبقاً!", "error");
-
-            const { error: stuErr } = await sb
-                .from("students")
-                .update({ subscribed: true, plan: codeRow.plan })
-                .eq("id", user.id);
-            if (stuErr) return handleSupabaseError(stuErr, "تعذر تفعيل الاشتراك.");
-
-            const { error: codeErr } = await sb
-                .from("activation_codes")
-                .update({ is_used: true, used_by_student: user.id })
-                .eq("code", codeRow.code);
-            if (codeErr) return handleSupabaseError(codeErr, "تعذر تحديث الكود.");
-
-            user.subscribed = true;
-            user.plan = codeRow.plan;
-            localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(user));
-            input.value = "";
-            updateSubscriptionUI();
-            showToast(`🎉 تم تفعيل ${codeRow.plan}!`, "success");
-        }
-
         function updateSelectedVideoFileName(input) {
             const label = document.getElementById("admin-video-file-label");
             if (label) label.textContent = input?.files?.[0] ? `🎬 ${input.files[0].name}` : "📁 اختر ملف الفيديو...";
+        }
+
+        function updateSelectedMaterialFileName(input) {
+            const label = document.getElementById("admin-material-file-label");
+            if (label) label.textContent = input?.files?.[0] ? `📎 ${input.files[0].name}` : "📎 اختر ملف...";
         }
 
         async function fetchCloudLessons() {
@@ -881,12 +888,10 @@
             const container = document.getElementById("extra-videos-container");
             const listEl = document.getElementById("extra-videos-list");
             if (!container || !listEl) return;
-
             try {
                 const videos = await fetchCloudLessons();
                 if (!videos.length) return container.classList.add("hidden");
                 container.classList.remove("hidden");
-
                 const subscribed = isCurrentUserSubscribed();
                 const cards = await Promise.all(videos.map(async v => {
                     if (subscribed || v.is_free) {
@@ -911,6 +916,116 @@
             } catch {
                 container.classList.add("hidden");
             }
+        }
+
+        function getLocalMaterials() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.localMaterials)) || []; } catch { return []; }
+        }
+
+        async function fetchMaterials() {
+            const { data, error } = await safeSelectOrdered("materials", "id, title, grade, storage_path, file_url, created_at");
+            if (!error && Array.isArray(data)) return data;
+            return getLocalMaterials();
+        }
+
+        async function renderMaterials() {
+            const listEl = document.getElementById("materials-list");
+            const badge = document.getElementById("materials-count-badge");
+            if (!listEl) return;
+
+            const items = await fetchMaterials();
+            if (badge) badge.textContent = `${items.length} ملف`;
+
+            if (!items.length) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400">لا توجد ملفات أو ملخصات مرفوعة بعد.</p>`;
+                return;
+            }
+
+            const cards = await Promise.all(items.map(async m => {
+                let url = m.file_url || "";
+                if (!url && m.storage_path) {
+                    const { data: signed } = await sb.storage.from(MATERIALS_BUCKET).createSignedUrl(m.storage_path, 3600);
+                    url = signed?.signedUrl || "";
+                }
+                return `
+                    <div class="bg-white dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-extrabold text-sky-500">${m.grade || "عام"}</span>
+                            <h4 class="font-black text-sm mt-1">${m.title}</h4>
+                        </div>
+                        ${url
+                            ? `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-center py-2 px-3 rounded-xl bg-brandBlue text-white text-xs font-extrabold hover:bg-sky-600">فتح / تحميل الملف 📥</a>`
+                            : `<span class="text-xs text-slate-400">الرابط غير متاح</span>`}
+                    </div>
+                `;
+            }));
+            listEl.innerHTML = cards.join("");
+        }
+
+        function getLocalQuizzes() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.localQuizzes)) || []; } catch { return []; }
+        }
+
+        async function loadQuizzes() {
+            let dbQuizzes = [];
+            const { data, error } = await safeSelectOrdered("assignments", "id, title, question, options, correct_index");
+            if (!error && Array.isArray(data) && data.length) {
+                dbQuizzes = data.map(q => ({
+                    id: q.id,
+                    title: q.title || "اختبار إلكتروني",
+                    question: q.question,
+                    options: Array.isArray(q.options) ? q.options : [],
+                    correctIndex: Number(q.correct_index ?? 0)
+                }));
+            }
+            const localQuizzes = getLocalQuizzes();
+            loadedQuizzes = [...dbQuizzes, ...localQuizzes, ...DEFAULT_QUIZZES];
+
+            const select = document.getElementById("quiz-select");
+            if (select) {
+                const titles = [...new Set(loadedQuizzes.map(q => q.title))];
+                select.innerHTML = titles.map(t => `<option value="${t}">${t}</option>`).join("");
+            }
+            loadSelectedQuiz();
+        }
+
+        function loadSelectedQuiz() {
+            const title = document.getElementById("quiz-select")?.value || "اختبار مراجعة عام";
+            const questions = loadedQuizzes.filter(q => q.title === title);
+            const container = document.getElementById("quiz-questions-container");
+            const resultBox = document.getElementById("quiz-result-box");
+            if (resultBox) resultBox.textContent = "";
+            if (!container) return;
+
+            container.innerHTML = questions.map((q, idx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#070B19] border border-slate-200 dark:border-slate-800 space-y-2">
+                    <p class="font-black text-sm">${idx + 1}. ${q.question}</p>
+                    <div class="space-y-1.5">
+                        ${(q.options || []).map((opt, oIdx) => `
+                            <label class="flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer">
+                                <input type="radio" name="quiz_q_${idx}" value="${oIdx}">
+                                <span>${opt}</span>
+                            </label>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function submitElectronicQuiz() {
+            const title = document.getElementById("quiz-select")?.value || "اختبار مراجعة عام";
+            const questions = loadedQuizzes.filter(q => q.title === title);
+            if (!questions.length) return;
+
+            let score = 0;
+            questions.forEach((q, idx) => {
+                const chosen = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
+                if (chosen && Number(chosen.value) === Number(q.correctIndex)) score++;
+            });
+
+            const resultBox = document.getElementById("quiz-result-box");
+            if (resultBox) resultBox.textContent = `نتيجتك: ${score} من ${questions.length} 🎯`;
+            showToast(`أنهيت الاختبار: ${score}/${questions.length}`, "success");
         }
 
         document.getElementById("contact-ibrahim-form")?.addEventListener("submit", async function (e) {
@@ -946,38 +1061,11 @@
             enterMainWebsite(getCurrentUser());
         });
 
-        async function generateAndSaveCode(autoCopy) {
-            const plan = document.getElementById("admin-code-plan")?.value || "باقة الترم كامل (550 ج)";
-            const customInput = document.getElementById("admin-custom-code");
-            const code = ((customInput?.value || "").trim().toUpperCase())
-                || ("FLICK-" + Math.random().toString(36).substring(2, 7).toUpperCase());
-
-            const { data: existing, error: findErr } = await sb
-                .from("activation_codes")
-                .select("code")
-                .eq("code", code)
-                .maybeSingle();
-            if (findErr) return handleSupabaseError(findErr, "تعذر التحقق من الكود.");
-
-            const { error } = existing
-                ? await sb.from("activation_codes").update({ plan, is_used: false, used_by_student: null }).eq("code", code)
-                : await sb.from("activation_codes").insert({ code, plan, is_used: false });
-            if (error) return handleSupabaseError(error, "تعذر حفظ الكود.");
-
-            if (customInput) customInput.value = "";
-            await renderAdminDashboard();
-            if (autoCopy) copyText(code, `تم نسخ الكود: ${code}`);
-            else showToast(`تم حفظ الكود: ${code}`, "success");
-        }
-
         async function toggleVisitorSubscription(studentId, currentStatus) {
             const newStatus = !currentStatus;
             const { error } = await sb
                 .from("students")
-                .update({
-                    subscribed: newStatus,
-                    plan: newStatus ? "تفعيل إداري مباشر" : "غير مشترك"
-                })
+                .update({ subscribed: newStatus, plan: newStatus ? "تفعيل إداري مباشر" : "غير مشترك" })
                 .eq("id", studentId);
             if (error) return handleSupabaseError(error, "تعذر تحديث الاشتراك.");
 
@@ -988,7 +1076,6 @@
                 localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(currentUser));
                 updateSubscriptionUI();
             }
-
             showToast(newStatus ? "تم تفعيل الطالب ✅" : "تم إلغاء تفعيل الطالب 🔒", "success");
             await renderAdminDashboard();
         }
@@ -1005,18 +1092,11 @@
             try {
                 const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
                 const storagePath = `${Date.now()}_lesson.${ext}`;
-                const { error: upErr } = await sb.storage
-                    .from(LESSONS_BUCKET)
-                    .upload(storagePath, file, { contentType: file.type || "video/mp4" });
+                const { error: upErr } = await sb.storage.from(LESSONS_BUCKET).upload(storagePath, file, { contentType: file.type || "video/mp4" });
                 if (upErr) throw upErr;
 
-                const { error: dbErr } = await sb
-                    .from("lessons")
-                    .insert({ title, storage_path: storagePath, is_free });
-                if (dbErr) {
-                    await sb.storage.from(LESSONS_BUCKET).remove([storagePath]);
-                    throw dbErr;
-                }
+                const { error: dbErr } = await sb.from("lessons").insert({ title, storage_path: storagePath, is_free });
+                if (dbErr) { await sb.storage.from(LESSONS_BUCKET).remove([storagePath]); throw dbErr; }
 
                 e.target.reset();
                 updateSelectedVideoFileName(null);
@@ -1037,6 +1117,67 @@
             await renderAdminDashboard();
         }
 
+        document.getElementById("admin-add-material-form")?.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const btn = document.getElementById("admin-upload-material-btn");
+            const title = document.getElementById("admin-material-title").value.trim();
+            const grade = document.getElementById("admin-material-grade").value.trim() || "عام";
+            const file = document.getElementById("admin-material-file")?.files?.[0];
+            if (!file) return showToast("اختر ملف الملخص!", "error");
+
+            if (btn) btn.disabled = true;
+            try {
+                const ext = (file.name.split(".").pop() || "pdf").toLowerCase();
+                const storagePath = `${Date.now()}_sheet.${ext}`;
+                const { error: upErr } = await sb.storage.from(MATERIALS_BUCKET).upload(storagePath, file, { contentType: file.type || "application/octet-stream" });
+                if (upErr) {
+                    const localList = getLocalMaterials();
+                    localList.unshift({ id: `local-${Date.now()}`, title, grade, file_url: URL.createObjectURL(file) });
+                    localStorage.setItem(STORAGE_KEYS.localMaterials, JSON.stringify(localList));
+                } else {
+                    const { error: dbErr } = await sb.from("materials").insert({ title, grade, storage_path: storagePath });
+                    if (dbErr) {
+                        const localList = getLocalMaterials();
+                        const { data: pub } = sb.storage.from(MATERIALS_BUCKET).getPublicUrl(storagePath);
+                        localList.unshift({ id: `local-${Date.now()}`, title, grade, storage_path: storagePath, file_url: pub?.publicUrl || "" });
+                        localStorage.setItem(STORAGE_KEYS.localMaterials, JSON.stringify(localList));
+                    }
+                }
+                e.target.reset();
+                updateSelectedMaterialFileName(null);
+                await renderMaterials();
+                await renderAdminDashboard();
+                showToast("تم رفع الملخص ✅", "success");
+            } catch (err) {
+                handleSupabaseError(err, "فشل رفع الملخص.");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        });
+
+        document.getElementById("admin-add-quiz-form")?.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const title = document.getElementById("admin-quiz-title").value.trim();
+            const question = document.getElementById("admin-quiz-question").value.trim();
+            const options = [
+                document.getElementById("admin-quiz-opt1").value.trim(),
+                document.getElementById("admin-quiz-opt2").value.trim(),
+                document.getElementById("admin-quiz-opt3").value.trim()
+            ];
+            const correctIndex = Number(document.getElementById("admin-quiz-correct").value);
+
+            const { error } = await sb.from("assignments").insert({ title, question, options, correct_index: correctIndex });
+            if (error) {
+                const localQuizzes = getLocalQuizzes();
+                localQuizzes.unshift({ id: `q-${Date.now()}`, title, question, options, correctIndex });
+                localStorage.setItem(STORAGE_KEYS.localQuizzes, JSON.stringify(localQuizzes));
+            }
+            e.target.reset();
+            await loadQuizzes();
+            await renderAdminDashboard();
+            showToast("تم حفظ السؤال في الاختبار ✅", "success");
+        });
+
         async function renderAdminDashboard() {
             const videos = await fetchCloudLessons().catch(() => []);
             document.getElementById("admin-videos-manage-list").innerHTML = videos.map(v => `
@@ -1046,12 +1187,19 @@
                 </div>
             `).join("") || `<p class="text-xs text-slate-400">لا توجد فيديوهات.</p>`;
 
-            const { data: codes } = await safeSelectOrdered("activation_codes", "code, plan, is_used");
-            document.getElementById("admin-codes-list").innerHTML = (codes || []).map(c => `
-                <button type="button" onclick="copyText('${c.code}', 'تم نسخ ${c.code}')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-brandCard border border-amber-500/40 text-xs font-mono font-bold cursor-pointer">
-                    ${c.code} (${c.plan}${c.is_used ? " • مستخدم" : ""})
-                </button>
-            `).join("");
+            const materials = await fetchMaterials();
+            document.getElementById("admin-materials-manage-list").innerHTML = materials.map(m => `
+                <div class="flex justify-between items-center p-2 rounded-xl bg-white dark:bg-brandCard border border-slate-200 dark:border-slate-800 text-xs">
+                    <span class="font-bold">📄 ${m.title} (${m.grade || "عام"})</span>
+                </div>
+            `).join("") || `<p class="text-xs text-slate-400">لا توجد ملخصات.</p>`;
+
+            const customQuizzes = loadedQuizzes.filter(q => q.title !== "اختبار مراجعة عام");
+            document.getElementById("admin-quizzes-manage-list").innerHTML = customQuizzes.map(q => `
+                <div class="p-2 rounded-xl bg-white dark:bg-brandCard border border-slate-200 dark:border-slate-800">
+                    <strong>${q.title}:</strong> ${q.question}
+                </div>
+            `).join("") || `<p class="text-slate-400">يتم عرض الاختبار الافتراضي للطلاب حتى تضيف أسئلة جديدة.</p>`;
 
             const { data: visitors } = await safeSelectOrdered("students", "id, name, full_name, grade, subject, phone, subscribed");
             const rows = visitors || [];
@@ -1084,6 +1232,8 @@
         window.onload = async function () {
             applyChannelLinks();
             renderGradesGrid();
+            renderMaterials();
+            await loadQuizzes();
             const savedUser = getCurrentUser();
             if (savedUser || isAdminLoggedIn) {
                 enterMainWebsite(savedUser);
