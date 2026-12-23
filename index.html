@@ -1051,7 +1051,7 @@
             }
         }
 
-        // تسجيل دخول الطالب وحفظه في جدول students
+        // تسجيل دخول الطالب وحفظه في جدول students (تمت إضافة name بجانب full_name)
         document.getElementById("visitor-form")?.addEventListener("submit", async function (e) {
             e.preventDefault();
             const btn = document.getElementById("visitor-submit-btn");
@@ -1066,6 +1066,7 @@
                 const { data, error } = await sb
                     .from("students")
                     .upsert({
+                        name,
                         full_name: name,
                         email,
                         phone,
@@ -1079,7 +1080,7 @@
 
                 const userObj = {
                     id: data.id,
-                    name: data.full_name,
+                    name: data.full_name || data.name,
                     email: data.email,
                     phone: data.phone,
                     subject: data.subject,
