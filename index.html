@@ -321,6 +321,51 @@
             exams: "sf_exams_v5"
         };
 
+        async function syncFromSupabase() {
+            // 1. Lessons / YouTube videos
+            try {
+                const { data, error } = await sb.from("lessons").select("id, title, video_url, storage_path, is_free").order("created_at", { ascending: false });
+                if (!error && Array.isArray(data) && data.length) {
+                    const mapped = data.map(d => {
+                        const raw = d.video_url || d.storage_path || "";
+                        const embed = toYouTubeEmbed(raw) || raw;
+                        return { id: d.id, title: d.title, embed, is_free: Boolean(d.is_free), remote: true };
+                    }).filter(v => v.embed);
+                    if (mapped.length) writeList(KEYS.yt, mapped);
+                }
+            } catch (e) {}
+
+            // 2. Materials (Google Drive)
+            try {
+                const { data, error } = await sb.from("materials").select("id, title, grade, file_url, storage_path").order("created_at", { ascending: false });
+                if (!error && Array.isArray(data) && data.length) {
+                    const mapped = data.map(d => ({
+                        id: d.id,
+                        title: d.title,
+                        grade: d.grade || "عام",
+                        preview: toDrivePreview(d.file_url || d.storage_path || ""),
+                        remote: true
+                    })).filter(m => m.preview);
+                    if (mapped.length) writeList(KEYS.mats, mapped);
+                }
+            } catch (e) {}
+
+            // 3. Exams (Google Drive)
+            try {
+                const { data, error } = await sb.from("assignments").select("id, title, exam_url, question").order("created_at", { ascending: false });
+                if (!error && Array.isArray(data) && data.length) {
+                    const mapped = data.map(d => ({
+                        id: d.id,
+                        title: d.title || d.question || "امتحان",
+                        preview: toDrivePreview(d.exam_url || d.question || ""),
+                        remote: true
+                    })).filter(ex => ex.preview);
+                    if (mapped.length) writeList(KEYS.exams, mapped);
+                }
+            } catch (e) {}
+        }
+
+
         let isAdmin = localStorage.getItem(KEYS.admin) === "true";
 
         function toast(msg, type = "info") {
@@ -480,8 +525,13 @@
             `).join("") : `<p class="text-xs text-slate-400">لا توجد امتحانات مضافة بعد.</p>`;
         }
 
-        function deleteItem(key, idx) {
+        async function deleteItem(key, idx) {
             const arr = readList(key);
+            const item = arr[idx];
+            if (item?.id && item?.remote) {
+                const table = key === KEYS.yt ? "lessons" : key === KEYS.mats ? "materials" : "assignments";
+                try { await sb.from(table).delete().eq("id", item.id); } catch (e) {}
+            }
             arr.splice(idx, 1);
             writeList(key, arr);
             renderAll();
@@ -506,42 +556,60 @@
             enterPlatform(getUser());
         });
 
-        document.getElementById("add-yt-form")?.addEventListener("submit", (e) => {
+        document.getElementById("add-yt-form")?.addEventListener("submit", async (e) => {
             e.preventDefault();
             const title = document.getElementById("yt-title").value.trim();
-            const embed = toYouTubeEmbed(document.getElementById("yt-url").value);
+            const rawUrl = document.getElementById("yt-url").value.trim();
+            const embed = toYouTubeEmbed(rawUrl);
             if (!embed) return toast("رابط يوتيوب غير صحيح", "error");
+            let inserted = null;
+            try {
+                const { data, error } = await sb.from("lessons").insert({ title, video_url: rawUrl, storage_path: rawUrl, is_free: true }).select().single();
+                if (!error && data) inserted = data;
+            } catch (err) {}
             const list = readList(KEYS.yt);
-            list.unshift({ title, embed });
+            list.unshift({ id: inserted?.id, title, embed, is_free: true, remote: Boolean(inserted) });
             writeList(KEYS.yt, list);
             e.target.reset();
             renderAll();
-            toast("تمت إضافة الفيديو ✅", "success");
+            toast(inserted ? "تمت إضافة الفيديو للجميع على السحابة ✅" : "تمت الإضافة محلياً (راجع جدول lessons في Supabase)", "success");
         });
 
-        document.getElementById("add-material-form")?.addEventListener("submit", (e) => {
+        document.getElementById("add-material-form")?.addEventListener("submit", async (e) => {
             e.preventDefault();
             const title = document.getElementById("mat-title").value.trim();
             const grade = document.getElementById("mat-grade").value.trim() || "عام";
-            const preview = toDrivePreview(document.getElementById("mat-drive-url").value);
+            const rawUrl = document.getElementById("mat-drive-url").value.trim();
+            const preview = toDrivePreview(rawUrl);
+            let inserted = null;
+            try {
+                const { data, error } = await sb.from("materials").insert({ title, grade, file_url: rawUrl }).select().single();
+                if (!error && data) inserted = data;
+            } catch (err) {}
             const list = readList(KEYS.mats);
-            list.unshift({ title, grade, preview });
+            list.unshift({ id: inserted?.id, title, grade, preview, remote: Boolean(inserted) });
             writeList(KEYS.mats, list);
             e.target.reset();
             renderAll();
-            toast("تمت إضافة الملخص ✅", "success");
+            toast(inserted ? "تم نشر الملخص للجميع ✅" : "تم حفظ الملخص محلياً", "success");
         });
 
-        document.getElementById("add-exam-form")?.addEventListener("submit", (e) => {
+        document.getElementById("add-exam-form")?.addEventListener("submit", async (e) => {
             e.preventDefault();
             const title = document.getElementById("exam-title").value.trim();
-            const preview = toDrivePreview(document.getElementById("exam-drive-url").value);
+            const rawUrl = document.getElementById("exam-drive-url").value.trim();
+            const preview = toDrivePreview(rawUrl);
+            let inserted = null;
+            try {
+                const { data, error } = await sb.from("assignments").insert({ title, exam_url: rawUrl, question: rawUrl }).select().single();
+                if (!error && data) inserted = data;
+            } catch (err) {}
             const list = readList(KEYS.exams);
-            list.unshift({ title, preview });
+            list.unshift({ id: inserted?.id, title, preview, remote: Boolean(inserted) });
             writeList(KEYS.exams, list);
             e.target.reset();
             renderAll();
-            toast("تمت إضافة الامتحان ✅", "success");
+            toast(inserted ? "تم نشر الامتحان للجميع ✅" : "تم حفظ الامتحان محلياً", "success");
         });
 
         async function loadAdminData() {
@@ -573,7 +641,9 @@
             loadAdminData();
         }
 
-        window.onload = () => {
+        window.onload = async () => {
+            await syncFromSupabase();
+            renderAll();
             const u = getUser();
             if (u || isAdmin) enterPlatform(u);
         };
