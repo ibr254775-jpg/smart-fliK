@@ -324,12 +324,13 @@
         async function syncFromSupabase() {
             // 1. Lessons / YouTube videos
             try {
-                const { data, error } = await sb.from("lessons").select("id, title, video_url, storage_path, is_free").order("created_at", { ascending: false });
+                const { data, error } = await sb.from("lessons").select("*");
                 if (!error && Array.isArray(data) && data.length) {
                     const mapped = data.map(d => {
-                        const raw = d.video_url || d.storage_path || "";
-                        const embed = toYouTubeEmbed(raw) || raw;
-                        return { id: d.id, title: d.title, embed, is_free: Boolean(d.is_free), remote: true };
+                        const raw = d.video_url || d.storage_path || d.url || "";
+                        const embed = toYouTubeEmbed(raw) || (raw.startsWith("http") ? raw : "");
+                        const label = d.title || [d.grade, d.subject].filter(Boolean).join(" - ") || "حصة";
+                        return { id: d.id, title: label, grade: d.grade || "", subject: d.subject || "", embed, is_free: Boolean(d.is_free), remote: true };
                     }).filter(v => v.embed);
                     if (mapped.length) writeList(KEYS.yt, mapped);
                 }
@@ -562,17 +563,46 @@
             const rawUrl = document.getElementById("yt-url").value.trim();
             const embed = toYouTubeEmbed(rawUrl);
             if (!embed) return toast("رابط يوتيوب غير صحيح", "error");
+
+            const u = getUser();
+            const grade = u?.grade || "الصف الثالث الإعدادي";
+            const subject = u?.subject || "دراسات اجتماعية";
+
             let inserted = null;
-            try {
-                const { data, error } = await sb.from("lessons").insert({ title, video_url: rawUrl, storage_path: rawUrl, is_free: true }).select().single();
-                if (!error && data) inserted = data;
-            } catch (err) {}
+            let lastError = null;
+            const payloads = [
+                { title, grade, subject, video_url: rawUrl, storage_path: rawUrl, is_free: true },
+                { grade, subject, video_url: rawUrl },
+                { grade, subject, storage_path: rawUrl },
+                { title, video_url: rawUrl },
+                { grade, subject }
+            ];
+            for (const p of payloads) {
+                try {
+                    const { data, error } = await sb.from("lessons").insert(p).select().single();
+                    if (!error && data) {
+                        inserted = data;
+                        lastError = null;
+                        break;
+                    }
+                    lastError = error;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+
             const list = readList(KEYS.yt);
-            list.unshift({ id: inserted?.id, title, embed, is_free: true, remote: Boolean(inserted) });
+            list.unshift({ id: inserted?.id, title, grade, subject, embed, is_free: true, remote: Boolean(inserted) });
             writeList(KEYS.yt, list);
             e.target.reset();
             renderAll();
-            toast(inserted ? "تمت إضافة الفيديو للجميع على السحابة ✅" : "تمت الإضافة محلياً (راجع جدول lessons في Supabase)", "success");
+
+            if (inserted) {
+                toast("تمت إضافة الفيديو للجميع على السحابة ✅", "success");
+            } else {
+                const msg = lastError?.message || "أضف أعمدة video_url/title أو فعّل سياسة Insert على جدول lessons";
+                toast("تم الحفظ محلياً فقط — " + msg, "error");
+            }
         });
 
         document.getElementById("add-material-form")?.addEventListener("submit", async (e) => {
