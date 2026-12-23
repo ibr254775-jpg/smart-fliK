@@ -572,10 +572,9 @@
             let lastError = null;
             const payloads = [
                 { title, grade, subject, video_url: rawUrl, storage_path: rawUrl, is_free: true },
-                { grade, subject, video_url: rawUrl },
-                { grade, subject, storage_path: rawUrl },
+                { title, video_url: rawUrl, is_free: true },
                 { title, video_url: rawUrl },
-                { grade, subject }
+                { title, grade, subject }
             ];
             for (const p of payloads) {
                 try {
@@ -600,8 +599,9 @@
             if (inserted) {
                 toast("تمت إضافة الفيديو للجميع على السحابة ✅", "success");
             } else {
-                const msg = lastError?.message || "أضف أعمدة video_url/title أو فعّل سياسة Insert على جدول lessons";
-                toast("تم الحفظ محلياً فقط — " + msg, "error");
+                const code = lastError?.code ? `[${lastError.code}] ` : "";
+                const msg = lastError?.message || "تحقق من RLS أو أعمدة جدول lessons";
+                toast(`تم الحفظ محلياً فقط — ${code}${msg}`, "error");
             }
         });
 
