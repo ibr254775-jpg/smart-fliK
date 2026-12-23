@@ -565,16 +565,31 @@
             if (!embed) return toast("رابط يوتيوب غير صحيح", "error");
 
             const u = getUser();
-            const grade = u?.grade || "الصف الثالث الإعدادي";
-            const subject = u?.subject || "دراسات اجتماعية";
+            const grade = u?.grade || "3 إعدادي";
+            const subject = u?.subject || "دراسات";
 
             let inserted = null;
             let lastError = null;
             const payloads = [
-                { title, grade, subject, video_url: rawUrl, storage_path: rawUrl, is_free: true },
-                { title, video_url: rawUrl, is_free: true },
-                { title, video_url: rawUrl },
-                { title, grade, subject }
+                {
+                    title,
+                    grade,
+                    subject,
+                    summary: title,
+                    access: "free",
+                    duration: "15:00",
+                    video_url: rawUrl,
+                    storage_path: rawUrl,
+                    is_free: true
+                },
+                {
+                    title,
+                    grade,
+                    subject,
+                    summary: title,
+                    video_url: rawUrl,
+                    is_free: true
+                }
             ];
             for (const p of payloads) {
                 try {
