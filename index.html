@@ -243,11 +243,19 @@
             <h2 class="text-2xl sm:text-3xl font-black">الدروس والملفات التعليمية</h2>
             <p class="text-sm text-[#52606d] dark:text-[#9aa5b1]">شاهد الفيديوهات بهدوء، راجع الملخصات، وتابع تقدمك خطوة بخطوة</p>
           </div>
-          <div class="flex flex-wrap gap-2" id="categoryFilters">
-            <button type="button" onclick="filterLessons('الكل')" data-cat="الكل" class="cat-btn px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-bold cursor-pointer">الكل</button>
-            <button type="button" onclick="filterLessons('العلوم')" data-cat="العلوم" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">العلوم</button>
-            <button type="button" onclick="filterLessons('الدراسات الاجتماعية')" data-cat="الدراسات الاجتماعية" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">الدراسات الاجتماعية</button>
-            <button type="button" onclick="filterLessons('ملخصات تاريخية وأدبية')" data-cat="ملخصات تاريخية وأدبية" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">ملخصات تاريخية وأدبية</button>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap gap-1.5" id="gradeFilters">
+              <button type="button" onclick="filterGrade('الكل')" data-grade="الكل" class="grade-btn px-3.5 py-1.5 rounded-xl bg-[#143642] text-white text-xs font-extrabold cursor-pointer">كل الصفوف</button>
+              <button type="button" onclick="filterGrade('الصف الأول الإعدادي')" data-grade="الصف الأول الإعدادي" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">أولى إعدادي</button>
+              <button type="button" onclick="filterGrade('الصف الثاني الإعدادي')" data-grade="الصف الثاني الإعدادي" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">تانية إعدادي</button>
+              <button type="button" onclick="filterGrade('الصف الثالث الإعدادي')" data-grade="الصف الثالث الإعدادي" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">تالتة إعدادي</button>
+              <button type="button" onclick="filterGrade('المرحلة الثانوية')" data-grade="المرحلة الثانوية" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">ثانوي</button>
+            </div>
+            <div class="flex flex-wrap gap-2" id="categoryFilters">
+              <button type="button" onclick="filterLessons('الكل')" data-cat="الكل" class="cat-btn px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-bold cursor-pointer">الكل</button>
+              <button type="button" onclick="filterLessons('العلوم')" data-cat="العلوم" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">العلوم</button>
+              <button type="button" onclick="filterLessons('الدراسات الاجتماعية')" data-cat="الدراسات الاجتماعية" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">الدراسات الاجتماعية</button>
+            </div>
           </div>
         </div>
         <div id="lessonsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -380,11 +388,18 @@
           <h4 class="font-black text-lg">➕ إضافة درس جديد (فيديو / ملف)</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="newLessonTitle" type="text" required placeholder="عنوان الدرس" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-            <select id="newLessonCat" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-              <option value="العلوم">العلوم</option>
-              <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
-              <option value="ملخصات تاريخية وأدبية">ملخصات تاريخية وأدبية</option>
-            </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="newLessonGrade" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                <option value="المرحلة الثانوية">المرحلة الثانوية</option>
+              </select>
+              <select id="newLessonCat" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                <option value="العلوم">العلوم</option>
+                <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
+              </select>
+            </div>
           </div>
           <input id="newLessonVideoUrl" type="text" placeholder="رابط فيديو (YouTube أو MP4 أو Google Drive)" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -399,6 +414,14 @@
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold hover:bg-emerald-700 transition cursor-pointer">نشر الدرس في المنصة</button>
         </form>
+
+        <div class="space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-lg">🗂️ إدارة وحذف الدروس</h4>
+            <span id="adminLessonsCount" class="text-xs font-bold text-slate-500"></span>
+          </div>
+          <div id="adminLessonsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
 
         <div class="space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200 dark:border-slate-700">
           <h4 class="font-black text-lg">✍️ تعديل السيرة الذاتية</h4>
@@ -454,10 +477,12 @@
         role: 'صانع محتوى تعليمي وملخصات تاريخية وأدبية',
         text: 'أقدم تبسيطاً عملياً ومبتكراً لمناهج العلوم والدراسات الاجتماعية، إلى جانب ملخصات تاريخية وأدبية مركّزة تساعد الطلاب على الفهم السريع والتفوق بأقل مجهود.'
       },
+      grade: 'الكل',
       lessons: JSON.parse(localStorage.getItem('smartflick_lessons') || 'null') || [
-        { id: 1, title: 'مقدمة في الكهرباء والتيار الذكي', category: 'العلوم', videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', fileName: 'ملخص_الكهرباء_تكة_ذكاء.pdf' },
-        { id: 2, title: 'قراءة الخرائط التاريخية والخطوط الزمنية', category: 'الدراسات الاجتماعية', videoUrl: '', fileName: 'دليل_الخرائط_والجغرافيا.pdf' },
-        { id: 3, title: 'خلاصة العصر العباسي والأدب العربي', category: 'ملخصات تاريخية وأدبية', videoUrl: '', fileName: 'ملخص_الادب_العربي.pdf' }
+        { id: 1, title: 'مقدمة في الكهرباء والتيار الذكي', grade: 'الصف الثالث الإعدادي', category: 'العلوم', videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', fileName: 'ملخص_الكهرباء_تكة_ذكاء.pdf' },
+        { id: 2, title: 'قراءة الخرائط التاريخية والخطوط الزمنية', grade: 'الصف الثاني الإعدادي', category: 'الدراسات الاجتماعية', videoUrl: '', fileName: 'دليل_الخرائط_والجغرافيا.pdf' },
+        { id: 3, title: 'الخلية والانقسام الخلوي', grade: 'الصف الأول الإعدادي', category: 'العلوم', videoUrl: '', fileName: 'ملخص_الخلية.pdf' },
+        { id: 4, title: 'مظاهر سطح مصر وتضاريسها', grade: 'الصف الأول الإعدادي', category: 'الدراسات الاجتماعية', videoUrl: '', fileName: 'ملخص_تضاريس_مصر.pdf' }
       ],
       exams: {
         1: [
@@ -526,6 +551,17 @@
       document.getElementById('bioText').textContent = state.bio.text;
     }
 
+    function filterGrade(grade) {
+      state.grade = grade;
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        const active = btn.dataset.grade === grade;
+        btn.className = active
+          ? 'grade-btn px-3.5 py-1.5 rounded-xl bg-[#143642] text-white text-xs font-extrabold cursor-pointer'
+          : 'grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer';
+      });
+      renderLessons();
+    }
+
     function filterLessons(cat) {
       state.category = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -551,14 +587,23 @@
     }
 
     function renderLessons() {
-      const list = state.category === 'الكل'
-        ? state.lessons
-        : state.lessons.filter(l => normalizeLessonCategory(l.category) === state.category);
+      const list = state.lessons.filter(l => {
+        const catOk = state.category === 'الكل' || normalizeLessonCategory(l.category) === state.category;
+        const lessonGrade = l.grade || normalizeGrade(l.category) || 'الصف الثالث الإعدادي';
+        const gradeOk = state.grade === 'الكل' || lessonGrade === state.grade;
+        return catOk && gradeOk;
+      });
       const grid = document.getElementById('lessonsGrid');
-      grid.innerHTML = list.length ? list.map(l => `
+      grid.innerHTML = list.length ? list.map(l => {
+        const gradeLabel = l.grade || normalizeGrade(l.category) || 'الصف الثالث الإعدادي';
+        const catLabel = normalizeLessonCategory(l.category);
+        return `
         <article class="rounded-3xl khotta-surface p-5 shadow-sm flex flex-col justify-between gap-4">
           <div class="space-y-3">
-            <span class="inline-block px-3 py-1 rounded-full bg-brand-blue/10 text-brand-blue dark:text-brand-cyan text-xs font-extrabold">${l.category}</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-block px-3 py-1 rounded-full bg-brand-blue/10 text-brand-blue dark:text-brand-cyan text-xs font-extrabold">${catLabel}</span>
+              <span class="inline-block px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">${gradeLabel}</span>
+            </div>
             <h3 class="text-lg font-black">${l.title}</h3>
             ${l.videoUrl ? `<video controls preload="metadata" class="w-full h-44 rounded-2xl bg-black object-cover" src="${l.videoUrl}" onerror="this.outerHTML='<div class=\'h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400 px-3 text-center\'>تعذر تشغيل الفيديو المحلي — ارفعه من جديد أو استخدم رابطاً مباشراً</div>'"></video>` : `<div class="h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400 px-3 text-center">${l.staleBlob ? 'انتهت صلاحية الفيديو المحلي بعد التحديث — أعد رفعه' : 'لا يوجد فيديو مرفق لهذا الدرس'}</div>`}
           </div>
@@ -572,7 +617,9 @@
             </div>
           </div>
         </article>
-      `).join('') : '<p class="text-sm text-slate-500">لا توجد دروس في هذا القسم.</p>';
+      `;
+      }).join('') : '<p class="text-sm text-slate-500">لا توجد دروس مطابقة للصف أو المادة المختارة.</p>';
+      renderAdminLessons();
     }
 
     function populateExamSelect() {
@@ -791,14 +838,50 @@
       document.getElementById('mainApp').classList.remove('hidden');
     }
 
+    function normalizeGrade(raw) {
+      const val = String(raw || '').trim();
+      if (val.includes('الأول') || val.includes('اول') || val.includes('1')) return 'الصف الأول الإعدادي';
+      if (val.includes('الثاني') || val.includes('تان') || val.includes('2')) return 'الصف الثاني الإعدادي';
+      if (val.includes('الثالث') || val.includes('تالت') || val.includes('3')) return 'الصف الثالث الإعدادي';
+      if (val.includes('ثانو')) return 'المرحلة الثانوية';
+      return '';
+    }
+
     function normalizeLessonCategory(raw) {
       const val = String(raw || '').trim();
       if (val.includes('علوم') || val.toLowerCase().includes('science')) return 'العلوم';
-      if (val.includes('دراسات') || val.includes('تاريخ') || val.includes('جغراف') || val.includes('إعدادي') || val.includes('اعدادي')) {
-        return 'الدراسات الاجتماعية';
+      if (val.includes('دراسات') || val.includes('تاريخ') || val.includes('جغراف')) return 'الدراسات الاجتماعية';
+      return 'الدراسات الاجتماعية';
+    }
+
+    function renderAdminLessons() {
+      const box = document.getElementById('adminLessonsList');
+      const countEl = document.getElementById('adminLessonsCount');
+      if (!box) return;
+      if (countEl) countEl.textContent = `${state.lessons.length} درس`;
+      box.innerHTML = state.lessons.length ? state.lessons.map(l => `
+        <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-bold truncate">${l.title}</p>
+            <p class="text-[11px] text-slate-500">${l.grade || 'عام'} • ${normalizeLessonCategory(l.category)}</p>
+          </div>
+          <button type="button" onclick="deleteLesson('${l.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold shrink-0 cursor-pointer hover:bg-rose-700">حذف</button>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-500">لا توجد دروس حالياً.</p>';
+    }
+
+    async function deleteLesson(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الدرس؟')) return;
+      const key = String(id);
+      state.lessons = state.lessons.filter(l => String(l.id) !== key);
+      try { localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons)); } catch {}
+      if (sb && key.startsWith('sb_lesson_')) {
+        const realId = key.replace('sb_lesson_', '');
+        try { await sb.from('lessons').delete().eq('id', realId); } catch {}
       }
-      if (val.includes('أدب') || val.includes('ادب') || val.includes('ملخص')) return 'ملخصات تاريخية وأدبية';
-      return val || 'ملخصات تاريخية وأدبية';
+      renderLessons();
+      populateExamSelect();
+      showToast('تم حذف الدرس');
     }
 
     async function syncMaterialsFromCloud() {
@@ -808,10 +891,12 @@
         if (error || !Array.isArray(data) || !data.length) return;
         const cloudLessons = data.map((d, i) => {
           const title = d.title || d.name || d.subject || d.grade || `درس ${i + 1}`;
-          const category = normalizeLessonCategory(d.category || d.grade || d.subject);
+          const grade = d.grade || normalizeGrade(d.category || d.subject) || 'الصف الثالث الإعدادي';
+          const category = normalizeLessonCategory(d.category || d.subject || d.grade);
           return {
             id: 'sb_lesson_' + (d.id ?? i),
             title,
+            grade,
             category,
             videoUrl: d.video_url || d.video || '',
             fileName: d.file_name || d.title || d.subject || 'ملف تعليمي',
@@ -865,6 +950,7 @@
     document.getElementById('addLessonForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('newLessonTitle').value.trim();
+      const grade = document.getElementById('newLessonGrade').value;
       const category = document.getElementById('newLessonCat').value;
       const videoUrlInput = document.getElementById('newLessonVideoUrl').value.trim();
       const videoFile = document.getElementById('newLessonVideoFile').files?.[0];
@@ -893,6 +979,7 @@
       const lesson = {
         id: Date.now(),
         title,
+        grade,
         category,
         videoUrl: finalVideo,
         fileName,
