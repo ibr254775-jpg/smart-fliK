@@ -524,7 +524,7 @@
     function renderLessons() {
       const list = state.category === 'الكل'
         ? state.lessons
-        : state.lessons.filter(l => l.category === state.category);
+        : state.lessons.filter(l => normalizeLessonCategory(l.category) === state.category);
       const grid = document.getElementById('lessonsGrid');
       grid.innerHTML = list.length ? list.map(l => `
         <article class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
@@ -757,21 +757,35 @@
       document.getElementById('mainApp').classList.remove('hidden');
     }
 
+    function normalizeLessonCategory(raw) {
+      const val = String(raw || '').trim();
+      if (val.includes('علوم') || val.toLowerCase().includes('science')) return 'العلوم';
+      if (val.includes('دراسات') || val.includes('تاريخ') || val.includes('جغراف') || val.includes('إعدادي') || val.includes('اعدادي')) {
+        return 'الدراسات الاجتماعية';
+      }
+      if (val.includes('أدب') || val.includes('ادب') || val.includes('ملخص')) return 'ملخصات تاريخية وأدبية';
+      return val || 'ملخصات تاريخية وأدبية';
+    }
+
     async function syncMaterialsFromCloud() {
-      // Skipped direct unauthenticated REST query on materials while publishable key returns 401
       if (!sb) return;
       try {
         const { data, error } = await sb.from('lessons').select('*').limit(50);
         if (error || !Array.isArray(data) || !data.length) return;
-        const cloudLessons = data.map((d, i) => ({
-          id: 'sb_lesson_' + (d.id ?? i),
-          title: d.title || d.subject || 'درس سحابي',
-          category: d.grade || d.subject || 'ملخصات تاريخية وأدبية',
-          videoUrl: d.video_url || '',
-          fileName: d.title || d.subject || 'ملف تعليمي',
-          fileUrl: d.file_url || d.url || ''
-        }));
-        state.lessons = [...cloudLessons, ...state.lessons.filter(l => !String(l.id).startsWith('sb_lesson_'))];
+        const cloudLessons = data.map((d, i) => {
+          const title = d.title || d.name || d.subject || d.grade || `درس ${i + 1}`;
+          const category = normalizeLessonCategory(d.category || d.grade || d.subject);
+          return {
+            id: 'sb_lesson_' + (d.id ?? i),
+            title,
+            category,
+            videoUrl: d.video_url || d.video || '',
+            fileName: d.file_name || d.title || d.subject || 'ملف تعليمي',
+            fileUrl: d.file_url || d.url || ''
+          };
+        });
+        const localOnly = state.lessons.filter(l => !String(l.id).startsWith('sb_lesson_'));
+        state.lessons = [...cloudLessons, ...localOnly];
         renderLessons();
         populateExamSelect();
       } catch {}
