@@ -748,7 +748,7 @@
     async function syncMaterialsFromCloud() {
       if (!sb) return;
       try {
-        const { data, error } = await sb.from('materials').select('id, title, grade, file_url').order('created_at', { ascending: false });
+        const { data, error } = await sb.from('materials').select('id, title, grade, file_url').order('id', { ascending: false });
         if (!error && Array.isArray(data) && data.length) {
           const cloudLessons = data.map(d => ({
             id: 'sb_' + d.id,
