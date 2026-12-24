@@ -1,1121 +1,1014 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تِكّة ذكاء | Smart Flick — منصة تعليمية تفاعلية</title>
-  <link rel="icon" href="data:," />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>تِكّة ذكاء | Smart Flick — منصة التلخيص والامتحانات الإلكترونية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'sans-serif'],
-            ruqaa: ['"Aref Ruqaa"', 'serif'],
-          },
-          colors: {
-            brand: {
-              blue: '#1e5b8a',
-              cyan: '#2a9d8f',
-              amber: '#d97706',
-              dark: '#11161d',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    @keyframes float3d {
-      0%, 100% { transform: translateY(0px) rotateY(-8deg) rotateX(4deg); }
-      50% { transform: translateY(-12px) rotateY(8deg) rotateX(-4deg); }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --blue: #1d4ed8;
+      --blue-dark: #1e40af;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --green: #059669;
+      --red: #dc2626;
     }
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 18px rgba(0, 210, 255, 0.55)) drop-shadow(0 0 36px rgba(255, 183, 3, 0.25)); }
-      50% { filter: drop-shadow(0 0 30px rgba(0, 210, 255, 0.9)) drop-shadow(0 0 55px rgba(255, 183, 3, 0.45)); }
+    html.dark {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
     }
-    @keyframes revealText {
-      0% { opacity: 0; transform: translateY(20px) scale(0.92); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    html.mono {
+      filter: grayscale(100%) contrast(1.06);
     }
-    .logo-3d {
-      transform-style: preserve-3d;
-      animation: float3d 4s ease-in-out infinite, pulseGlow 3s ease-in-out infinite;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
     }
-    .reveal-ruqaa {
-      animation: revealText 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #fff;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease;
     }
-    .glass-card {
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    #splashScreen.hide {
+      opacity: 0;
+      pointer-events: none;
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-thumb { background: rgba(11, 105, 255, 0.45); border-radius: 9999px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    .khotta-surface {
-      background: #fcfbf8;
-      border: 1px solid #e5dfd3;
-      box-shadow: 0 6px 24px rgba(30, 91, 138, 0.05);
+    .logo-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
     }
-    .dark .khotta-surface {
-      background: #171e28;
-      border-color: #273242;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .khotta-pill {
-      transition: all 0.2s ease;
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
     }
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .btn-amber {
+      background: var(--amber);
+      color: #0f172a;
+      border-color: var(--amber);
+      font-weight: 800;
+    }
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    /* Sections */
+    section { padding: 36px 0; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 32px;
+      margin-top: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.14);
+      color: #fde68a;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .muted { color: var(--muted); font-size: 14px; }
+    .price { font-size: 32px; font-weight: 900; color: var(--blue); }
+    html.dark .price { color: #60a5fa; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .aspect-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid var(--border);
+    }
+    .aspect-video iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: var(--surface-2); font-weight: 800; }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 6, 23, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 2000;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      display: none;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+    .toast.show { display: block; }
   </style>
 </head>
-<body class="bg-[#f4f1ea] text-[#1f2933] dark:bg-[#11161d] dark:text-[#e6e9ef] font-sans antialiased selection:bg-brand-cyan/25">
+<body>
 
-  <!-- ==================== شاشة المقدمة ثلاثية الأبعاد للوجو ==================== -->
-  <div id="introOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-[#091834] to-slate-950 text-white transition-opacity duration-700 px-4">
-    <div class="relative flex flex-col items-center text-center">
-      <div class="absolute -inset-10 rounded-full bg-brand-cyan/15 blur-3xl pointer-events-none"></div>
-      <div class="logo-3d mb-6">
-        <svg class="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M100 24C61.34 24 30 55.34 30 94C30 118.2 42.3 139.5 61 152L66 170H134L139 152C157.7 139.5 170 118.2 170 94C170 55.34 138.66 24 100 24Z" stroke="#0b69ff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M56 105C52 80 68 53 94 46" stroke="#ffb703" stroke-width="8" stroke-linecap="round"/>
-          <path d="M142 64L114 96L134 106L84 166L104 118L84 108L142 64Z" fill="#00d2ff"/>
-          <rect x="70" y="175" width="60" height="10" rx="5" fill="#0b69ff"/>
-          <circle cx="100" cy="193" r="6" fill="#0b69ff"/>
-        </svg>
-      </div>
-      <h1 class="font-ruqaa text-5xl sm:text-7xl font-bold tracking-wide text-white reveal-ruqaa drop-shadow-[0_4px_24px_rgba(0,210,255,0.45)]">
-        تِكّة ذكاء
-      </h1>
-      <p class="mt-2 text-lg sm:text-xl font-semibold tracking-widest text-brand-cyan reveal-ruqaa">
-        Smart Flick
-      </p>
-      <div class="mt-8 flex items-center gap-3">
-        <button id="skipIntroBtn" type="button" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold transition cursor-pointer">
-          دخول المنصة ←
-        </button>
-      </div>
+  <!-- لوحة البداية بالشعار -->
+  <div id="splashScreen">
+    <div class="logo-box">
+      <svg width="62" height="62" viewBox="0 0 120 120" fill="none" aria-label="شعار تِكّة ذكاء">
+        <path d="M60 16C36.8 16 18 34.8 18 58C18 72.6 25.5 85.4 36.8 92.8L41 104H79L83.2 92.8C94.5 85.4 102 72.6 102 58C102 34.8 83.2 16 60 16Z" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M25 84L54 55L64 68L98 26" stroke="#06b6d4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M44 40C48 34 54 31 61 31" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+      </svg>
     </div>
+    <div style="font-size:32px;font-weight:900;">تِكّة ذكاء | Smart Flick</div>
+    <div style="opacity:.9;max-width:460px;">أوراق تلخيص • امتحانات إلكترونية • شرح الشخصيات والأجزاء غير المفهومة</div>
+    <button class="btn btn-amber" onclick="hideSplash()">دخول المنصة الآن</button>
   </div>
 
-  <!-- ==================== بوابة التسجيل / الدخول الأولية ==================== -->
-  <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#f4f1ea] via-[#faf8f4] to-[#e8efe9] dark:from-[#11161d] dark:via-[#151d27] dark:to-[#11161d]">
-    <div class="w-full max-w-lg rounded-3xl bg-white/90 dark:bg-slate-900/90 glass-card border border-slate-200/80 dark:border-slate-800 shadow-2xl p-6 sm:p-8">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-blue to-brand-cyan p-2 flex items-center justify-center shadow-lg">
-            <svg viewBox="0 0 200 200" class="w-full h-full" fill="none">
-              <path d="M100 24C61.34 24 30 55.34 30 94C30 118.2 42.3 139.5 61 152L66 170H134L139 152C157.7 139.5 170 118.2 170 94C170 55.34 138.66 24 100 24Z" stroke="#fff" stroke-width="14"/>
-              <path d="M142 64L114 96L134 106L84 166L104 118L84 108L142 64Z" fill="#ffb703"/>
-            </svg>
-          </div>
-          <div>
-            <h2 class="font-ruqaa text-2xl font-bold text-slate-900 dark:text-white">تِكّة ذكاء</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Smart Flick • تسجيل الدخول والانضمام</p>
-          </div>
+  <!-- الهيدر -->
+  <header>
+    <div class="container nav-row">
+      <div class="brand" onclick="hideSplash()" style="cursor:pointer;">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="58" r="36" stroke="#1d4ed8" stroke-width="10"/>
+            <path d="M30 82L57 55L66 68L94 30" stroke="#06b6d4" stroke-width="11" stroke-linecap="round"/>
+          </svg>
         </div>
-        <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:scale-105 transition cursor-pointer" title="تبديل الوضع">
-          <span id="authThemeIcon">🌙</span>
-        </button>
+        <div>
+          <div>تِكّة ذكاء</div>
+          <div style="font-size:11px;color:var(--muted);">Smart Flick</div>
+        </div>
       </div>
 
-      <form id="registerForm" class="space-y-4">
+      <div class="nav-actions">
+        <span id="sessionBadge" class="pill" style="background:var(--surface-2);color:var(--text);">زائر</span>
+        <button class="btn" onclick="openAuthModal('login')">دخول / تسجيل</button>
+        <button class="btn btn-primary" onclick="openAdminGate()">اللوحة الإدارية</button>
+        <button class="btn" onclick="toggleTheme()">ليلي/نهاري</button>
+        <button class="btn" onclick="toggleMono()">أبيض وأسود</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- القسم الافتتاحي -->
+    <section class="hero">
+      <div class="hero-grid">
         <div>
-          <label class="block text-sm font-bold mb-1.5">الاسم الثلاثي <span class="text-rose-500">*</span></label>
-          <input id="regName" type="text" required placeholder="مثال: إبراهيم أحمد محمد" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue" />
-        </div>
-        <div>
-          <label class="block text-sm font-bold mb-1.5">البريد الإلكتروني (الجيميل) <span class="text-rose-500">*</span></label>
-          <input id="regEmail" type="email" required value="ibr254775@gmail.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue" dir="ltr" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-bold mb-1.5">كلمة المرور <span class="text-rose-500">*</span></label>
-            <input id="regPassword" type="password" required minlength="4" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue" />
-          </div>
-          <div>
-            <label class="block text-sm font-bold mb-1.5">رقم الهاتف <span class="text-rose-500">*</span></label>
-            <input id="regPhone" type="tel" required placeholder="01122251199" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue" dir="ltr" />
+          <span class="pill">خدمة عملاء 24 ساعة • إشراف إبراهيم محمود إبراهيم</span>
+          <h1 style="font-size:34px;line-height:1.25;margin:14px 0 10px;">
+            تلخيص ذكي وامتحانات إلكترونية بدون إطالة
+          </h1>
+          <p style="opacity:.92;margin:0 0 18px;">
+            المنصة ليست لشرح المناهج بالكامل؛ بل تقدم <strong>أوراق تلخيص</strong> و<strong>امتحانات إلكترونية</strong> بـ <strong>30 ج شهرياً</strong>، وشرح الأجزاء الغامضة والشخصيات (الإسكندر، محمد علي، حكم مصر، الخديوي إسماعيل) بـ <strong>50 ج</strong>.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-green" href="#plans">اشترك الآن عبر واتساب</a>
+            <a class="btn btn-amber" href="#workspace">افتح المحتوى والامتحانات</a>
           </div>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-brand-blue to-brand-cyan text-white font-extrabold shadow-lg shadow-brand-blue/25 hover:opacity-95 transition cursor-pointer">
-          دخول المنصة التعليمية
-        </button>
+        <div class="card" style="color:var(--text);">
+          <div style="font-weight:900;font-size:16px;margin-bottom:8px;">بيانات التواصل والدفع</div>
+          <div class="muted"><strong>واتساب / هاتف:</strong> 01122251199</div>
+          <div class="muted"><strong>المحفظة الرقمية:</strong> 01010111046</div>
+          <div class="muted"><strong>البريد الإداري:</strong> ibr254775@gmail.com</div>
+          <div id="accessStatusBox" style="margin-top:12px;padding:10px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:700;">
+            حالة الفيديوهات: مقفلة — اطلب الاشتراك من واتساب وانتظر التفعيل.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الباقات -->
+    <section id="plans">
+      <h2 style="margin:0 0 14px;font-size:26px;font-weight:900;">الباقات والاشتراكات</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="pill" style="background:#dbeafe;color:#1d4ed8;">الباقة الأساسية</div>
+          <h3 style="margin:10px 0 4px;">أوراق التلخيص والامتحانات الإلكترونية</h3>
+          <div class="price">30 ج <span style="font-size:14px;color:var(--muted);">/ شهرياً</span></div>
+          <ul class="muted" style="padding-right:18px;">
+            <li>أوراق تلخيص مركزة قابلة للقراءة والمراجعة</li>
+            <li>امتحانات إلكترونية بتصحيح فوري</li>
+            <li>إمكانية إلغاء الاشتراك</li>
+          </ul>
+          <button class="btn btn-green" style="width:100%;" onclick="requestWhatsApp('باقة التلخيص والامتحانات (30 ج/شهر)')">
+            اشترك الآن — 30 ج/شهر
+          </button>
+        </div>
+
+        <div class="card" style="border-color:var(--amber);">
+          <div class="pill" style="background:#fef3c7;color:#92400e;">باقة الشخصيات والأجزاء الغامضة</div>
+          <h3 style="margin:10px 0 4px;">شرح الأجزاء غير المفهومة وشخصيات المنهج</h3>
+          <div class="price">50 ج <span style="font-size:14px;color:var(--muted);">فقط</span></div>
+          <ul class="muted" style="padding-right:18px;">
+            <li>شرح أي جزء غير مفهوم في المنهج</li>
+            <li>ملفات وفيديوهات: الإسكندر، محمد علي، حكم مصر، الخديوي إسماعيل</li>
+            <li>أولوية في الاستفسارات عبر الدعم 24 ساعة</li>
+          </ul>
+          <button class="btn btn-amber" style="width:100%;" onclick="requestWhatsApp('باقة الشخصيات والأجزاء الغامضة (50 ج)')">
+            اشترك الآن — 50 ج
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- مساحة المحتوى التفاعلي -->
+    <section id="workspace">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;font-size:24px;font-weight:900;">مساحة التلخيص، الفيديوهات، الملفات، والامتحانات</h2>
+            <div class="muted">يتم تحديث المحتوى مباشرة من اللوحة الإدارية.</div>
+          </div>
+          <div class="tabs" style="margin:0;">
+            <button class="tab-btn active" data-tab="summaries" onclick="switchTab('summaries')">أوراق التلخيص</button>
+            <button class="tab-btn" data-tab="media" onclick="switchTab('media')">فيديوهات يوتيوب وملفات درايف</button>
+            <button class="tab-btn" data-tab="exam" onclick="switchTab('exam')">امتحان إلكتروني</button>
+          </div>
+        </div>
+
+        <div id="tab-summaries"></div>
+        <div id="tab-media" style="display:none;"></div>
+        <div id="tab-exam" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- الأسئلة الشائعة -->
+    <section id="faq">
+      <h2 style="margin:0 0 14px;font-size:26px;font-weight:900;">الأسئلة الشائعة (FAQ)</h2>
+      <div id="faqList" class="grid-2"></div>
+    </section>
+
+    <!-- اللوحة الإدارية -->
+    <section id="adminPanel" style="display:none;">
+      <div class="card" style="border:2px solid var(--blue);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0;font-size:24px;font-weight:900;">اللوحة الإدارية — إبراهيم محمود إبراهيم</h2>
+            <div class="muted">إدارة المسجلين وتفعيل الفيديوهات لفترة محدودة • نشر التلخيصات • إنشاء الامتحانات • إضافة يوتيوب ودرايف</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="exportBackup()">تصدير نسخة JSON</button>
+            <button class="btn btn-red" onclick="lockAdmin()">إغلاق اللوحة</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-admin="students" onclick="switchAdminTab('students')">المسجلون والتفعيل</button>
+          <button class="tab-btn" data-admin="addSummary" onclick="switchAdminTab('addSummary')">إضافة ورق تلخيص</button>
+          <button class="tab-btn" data-admin="addExam" onclick="switchAdminTab('addExam')">إضافة سؤال امتحان</button>
+          <button class="tab-btn" data-admin="addMedia" onclick="switchAdminTab('addMedia')">إضافة يوتيوب / درايف</button>
+        </div>
+
+        <div id="admin-students"></div>
+
+        <div id="admin-addSummary" style="display:none;">
+          <div class="field"><label>عنوان ورقة التلخيص</label><input id="sumTitle" placeholder="مثال: ملخص الخديوي إسماعيل" /></div>
+          <div class="field"><label>الباقة</label><select id="sumPlan"><option value="30 ج/شهر">30 ج/شهر</option><option value="50 ج">50 ج</option></select></div>
+          <div class="field"><label>النقاط / المحتوى</label><textarea id="sumBody" rows="4" placeholder="اكتب ملخص النقاط المهمة..."></textarea></div>
+          <button class="btn btn-primary" onclick="addSummary()">نشر ورقة التلخيص</button>
+        </div>
+
+        <div id="admin-addExam" style="display:none;">
+          <div class="field"><label>نص السؤال</label><input id="examQ" placeholder="مثال: من مؤسس مصر الحديثة؟" /></div>
+          <div class="grid-2">
+            <div class="field"><label>اختيار 1</label><input id="opt0" placeholder="محمد علي" /></div>
+            <div class="field"><label>اختيار 2</label><input id="opt1" placeholder="الإسكندر" /></div>
+            <div class="field"><label>اختيار 3</label><input id="opt2" placeholder="الخديوي إسماعيل" /></div>
+            <div class="field"><label>اختيار 4</label><input id="opt3" placeholder="عباس حلمي" /></div>
+          </div>
+          <div class="field">
+            <label>رقم الإجابة الصحيحة (0 إلى 3)</label>
+            <input id="examAns" type="number" min="0" max="3" value="0" />
+          </div>
+          <button class="btn btn-primary" onclick="addExamQuestion()">إضافة السؤال للامتحان</button>
+        </div>
+
+        <div id="admin-addMedia" style="display:none;">
+          <div class="field"><label>عنوان الفيديو أو الملف</label><input id="mediaTitle" placeholder="مثال: شرح شخصية محمد علي" /></div>
+          <div class="field">
+            <label>النوع</label>
+            <select id="mediaType">
+              <option value="youtube">فيديو يوتيوب</option>
+              <option value="drive">ملف جوجل درايف</option>
+            </select>
+          </div>
+          <div class="field"><label>رابط يوتيوب أو جوجل درايف</label><input id="mediaUrl" placeholder="https://www.youtube.com/watch?v=... أو رابط Drive" /></div>
+          <button class="btn btn-primary" onclick="addMediaItem()">إضافة للمنصة</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة التسجيل / الدخول / استعادة كلمة المرور -->
+  <div id="authModal" class="modal" onclick="if(event.target===this)closeModal('authModal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">حساب الطالب — تِكّة ذكاء</h3>
+        <button class="btn" onclick="closeModal('authModal')">إغلاق</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="btnAuthRegister" onclick="setAuthMode('register')">تسجيل جديد</button>
+        <button class="tab-btn" id="btnAuthLogin" onclick="setAuthMode('login')">تسجيل دخول</button>
+        <button class="tab-btn" id="btnAuthForgot" onclick="setAuthMode('forgot')">نسيت كلمة المرور</button>
+      </div>
+
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="field"><label>الاسم الكامل</label><input required id="regName" /></div>
+        <div class="field"><label>البريد الإلكتروني (Gmail)</label><input required type="email" id="regEmail" /></div>
+        <div class="field"><label>رقم الهاتف</label><input required id="regPhone" /></div>
+        <div class="field"><label>كلمة المرور</label><input required type="password" id="regPass" /></div>
+        <div class="field"><label>الصف الدراسي</label><input required id="regGrade" placeholder="مثال: الثالث الثانوي" /></div>
+        <div class="field"><label>تاريخ الميلاد</label><input required type="date" id="regDob" /></div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">إنشاء الحساب</button>
       </form>
 
-      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
-        <span>للتواصل: <strong class="text-slate-700 dark:text-slate-200">01122251199</strong></span>
-        <span>المحفظة: <strong class="text-slate-700 dark:text-slate-200">01010111046</strong></span>
+      <form id="loginForm" style="display:none;" onsubmit="handleLogin(event)">
+        <div class="field"><label>البريد الإلكتروني (Gmail) أو رقم الهاتف</label><input required id="loginId" /></div>
+        <div class="field"><label>كلمة المرور</label><input required type="password" id="loginPass" /></div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">دخول</button>
+      </form>
+
+      <form id="forgotForm" style="display:none;" onsubmit="handleForgot(event)">
+        <div class="field"><label>رقم الهاتف المسجل</label><input required id="forgotPhone" /></div>
+        <div id="otpBox" style="display:none;">
+          <div class="field"><label>رمز التحقق المرسل على Gmail</label><input id="otpCode" placeholder="اكتب الرمز هنا" /></div>
+          <div class="field"><label>كلمة المرور الجديدة</label><input type="password" id="newPass" /></div>
+        </div>
+        <button class="btn btn-amber" style="width:100%;" type="submit" id="forgotBtn">إرسال رمز التحقق إلى Gmail</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة كلمة مرور الأدمن -->
+  <div id="adminGateModal" class="modal" onclick="if(event.target===this)closeModal('adminGateModal')">
+    <div class="modal-box">
+      <h3 style="margin:0 0 10px;">دخول اللوحة الإدارية</h3>
+      <p class="muted">أدخل رمز المرور الخاص بالإدارة لفتح اللوحة.</p>
+      <div class="field"><label>رمز المرور</label><input type="password" id="adminPassInput" /></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="verifyAdminPass()">دخول</button>
+        <button class="btn" onclick="closeModal('adminGateModal')">إغلاق</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== المنصة الرئيسية ==================== -->
-  <div id="mainApp" class="hidden min-h-screen flex flex-col">
-    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 glass-card border-b border-slate-200/80 dark:border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <a href="#hero" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-blue to-brand-cyan p-1.5 flex items-center justify-center shadow">
-            <svg viewBox="0 0 200 200" class="w-full h-full" fill="none">
-              <path d="M100 24C61.34 24 30 55.34 30 94C30 118.2 42.3 139.5 61 152L66 170H134L139 152C157.7 139.5 170 118.2 170 94C170 55.34 138.66 24 100 24Z" stroke="#fff" stroke-width="14"/>
-              <path d="M142 64L114 96L134 106L84 166L104 118L84 108L142 64Z" fill="#ffb703"/>
-            </svg>
-          </div>
-          <div class="leading-tight">
-            <span class="font-ruqaa text-xl font-bold text-slate-900 dark:text-white">تِكّة ذكاء</span>
-            <span class="block text-[10px] font-bold text-brand-blue dark:text-brand-cyan tracking-wider">SMART FLICK</span>
-          </div>
-        </a>
-
-        <nav class="hidden lg:flex items-center gap-1 text-sm font-bold">
-          <a href="#bio" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">السيرة الذاتية</a>
-          <a href="#lessons" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">الدروس والملفات</a>
-          <a href="#exams" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">الامتحانات</a>
-          <a href="#boards" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">سبورات تِكّة AI</a>
-          <a href="#community" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">تفاعل الطلاب</a>
-        </nav>
-
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openAdminModal()" class="px-3.5 py-2 rounded-xl bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30 hover:bg-amber-400/25 text-xs sm:text-sm font-extrabold transition cursor-pointer">
-            🛡️ لوحة الإدارة
-          </button>
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:scale-105 transition cursor-pointer" title="تبديل الوضع">
-            <span id="navThemeIcon">🌙</span>
-          </button>
-          <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-bold transition cursor-pointer">
-            خروج
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <div class="lg:hidden flex items-center gap-2 overflow-x-auto px-4 py-2.5 bg-slate-100/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
-      <a href="#bio" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shrink-0">السيرة الذاتية</a>
-      <a href="#lessons" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shrink-0">الدروس</a>
-      <a href="#exams" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shrink-0">الامتحانات</a>
-      <a href="#boards" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shrink-0">سبورات AI</a>
-      <a href="#community" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 shrink-0">تفاعل الطلاب</a>
-    </div>
-
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-14">
-      <section id="hero" class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#143642] via-[#1e5b8a] to-[#244c6b] text-white p-6 sm:p-10 shadow-2xl">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-4">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-xs font-bold">
-              <span>⚡</span> مرحباً بك يا <span id="studentGreeting" class="text-brand-amber">طالبنا المبدع</span>
-            </div>
-            <h2 class="text-3xl sm:text-5xl font-black leading-tight">
-              تعلّم بذكاء مع <span class="font-ruqaa text-brand-amber">تِكّة ذكاء</span>
-            </h2>
-            <p class="text-white/90 text-base sm:text-lg leading-relaxed max-w-2xl">
-              منصة تعليمية تفاعلية تجمع بين شرح العلوم والدراسات الاجتماعية والملخصات التاريخية والأدبية، مع سبورات ذكية مدعومة بالذكاء الاصطناعي واختبارات فورية.
-            </p>
-            <div class="flex flex-wrap gap-3 pt-2">
-              <a href="#lessons" class="px-6 py-3 rounded-xl bg-brand-amber text-slate-950 font-extrabold shadow-lg hover:brightness-105 transition">ابدأ الدروس الآن</a>
-              <a href="#boards" class="px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 font-bold transition">جرّب سبورات AI</a>
-            </div>
-          </div>
-          <div id="bio" class="lg:col-span-5 rounded-2xl bg-white/10 glass-card border border-white/20 p-5 sm:p-6 space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-brand-amber text-slate-950 font-black flex items-center justify-center text-xl">إ</div>
-              <div>
-                <h3 id="bioName" class="font-extrabold text-lg">أ. إبراهيم — مؤسس تِكّة ذكاء</h3>
-                <p id="bioRole" class="text-xs text-cyan-200">صانع محتوى تعليمي وملخصات تاريخية وأدبية</p>
-              </div>
-            </div>
-            <p id="bioText" class="text-sm text-white/90 leading-relaxed">
-              أقدم تبسيطاً عملياً ومبتكراً لمناهج العلوم والدراسات الاجتماعية، إلى جانب ملخصات تاريخية وأدبية مركّزة تساعد الطلاب على الفهم السريع والتفوق بأقل مجهود.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="lessons" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-[#e6f2f0] text-[#1b6b63] dark:bg-[#1b3332] dark:text-[#6fd3c8] mb-2">
-              📚 خطتك الدراسية المنظمة
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-black">الدروس والملفات التعليمية</h2>
-            <p class="text-sm text-[#52606d] dark:text-[#9aa5b1]">شاهد الفيديوهات بهدوء، راجع الملخصات، وتابع تقدمك خطوة بخطوة</p>
-          </div>
-          <div class="flex flex-col gap-2.5">
-            <div class="flex flex-wrap gap-1.5" id="gradeFilters">
-              <button type="button" onclick="filterGrade('الكل')" data-grade="الكل" class="grade-btn px-3.5 py-1.5 rounded-xl bg-[#143642] text-white text-xs font-extrabold cursor-pointer">كل الصفوف</button>
-              <button type="button" onclick="filterGrade('الصف الأول الإعدادي')" data-grade="الصف الأول الإعدادي" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">أولى إعدادي</button>
-              <button type="button" onclick="filterGrade('الصف الثاني الإعدادي')" data-grade="الصف الثاني الإعدادي" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">تانية إعدادي</button>
-              <button type="button" onclick="filterGrade('الصف الثالث الإعدادي')" data-grade="الصف الثالث الإعدادي" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">تالتة إعدادي</button>
-              <button type="button" onclick="filterGrade('المرحلة الثانوية')" data-grade="المرحلة الثانوية" class="grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer">ثانوي</button>
-            </div>
-            <div class="flex flex-wrap gap-2" id="categoryFilters">
-              <button type="button" onclick="filterLessons('الكل')" data-cat="الكل" class="cat-btn px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-bold cursor-pointer">الكل</button>
-              <button type="button" onclick="filterLessons('العلوم')" data-cat="العلوم" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">العلوم</button>
-              <button type="button" onclick="filterLessons('الدراسات الاجتماعية')" data-cat="الدراسات الاجتماعية" class="cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer">الدراسات الاجتماعية</button>
-            </div>
-          </div>
-        </div>
-        <div id="lessonsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-      </section>
-
-      <section id="exams" class="rounded-3xl khotta-surface p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-black">الامتحانات والأسئلة التفاعلية</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">اختبر فهمك بعد كل درس واعرف درجتك فوراً مع شرح الإجابات</p>
-          </div>
-          <select id="examLessonSelect" onchange="renderExam()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm"></select>
-        </div>
-        <div id="examContainer" class="space-y-5"></div>
-      </section>
-
-      <section id="boards" class="space-y-6">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black">سبورات تِكّة الذكية (AI)</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">ارسم على السبورة البيضاء وأضف فيديو الدرس لتوليد معمل افتراضي أو خريطة زمنية بالذكاء الاصطناعي</p>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-          <div class="rounded-3xl khotta-surface p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xl font-black text-brand-blue dark:text-brand-cyan">🔬 سبورة تِكّة للعلوم</h3>
-              <div class="flex items-center gap-2">
-                <input type="color" id="scienceColor" value="#0b69ff" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-                <button type="button" onclick="clearCanvas('scienceCanvas')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">مسح</button>
-              </div>
-            </div>
-            <canvas id="scienceCanvas" width="700" height="240" class="w-full h-56 rounded-2xl bg-white border-2 border-dashed border-brand-blue/40 touch-none cursor-crosshair"></canvas>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="scienceVideoInput" type="text" placeholder="رابط فيديو الدرس أو عنوان التجربة..." class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                <span>📁 رفع فيديو للسبورة</span>
-                <input type="file" accept="video/*" class="hidden" onchange="handleBoardVideoUpload(event, 'science')" />
-              </label>
-            </div>
-            <div id="scienceVideoPreview" class="hidden rounded-xl overflow-hidden bg-black"></div>
-            <button type="button" onclick="generateScienceLab()" class="w-full py-3 rounded-xl bg-gradient-to-l from-brand-blue to-brand-cyan text-white font-extrabold hover:opacity-95 transition cursor-pointer">
-              🧪 توليد معمل افتراضي وتقرير بالذكاء الاصطناعي
-            </button>
-            <div id="scienceLabOutput" class="hidden rounded-2xl bg-blue-50/80 dark:bg-slate-800/80 border border-brand-blue/20 p-4 text-sm space-y-2 leading-relaxed"></div>
-          </div>
-
-          <div class="rounded-3xl khotta-surface p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xl font-black text-amber-600 dark:text-brand-amber">🗺️ سبورة تِكّة للدراسات</h3>
-              <div class="flex items-center gap-2">
-                <input type="color" id="socialColor" value="#d97706" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-                <button type="button" onclick="clearCanvas('socialCanvas')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">مسح</button>
-              </div>
-            </div>
-            <canvas id="socialCanvas" width="700" height="240" class="w-full h-56 rounded-2xl bg-white border-2 border-dashed border-amber-400/50 touch-none cursor-crosshair"></canvas>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="socialVideoInput" type="text" placeholder="رابط فيديو الشرح أو موضوع التاريخ/الجغرافيا..." class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-              <label class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                <span>📁 رفع فيديو شرح</span>
-                <input type="file" accept="video/*" class="hidden" onchange="handleBoardVideoUpload(event, 'social')" />
-              </label>
-            </div>
-            <div id="socialVideoPreview" class="hidden rounded-xl overflow-hidden bg-black"></div>
-            <button type="button" onclick="generateSocialAnalysis()" class="w-full py-3 rounded-xl bg-gradient-to-l from-amber-500 to-brand-amber text-slate-950 font-extrabold hover:opacity-95 transition cursor-pointer">
-              📜 استخراج خط زمني وخريطة وملاحظات بالذكاء الاصطناعي
-            </button>
-            <div id="socialAnalysisOutput" class="hidden rounded-2xl bg-amber-50/80 dark:bg-slate-800/80 border border-amber-400/30 p-4 text-sm space-y-2 leading-relaxed"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="community" class="rounded-3xl khotta-surface p-6 sm:p-8 shadow-sm space-y-6">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-black">تفاعل الطلاب • اسأل المعلم</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">اطرح سؤالك أو تعليقك على الدروس وسيقوم المعلم بالرد عليك</p>
-        </div>
-        <form id="questionForm" class="flex flex-col sm:flex-row gap-3">
-          <input id="questionInput" type="text" required placeholder="اكتب سؤالك أو تعليقك هنا..." class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-blue" />
-          <button type="submit" class="px-6 py-3 rounded-xl bg-brand-blue text-white font-extrabold hover:bg-blue-700 transition cursor-pointer shrink-0">إرسال السؤال</button>
-        </form>
-        <div id="questionsList" class="space-y-4"></div>
-      </section>
-    </main>
-
-    <footer class="bg-slate-900 text-slate-200 border-t border-slate-800 mt-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="space-y-2">
-          <h3 class="font-ruqaa text-3xl font-bold text-white">تِكّة ذكاء</h3>
-          <p class="text-sm text-slate-400">Smart Flick — منصة تعليمية متكاملة للعلوم والدراسات والملخصات.</p>
-        </div>
-        <div class="space-y-2 text-sm">
-          <div class="flex items-center justify-between bg-slate-800/80 px-4 py-2.5 rounded-xl">
-            <span>📞 للتواصل: <strong>01122251199</strong></span>
-            <button type="button" onclick="copyText('01122251199')" class="text-xs px-2.5 py-1 rounded-lg bg-brand-cyan/20 text-brand-cyan font-bold cursor-pointer">نسخ</button>
-          </div>
-          <div class="flex items-center justify-between bg-slate-800/80 px-4 py-2.5 rounded-xl">
-            <span>💳 المحفظة: <strong>01010111046</strong></span>
-            <button type="button" onclick="copyText('01010111046')" class="text-xs px-2.5 py-1 rounded-lg bg-brand-amber/20 text-brand-amber font-bold cursor-pointer">نسخ</button>
-          </div>
-        </div>
-        <div class="space-y-2 text-sm flex flex-col justify-center">
-          <div class="flex items-center justify-between bg-slate-800/80 px-4 py-2.5 rounded-xl">
-            <span class="truncate">✉️ <strong>ibr254775@gmail.com</strong></span>
-            <button type="button" onclick="copyText('ibr254775@gmail.com')" class="text-xs px-2.5 py-1 rounded-lg bg-brand-blue/30 text-blue-300 font-bold cursor-pointer shrink-0">نسخ</button>
-          </div>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- ==================== نافذة لوحة الإدارة (الباسورد 23102012) ==================== -->
-  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl khotta-surface p-6 sm:p-8 shadow-2xl space-y-6">
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-        <h3 class="text-2xl font-black">🛡️ لوحة إدارة تِكّة ذكاء</h3>
-        <button type="button" onclick="closeAdminModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm cursor-pointer">إغلاق ✕</button>
-      </div>
-
-      <div id="adminAuthBox" class="space-y-4 py-4">
-        <p class="text-sm text-slate-500 dark:text-slate-400">أدخل كلمة مرور الإدارة لرفع الفيديوهات والملفات وتعديل السيرة الذاتية والرد على الطلاب ومراجعة السجل.</p>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input id="adminPassInput" type="password" placeholder="كلمة المرور..." class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
-          <button type="button" onclick="verifyAdminPassword()" class="px-6 py-3 rounded-xl bg-brand-blue text-white font-extrabold cursor-pointer">دخول الإدارة</button>
-        </div>
-        <p id="adminPassError" class="text-sm text-rose-500 font-bold hidden">كلمة المرور غير صحيحة!</p>
-      </div>
-
-      <div id="adminPanelContent" class="hidden space-y-8">
-        <form id="addLessonForm" class="space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200 dark:border-slate-700">
-          <h4 class="font-black text-lg">➕ إضافة درس جديد (فيديو / ملف)</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="newLessonTitle" type="text" required placeholder="عنوان الدرس" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <select id="newLessonGrade" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-                <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
-                <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
-                <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-                <option value="المرحلة الثانوية">المرحلة الثانوية</option>
-              </select>
-              <select id="newLessonCat" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold">
-                <option value="العلوم">العلوم</option>
-                <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
-              </select>
-            </div>
-          </div>
-          <input id="newLessonVideoUrl" type="text" placeholder="رابط فيديو (YouTube أو MP4 أو Google Drive)" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-brand-blue/50 text-xs font-bold cursor-pointer text-center">
-              <span>🎥 اختيار ملف فيديو من الجهاز</span>
-              <input id="newLessonVideoFile" type="file" accept="video/*" class="hidden" />
-            </label>
-            <label class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-amber-500/50 text-xs font-bold cursor-pointer text-center">
-              <span>📄 إرفاق ملف / ملخص (PDF / DOC)</span>
-              <input id="newLessonDocFile" type="file" class="hidden" />
-            </label>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold hover:bg-emerald-700 transition cursor-pointer">نشر الدرس في المنصة</button>
-        </form>
-
-        <div class="space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200 dark:border-slate-700">
-          <div class="flex items-center justify-between">
-            <h4 class="font-black text-lg">🗂️ إدارة وحذف الدروس</h4>
-            <span id="adminLessonsCount" class="text-xs font-bold text-slate-500"></span>
-          </div>
-          <div id="adminLessonsList" class="space-y-2 max-h-64 overflow-y-auto"></div>
-        </div>
-
-        <div class="space-y-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200 dark:border-slate-700">
-          <h4 class="font-black text-lg">✍️ تعديل السيرة الذاتية</h4>
-          <input id="editBioName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-          <textarea id="editBioText" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
-          <button type="button" onclick="saveBioEdit()" class="px-5 py-2.5 rounded-xl bg-brand-blue text-white font-bold text-sm cursor-pointer">حفظ السيرة الذاتية</button>
-        </div>
-
-        <div class="space-y-3">
-          <h4 class="font-black text-lg">💬 الرد على أسئلة الطلاب</h4>
-          <div id="adminQuestionsList" class="space-y-3"></div>
-        </div>
-
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-black text-lg">📋 سجل تسجيلات الطلاب</h4>
-            <button type="button" onclick="exportStudentLogsCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">تصدير CSV</button>
-          </div>
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
-            <table class="w-full text-right text-xs">
-              <thead class="bg-slate-100 dark:bg-slate-800">
-                <tr>
-                  <th class="p-2.5">الاسم</th>
-                  <th class="p-2.5">البريد</th>
-                  <th class="p-2.5">الهاتف</th>
-                  <th class="p-2.5">الوقت</th>
-                </tr>
-              </thead>
-              <tbody id="adminLogsBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="fixed bottom-5 left-5 z-[60] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl border border-brand-cyan/40"></div>
+  <div id="toast" class="toast"></div>
 
   <script>
+    const WHATSAPP_NUMBER = '201122251199';
     const ADMIN_PASS = '23102012';
-    const SUPABASE_URL = 'https://cfhiwovvivrtbhshegkl.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-';
-    const SUPABASE_REST_URL = 'https://cfhiwovvivrtbhshegkl.supabase.co/rest/v1/';
-    const SUPABASE_PROJECT_REF = 'cfhiwovvivrtbhshegkl';
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    let state = {
-      user: JSON.parse(localStorage.getItem('smartflick_user') || 'null'),
-      theme: localStorage.getItem('smartflick_theme') || 'light',
-      category: 'الكل',
-      bio: JSON.parse(localStorage.getItem('smartflick_bio') || 'null') || {
-        name: 'أ. إبراهيم — مؤسس تِكّة ذكاء',
-        role: 'صانع محتوى تعليمي وملخصات تاريخية وأدبية',
-        text: 'أقدم تبسيطاً عملياً ومبتكراً لمناهج العلوم والدراسات الاجتماعية، إلى جانب ملخصات تاريخية وأدبية مركّزة تساعد الطلاب على الفهم السريع والتفوق بأقل مجهود.'
-      },
-      grade: 'الكل',
-      lessons: JSON.parse(localStorage.getItem('smartflick_lessons') || 'null') || [
-        { id: 1, title: 'مقدمة في الكهرباء والتيار الذكي', grade: 'الصف الثالث الإعدادي', category: 'العلوم', videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', fileName: 'ملخص_الكهرباء_تكة_ذكاء.pdf' },
-        { id: 2, title: 'قراءة الخرائط التاريخية والخطوط الزمنية', grade: 'الصف الثاني الإعدادي', category: 'الدراسات الاجتماعية', videoUrl: '', fileName: 'دليل_الخرائط_والجغرافيا.pdf' },
-        { id: 3, title: 'الخلية والانقسام الخلوي', grade: 'الصف الأول الإعدادي', category: 'العلوم', videoUrl: '', fileName: 'ملخص_الخلية.pdf' },
-        { id: 4, title: 'مظاهر سطح مصر وتضاريسها', grade: 'الصف الأول الإعدادي', category: 'الدراسات الاجتماعية', videoUrl: '', fileName: 'ملخص_تضاريس_مصر.pdf' }
-      ],
-      exams: {
-        1: [
-          { q: 'ما وحدة قياس شدة التيار الكهربائي؟', options: ['الأمبير', 'الفولت', 'الأوم', 'الواط'], ans: 0, exp: 'تُقاس شدة التيار الكهربائي بالأمبير.' },
-          { q: 'أي عنصر يُعد موصلاً جيداً للكهرباء؟', options: ['الخشب', 'النحاس', 'المطاط', 'البلاستيك'], ans: 1, exp: 'النحاس من أفضل الفلزات الموصلة للكهرباء.' }
-        ],
-        2: [
-          { q: 'ما الأداة التي تحدد الاتجاهات الأصلية على الخريطة؟', options: ['مقياس الرسم', 'مفتاح الخريطة', 'بوصلة الاتجاه', 'الإطار'], ans: 2, exp: 'البوصلة توضح الاتجاهات الأصلية والفرعية.' }
-        ],
-        3: [
-          { q: 'يُعد الجاحظ من أبرز أعلام النثر في العصر:', options: ['الجاهلي', 'العباسي', 'الأموي', 'الحديث'], ans: 1, exp: 'برع الجاحظ في العصر العباسي واشتهر بكتاب البيان والتبيين.' }
-        ]
-      },
-      questions: JSON.parse(localStorage.getItem('smartflick_questions') || 'null') || [
-        { id: 1, author: 'سارة محمود', text: 'هل يمكن تطبيق تجربة الدائرة الكهربائية في المنزل بأمان؟', reply: 'نعم، باستخدام بطارية جافة صغيرة (1.5V أو 9V) وبعيداً عن مصدر الكهرباء المنزلي.' }
-      ],
-      logs: JSON.parse(localStorage.getItem('smartflick_logs') || '[]')
+    // إعدادات المزامنة السحابية المجانية (اختياري - ضع بيانات مشروعك من Supabase)
+    const CLOUD_CONFIG = {
+      enabled: true,
+      url: 'https://cfgfettnmrqqwsqaxnfw.supabase.co',
+      anonKey: 'sb_publishable_QfnM4OJwSXlJ58WgmVdpzw_H0ikSZ4Z', // المفتاح العام لمشروع Supabase
+      table: 'platform_state',
+      rowId: 'main'
     };
+
+    const DEFAULT_STATE = {
+      sessionEmail: null,
+      adminUnlocked: false,
+      pendingOtp: null,
+      students: [
+        {
+          name: 'طالب تجريبي',
+          email: 'student@gmail.com',
+          phone: '01000000000',
+          pass: '123456',
+          grade: 'الثاني الثانوي',
+          dob: '2009-05-01',
+          activeUntil: 0
+        }
+      ],
+      summaries: [
+        { title: 'ملخص نظام الحكم والإدارة في مصر', plan: '30 ج/شهر', body: 'تدرج السلطة التنفيذية، الدواوين، والرقابة المالية بأسلوب مبسط للمراجعة السريعة.' },
+        { title: 'شخصية محمد علي والخديوي إسماعيل', plan: '50 ج', body: 'أهم التحولات السياسية والاقتصادية والفروق الجوهرية بين عهد محمد علي وعهد الخديوي إسماعيل.' }
+      ],
+      media: [
+        { title: 'قصة الإسكندر الأكبر باختصار', type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+        { title: 'ملف تلخيص التاريخ (Google Drive)', type: 'drive', url: 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view' }
+      ],
+      exam: [
+        { q: 'ما سعر باقة أوراق التلخيص والامتحانات الإلكترونية؟', options: ['30 ج شهرياً', '100 ج', 'مجاني دائماً', '500 ج'], answer: 0 },
+        { q: 'أي شخصية تُشرح ضمن باقة 50 ج؟', options: ['الخديوي إسماعيل', 'نيوتن', 'أينشتاين', 'غاليلو'], answer: 0 }
+      ]
+    };
+
+    const FAQS = [
+      { q: 'هل المنصة تشرح المناهج بالكامل؟', a: 'لا، تقدم أوراق تلخيص وامتحانات إلكترونية (30 ج/شهر)، وشرح الأجزاء غير المفهومة والشخصيات (50 ج).' },
+      { q: 'كيف يتم تفعيل الفيديوهات؟', a: 'اضغط اشترك الآن لإرسال رسالة تلقائية على واتساب 01122251199، ثم تقوم الإدارة بتفعيل حسابك لفترة محدودة من اللوحة الإدارية.' },
+      { q: 'هل يمكن إلغاء الاشتراك؟', a: 'نعم، يمكن إلغاء الاشتراك والتواصل مع خدمة العملاء 24 ساعة.' },
+      { q: 'ماذا أفعل إذا نسيت كلمة المرور؟', a: 'اكتب رقم الهاتف ليصلك رمز على Gmail ثم أدخله لتعيين كلمة مرور جديدة.' }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('smartflick_state_v1');
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem('smartflick_state_v1', JSON.stringify(state));
+      syncStateToCloud();
+    }
+
+    async function syncStateToCloud() {
+      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
+      try {
+        const payload = {
+          id: CLOUD_CONFIG.rowId,
+          data: {
+            students: state.students,
+            summaries: state.summaries,
+            media: state.media,
+            exam: state.exam
+          }
+        };
+        await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?on_conflict=id`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': CLOUD_CONFIG.anonKey,
+            'Authorization': `Bearer ${CLOUD_CONFIG.anonKey}`,
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Cloud sync skipped:', err);
+      }
+    }
+
+    async function pullStateFromCloud() {
+      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
+      try {
+        const res = await fetch(
+          `${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?id=eq.${encodeURIComponent(CLOUD_CONFIG.rowId)}&select=data`,
+          {
+            headers: {
+              'apikey': CLOUD_CONFIG.anonKey,
+              'Authorization': `Bearer ${CLOUD_CONFIG.anonKey}`
+            }
+          }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        const cloudData = rows?.[0]?.data;
+        if (!cloudData) return;
+        state = {
+          ...state,
+          students: Array.isArray(cloudData.students) ? cloudData.students : state.students,
+          summaries: Array.isArray(cloudData.summaries) ? cloudData.summaries : state.summaries,
+          media: Array.isArray(cloudData.media) ? cloudData.media : state.media,
+          exam: Array.isArray(cloudData.exam) ? cloudData.exam : state.exam
+        };
+        localStorage.setItem('smartflick_state_v1', JSON.stringify(state));
+        renderAll();
+      } catch (err) {
+        console.warn('Cloud pull skipped:', err);
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.classList.remove('hidden');
+      el.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
     }
 
-    function applyTheme() {
-      const isDark = state.theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
-      const icon = isDark ? '☀️' : '🌙';
-      document.getElementById('authThemeIcon').textContent = icon;
-      document.getElementById('navThemeIcon').textContent = icon;
-      localStorage.setItem('smartflick_theme', state.theme);
+    function hideSplash() {
+      const s = document.getElementById('splashScreen');
+      s.classList.add('hide');
+      setTimeout(() => s.style.display = 'none', 350);
     }
+    setTimeout(hideSplash, 1400);
 
     function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      // Clean stale blob: URLs that expire across reloads
-    state.lessons = state.lessons.map(l => {
-      if (l.videoUrl && String(l.videoUrl).startsWith('blob:')) {
-        return { ...l, videoUrl: '', staleBlob: true };
+      document.documentElement.classList.toggle('dark');
+    }
+    function toggleMono() {
+      document.documentElement.classList.toggle('mono');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAuthModal(mode) {
+      setAuthMode(mode);
+      openModal('authModal');
+    }
+    function setAuthMode(mode) {
+      document.getElementById('registerForm').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none';
+      document.getElementById('btnAuthRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('btnAuthLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('btnAuthForgot').classList.toggle('active', mode === 'forgot');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const student = {
+        name: regName.value.trim(),
+        email: regEmail.value.trim(),
+        phone: regPhone.value.trim(),
+        pass: regPass.value,
+        grade: regGrade.value.trim(),
+        dob: regDob.value,
+        activeUntil: 0
+      };
+      const idx = state.students.findIndex(s => s.email === student.email || s.phone === student.phone);
+      if (idx >= 0) state.students[idx] = { ...state.students[idx], ...student };
+      else state.students.push(student);
+      state.sessionEmail = student.email;
+      saveState();
+      closeModal('authModal');
+      renderAll();
+      showToast('تم إنشاء الحساب بنجاح');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = loginId.value.trim();
+      const pass = loginPass.value;
+      const found = state.students.find(s => (s.email === id || s.phone === id) && s.pass === pass);
+      if (!found) return showToast('بيانات الدخول غير صحيحة');
+      state.sessionEmail = found.email;
+      saveState();
+      closeModal('authModal');
+      renderAll();
+      showToast('أهلاً بك ' + found.name);
+    }
+
+    function handleForgot(e) {
+      e.preventDefault();
+      const phone = forgotPhone.value.trim();
+      const user = state.students.find(s => s.phone === phone);
+      if (!user) return showToast('رقم الهاتف غير مسجل');
+
+      if (!state.pendingOtp) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        state.pendingOtp = { email: user.email, code };
+        saveState();
+        document.getElementById('otpBox').style.display = 'block';
+        document.getElementById('forgotBtn').textContent = 'تأكيد الرمز وتغيير كلمة المرور';
+        showToast('تم إرسال رمز تجريبي إلى ' + user.email + ' : ' + code);
+        return;
       }
-      return l;
-    });
-    localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
 
-        applyTheme();
+      if (otpCode.value.trim() !== state.pendingOtp.code) return showToast('رمز التحقق غير صحيح');
+      user.pass = newPass.value || user.pass;
+      state.pendingOtp = null;
+      saveState();
+      closeModal('authModal');
+      showToast('تم تحديث كلمة المرور بنجاح');
     }
 
-    function copyText(txt) {
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast('تم النسخ: ' + txt);
+    function requestWhatsApp(planName) {
+      const user = state.students.find(s => s.email === state.sessionEmail);
+      const text = encodeURIComponent(
+        `مرحباً أستاذ إبراهيم، أريد الاشتراك في ${planName} بمنصة تِكّة ذكاء.\nالاسم: ${user ? user.name : 'غير مسجل'}\nالهاتف: ${user ? user.phone : ''}\nGmail: ${user ? user.email : ''}`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
     }
 
-    function dismissIntro() {
-      const overlay = document.getElementById('introOverlay');
-      if (!overlay) return;
-      overlay.classList.add('opacity-0', 'pointer-events-none');
-      setTimeout(() => overlay.remove(), 700);
+    function getCurrentStudent() {
+      return state.students.find(s => s.email === state.sessionEmail) || null;
     }
 
-    function renderBio() {
-      document.getElementById('bioName').textContent = state.bio.name;
-      document.getElementById('bioRole').textContent = state.bio.role;
-      document.getElementById('bioText').textContent = state.bio.text;
+    function isVideoActive() {
+      const u = getCurrentStudent();
+      return Boolean(u && u.activeUntil && Date.now() < u.activeUntil);
     }
 
-    function filterGrade(grade) {
-      state.grade = grade;
-      document.querySelectorAll('.grade-btn').forEach(btn => {
-        const active = btn.dataset.grade === grade;
-        btn.className = active
-          ? 'grade-btn px-3.5 py-1.5 rounded-xl bg-[#143642] text-white text-xs font-extrabold cursor-pointer'
-          : 'grade-btn px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-[#e5dfd3] dark:border-[#273242] text-xs font-bold cursor-pointer';
+    function toEmbedUrl(url, type) {
+      if (type === 'youtube') {
+        const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+        return m ? `https://www.youtube.com/embed/${m[1]}` : url;
+      }
+      const dm = url.match(/\/d\/([A-Za-z0-9_-]+)/);
+      return dm ? `https://drive.google.com/file/d/${dm[1]}/preview` : url;
+    }
+
+    function switchTab(tab) {
+      ['summaries', 'media', 'exam'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
       });
-      renderLessons();
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     }
 
-    function filterLessons(cat) {
-      state.category = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const active = btn.dataset.cat === cat;
-        btn.className = active
-          ? 'cat-btn px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-bold cursor-pointer'
-          : 'cat-btn px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-bold cursor-pointer';
+    function switchAdminTab(tab) {
+      ['students', 'addSummary', 'addExam', 'addMedia'].forEach(t => {
+        document.getElementById('admin-' + t).style.display = t === tab ? 'block' : 'none';
       });
-      renderLessons();
+      document.querySelectorAll('[data-admin]').forEach(b => b.classList.toggle('active', b.dataset.admin === tab));
     }
 
-    function isLessonDone(id) {
-      const done = JSON.parse(localStorage.getItem('smartflick_done_lessons') || '[]');
-      return done.includes(String(id));
-    }
-    function toggleLessonDone(id) {
-      const key = String(id);
-      const done = new Set(JSON.parse(localStorage.getItem('smartflick_done_lessons') || '[]'));
-      if (done.has(key)) done.delete(key); else done.add(key);
-      localStorage.setItem('smartflick_done_lessons', JSON.stringify([...done]));
-      renderLessons();
-      showToast('تم تحديث حالة الدرس');
+    function openAdminGate() {
+      if (state.adminUnlocked) {
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      openModal('adminGateModal');
     }
 
-    function renderLessons() {
-      const list = state.lessons.filter(l => {
-        const catOk = state.category === 'الكل' || normalizeLessonCategory(l.category) === state.category;
-        const lessonGrade = l.grade || normalizeGrade(l.category) || 'الصف الثالث الإعدادي';
-        const gradeOk = state.grade === 'الكل' || lessonGrade === state.grade;
-        return catOk && gradeOk;
-      });
-      const grid = document.getElementById('lessonsGrid');
-      grid.innerHTML = list.length ? list.map(l => {
-        const gradeLabel = l.grade || normalizeGrade(l.category) || 'الصف الثالث الإعدادي';
-        const catLabel = normalizeLessonCategory(l.category);
-        return `
-        <article class="rounded-3xl khotta-surface p-5 shadow-sm flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="inline-block px-3 py-1 rounded-full bg-brand-blue/10 text-brand-blue dark:text-brand-cyan text-xs font-extrabold">${catLabel}</span>
-              <span class="inline-block px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">${gradeLabel}</span>
-            </div>
-            <h3 class="text-lg font-black">${l.title}</h3>
-            ${l.videoUrl ? `<video controls preload="metadata" class="w-full h-44 rounded-2xl bg-black object-cover" src="${l.videoUrl}" onerror="this.outerHTML='<div class=\'h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400 px-3 text-center\'>تعذر تشغيل الفيديو المحلي — ارفعه من جديد أو استخدم رابطاً مباشراً</div>'"></video>` : `<div class="h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400 px-3 text-center">${l.staleBlob ? 'انتهت صلاحية الفيديو المحلي بعد التحديث — أعد رفعه' : 'لا يوجد فيديو مرفق لهذا الدرس'}</div>`}
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#e5dfd3] dark:border-[#273242] text-xs font-bold">
-            <span class="truncate text-[#52606d] dark:text-[#9aa5b1]">${l.fileName || 'ملف تعليمي'}</span>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="toggleLessonDone('${l.id}')" class="px-2.5 py-1 rounded-lg ${isLessonDone(l.id) ? 'bg-emerald-600 text-white' : 'bg-[#eef2f5] dark:bg-[#222c3a] text-[#334e68] dark:text-[#cbd2d9]'} cursor-pointer">
-                ${isLessonDone(l.id) ? '✓ مكتمل' : 'إتمام'}
-              </button>
-              ${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" rel="noopener noreferrer" class="text-brand-blue dark:text-brand-cyan underline">فتح ↗</a>` : ''}
-            </div>
-          </div>
-        </article>
-      `;
-      }).join('') : '<p class="text-sm text-slate-500">لا توجد دروس مطابقة للصف أو المادة المختارة.</p>';
-      renderAdminLessons();
+    function verifyAdminPass() {
+      if (document.getElementById('adminPassInput').value !== ADMIN_PASS) {
+        return showToast('رمز المرور غير صحيح');
+      }
+      state.adminUnlocked = true;
+      saveState();
+      closeModal('adminGateModal');
+      document.getElementById('adminPanel').style.display = 'block';
+      renderAdminStudents();
+      showToast('تم فتح اللوحة الإدارية');
     }
 
-    function populateExamSelect() {
-      const sel = document.getElementById('examLessonSelect');
-      sel.innerHTML = state.lessons.map(l => `<option value="${l.id}">${l.title}</option>`).join('');
+    function lockAdmin() {
+      state.adminUnlocked = false;
+      saveState();
+      document.getElementById('adminPanel').style.display = 'none';
+    }
+
+    function activateStudent(email, days) {
+      const s = state.students.find(x => x.email === email);
+      if (!s) return;
+      s.activeUntil = Date.now() + days * 24 * 60 * 60 * 1000;
+      saveState();
+      renderAll();
+      showToast(`تم تفعيل ${s.name} لمدة ${days} أيام`);
+    }
+
+    function revokeStudent(email) {
+      const s = state.students.find(x => x.email === email);
+      if (!s) return;
+      s.activeUntil = 0;
+      saveState();
+      renderAll();
+      showToast('تم إيقاف التفعيل');
+    }
+
+    function addSummary() {
+      const title = sumTitle.value.trim();
+      const body = sumBody.value.trim();
+      if (!title || !body) return showToast('أكمل العنوان والمحتوى');
+      state.summaries.unshift({ title, plan: sumPlan.value, body });
+      saveState();
+      sumTitle.value = ''; sumBody.value = '';
+      renderSummaries();
+      showToast('تم نشر ورقة التلخيص');
+    }
+
+    function addExamQuestion() {
+      const q = examQ.value.trim();
+      const options = [opt0.value.trim(), opt1.value.trim(), opt2.value.trim(), opt3.value.trim()];
+      if (!q || options.some(o => !o)) return showToast('أكمل السؤال والاختيارات الأربعة');
+      state.exam.push({ q, options, answer: Number(examAns.value) || 0 });
+      saveState();
+      examQ.value = ''; opt0.value = ''; opt1.value = ''; opt2.value = ''; opt3.value = '';
       renderExam();
+      showToast('تمت إضافة السؤال');
+    }
+
+    function addMediaItem() {
+      const title = mediaTitle.value.trim();
+      const url = mediaUrl.value.trim();
+      if (!title || !url) return showToast('أكمل العنوان والرابط');
+      state.media.unshift({ title, type: mediaType.value, url });
+      saveState();
+      mediaTitle.value = ''; mediaUrl.value = '';
+      renderMedia();
+      showToast('تمت إضافة العنصر');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'smartflick-backup.json';
+      a.click();
+    }
+
+    function renderSummaries() {
+      document.getElementById('tab-summaries').innerHTML = `<div class="grid-2">` + state.summaries.map(s => `
+        <div class="card">
+          <span class="pill" style="background:#dbeafe;color:#1d4ed8;">${s.plan}</span>
+          <h3 style="margin:8px 0 6px;">${s.title}</h3>
+          <p class="muted" style="margin:0;">${s.body}</p>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    function renderMedia() {
+      const active = isVideoActive();
+      const adminPreview = Boolean(state.adminUnlocked);
+      document.getElementById('tab-media').innerHTML = `<div class="grid-2">` + state.media.map(m => {
+        const embedUrl = toEmbedUrl(m.url, m.type);
+        const canShow = (m.type === 'drive') || active || adminPreview;
+        if (!canShow) {
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h3 style="margin:0;">${m.title}</h3>
+                <span class="pill" style="background:#fee2e2;color:#991b1b;">مقفل</span>
+              </div>
+              <p class="muted">هذا الفيديو مقفل حالياً — اطلب الاشتراك من واتساب أو فعّل الحساب من اللوحة الإدارية (المسجلون).</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-green" onclick="requestWhatsApp('${m.title}')">اطلب التفعيل عبر واتساب</button>
+                <button class="btn" onclick="openAdminGate()">تفعيل من الإدارة</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <h3 style="margin:0;">${m.title}</h3>
+              <span class="pill" style="background:#dcfce7;color:#166534;">${adminPreview && !active ? 'معاينة أدمن' : 'مفعّل'}</span>
+            </div>
+            <div class="aspect-video">
+              <iframe src="${embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="muted">${m.type === 'youtube' ? 'يوتيوب' : 'جوجل درايف'}</span>
+              <a class="btn" href="${m.url}" target="_blank" rel="noopener noreferrer">فتح في نافذة جديدة</a>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
     }
 
     function renderExam() {
-      const id = Number(document.getElementById('examLessonSelect').value) || 1;
-      const qs = state.exams[id] || state.exams[1] || [];
-      const box = document.getElementById('examContainer');
-      box.innerHTML = qs.map((item, idx) => `
-        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 border border-slate-200 dark:border-slate-700 space-y-2.5">
-          <p class="font-bold text-sm">${idx + 1}. ${item.q}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${item.options.map((opt, oi) => `
-              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer">
-                <input type="radio" name="q_${idx}" value="${oi}" />
-                <span>${opt}</span>
-              </label>
-            `).join('')}
-          </div>
-          <p id="exp_${idx}" class="hidden text-xs text-emerald-600 dark:text-emerald-400 font-bold"></p>
+      const box = document.getElementById('tab-exam');
+      box.innerHTML = state.exam.map((item, idx) => `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="font-weight:800;margin-bottom:8px;">${idx + 1}. ${item.q}</div>
+          ${item.options.map((op, oi) => `
+            <label style="display:block;margin-bottom:6px;cursor:pointer;">
+              <input type="radio" name="q${idx}" value="${oi}" /> ${op}
+            </label>
+          `).join('')}
         </div>
-      `).join('') + `<button type="button" onclick="gradeExam(${id})" class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-sm cursor-pointer">تصحيح الامتحان ✅</button>`;
+      `).join('') + `<button class="btn btn-primary" onclick="gradeExam()">تسليم الامتحان ومعرفة النتيجة</button><div id="examResult" style="margin-top:12px;font-weight:900;"></div>`;
     }
 
-    function gradeExam(id) {
-      const qs = state.exams[id] || state.exams[1] || [];
+    function gradeExam() {
       let score = 0;
-      qs.forEach((item, idx) => {
-        const chosen = document.querySelector(`input[name="q_${idx}"]:checked`);
-        const expEl = document.getElementById(`exp_${idx}`);
-        expEl.classList.remove('hidden');
-        if (chosen && Number(chosen.value) === item.ans) {
-          score++;
-          expEl.textContent = 'إجابة صحيحة! ' + item.exp;
-        } else {
-          expEl.textContent = 'الإجابة الصحيحة: ' + item.options[item.ans] + ' — ' + item.exp;
-        }
+      state.exam.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (chosen && Number(chosen.value) === item.answer) score++;
       });
-      showToast(`نتيجتك: ${score} من ${qs.length}`);
+      document.getElementById('examResult').textContent = `نتيجتك: ${score} من ${state.exam.length}`;
     }
 
-    function renderQuestions() {
-      const list = document.getElementById('questionsList');
-      list.innerHTML = state.questions.map(q => `
-        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 border border-slate-200 dark:border-slate-700 space-y-2">
-          <div class="flex items-center justify-between text-xs text-slate-500">
-            <strong class="text-slate-800 dark:text-slate-200">${q.author}</strong>
-          </div>
-          <p class="text-sm font-bold">${q.text}</p>
-          ${q.reply ? `<div class="rounded-xl bg-brand-blue/10 border border-brand-blue/20 p-3 text-xs text-brand-blue dark:text-brand-cyan font-bold">رد المعلم: ${q.reply}</div>` : `<p class="text-xs text-amber-600">بانتظار رد المعلم...</p>`}
+    function renderFaq() {
+      document.getElementById('faqList').innerHTML = FAQS.map(f => `
+        <div class="card">
+          <div style="font-weight:900;margin-bottom:6px;">${f.q}</div>
+          <div class="muted">${f.a}</div>
         </div>
       `).join('');
     }
 
-    function renderAdminQuestions() {
-      const box = document.getElementById('adminQuestionsList');
-      box.innerHTML = state.questions.map(q => `
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
-          <p class="font-bold">${q.author}: ${q.text}</p>
-          <div class="flex gap-2">
-            <input id="reply_${q.id}" type="text" value="${q.reply || ''}" placeholder="اكتب رد المعلم..." class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
-            <button type="button" onclick="saveReply(${q.id})" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">حفظ الرد</button>
-          </div>
-        </div>
-      `).join('');
+    function renderAdminStudents() {
+      const el = document.getElementById('admin-students');
+      el.innerHTML = `<div style="overflow-x:auto;"><table>
+        <thead><tr><th>الاسم</th><th>Gmail</th><th>الهاتف</th><th>الصف</th><th>الحالة</th><th>إجراء</th></tr></thead>
+        <tbody>${state.students.map(s => {
+          const active = s.activeUntil && Date.now() < s.activeUntil;
+          const status = active ? `مفعل حتى ${new Date(s.activeUntil).toLocaleDateString('ar-EG')}` : 'غير مفعل';
+          return `<tr>
+            <td>${s.name}</td>
+            <td>${s.email}</td>
+            <td>${s.phone}</td>
+            <td>${s.grade}</td>
+            <td>${status}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-green" onclick="activateStudent('${s.email}', 30)">تفعيل 30 يوم</button>
+              <button class="btn btn-red" onclick="revokeStudent('${s.email}')">إيقاف</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`;
     }
 
-    function saveReply(id) {
-      const val = document.getElementById(`reply_${id}`).value.trim();
-      const target = state.questions.find(q => q.id === id);
-      if (target) {
-        target.reply = val;
-        localStorage.setItem('smartflick_questions', JSON.stringify(state.questions));
-        renderQuestions();
-        renderAdminQuestions();
-        showToast('تم حفظ الرد');
+    function renderSessionUI() {
+      const u = getCurrentStudent();
+      const badge = document.getElementById('sessionBadge');
+      const box = document.getElementById('accessStatusBox');
+      if (!u) {
+        badge.textContent = 'زائر';
+        box.textContent = 'حالة الفيديوهات: مقفلة — سجل حسابك ثم اطلب الاشتراك من واتساب.';
+        return;
       }
-    }
-
-    function renderAdminLogs() {
-      const tbody = document.getElementById('adminLogsBody');
-      tbody.innerHTML = state.logs.length ? state.logs.map(l => `
-        <tr>
-          <td class="p-2.5 font-bold">${l.name}</td>
-          <td class="p-2.5" dir="ltr">${l.email}</td>
-          <td class="p-2.5" dir="ltr">${l.phone}</td>
-          <td class="p-2.5 text-slate-500">${l.time}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="4" class="p-4 text-center text-slate-500">لا توجد تسجيلات بعد.</td></tr>';
-    }
-
-    function exportStudentLogsCSV() {
-      if (!state.logs.length) return showToast('لا يوجد سجل للتصدير');
-      const rows = [['الاسم', 'البريد', 'الهاتف', 'الوقت']];
-      state.logs.forEach(l => rows.push([l.name, l.email, l.phone, l.time]));
-      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'smart-flick-students.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function initCanvas(canvasId, colorInputId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-
-      const pos = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const src = e.touches ? e.touches[0] : e;
-        return {
-          x: ((src.clientX - rect.left) / rect.width) * canvas.width,
-          y: ((src.clientY - rect.top) / rect.height) * canvas.height
-        };
-      };
-
-      const start = (e) => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-      const move = (e) => {
-        if (!drawing) return;
-        e.preventDefault();
-        const p = pos(e);
-        ctx.strokeStyle = document.getElementById(colorInputId).value;
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      };
-      const end = () => { drawing = false; };
-
-      canvas.addEventListener('mousedown', start);
-      canvas.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false });
-      canvas.addEventListener('touchmove', move, { passive: false });
-      window.addEventListener('touchend', end);
-    }
-
-    function clearCanvas(id) {
-      const c = document.getElementById(id);
-      c.getContext('2d').clearRect(0, 0, c.width, c.height);
-    }
-
-    function handleBoardVideoUpload(event, board) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const box = document.getElementById(board === 'science' ? 'scienceVideoPreview' : 'socialVideoPreview');
-      box.innerHTML = `<video controls class="w-full max-h-48" src="${url}"></video>`;
-      box.classList.remove('hidden');
-    }
-
-    function generateScienceLab() {
-      const topic = document.getElementById('scienceVideoInput').value.trim() || 'التجربة العلمية المرسومة';
-      const out = document.getElementById('scienceLabOutput');
-      out.innerHTML = `<strong>🧪 تقرير المعمل الافتراضي (${topic}):</strong><br>• الفرضية: تحقق التوازن الفيزيائي/الكيميائي وفق الرسم الموضح.<br>• خطوات الأمان: ارتداء النظارة الواقية وتجنب الجهد العالي.<br>• الخلاصة: مراجعة المتغيرات المستقلة والتابعة قبل الامتحان.`;
-      out.classList.remove('hidden');
-    }
-
-    function generateSocialAnalysis() {
-      const topic = document.getElementById('socialVideoInput').value.trim() || 'الموضوع التاريخي/الجغرافي';
-      const out = document.getElementById('socialAnalysisOutput');
-      out.innerHTML = `<strong>📜 خط زمني وخريطة مفاهيم (${topic}):</strong><br>• التمهيد: تحديد الموقع الجغرافي والظروف السياسية.<br>• الذروة: أبرز القرارات والأحداث المؤثرة.<br>• الأثر: نتائج طويلة المدى مرتبطة بأسئلة التفسير والمقارنة.`;
-      out.classList.remove('hidden');
-    }
-
-    function openAdminModal() {
-      document.getElementById('adminModal').classList.remove('hidden');
-      document.getElementById('editBioName').value = state.bio.name;
-      document.getElementById('editBioText').value = state.bio.text;
-      renderAdminQuestions();
-      renderAdminLogs();
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.add('hidden');
-    }
-
-    function verifyAdminPassword() {
-      const val = document.getElementById('adminPassInput').value.trim();
-      const err = document.getElementById('adminPassError');
-      if (val === ADMIN_PASS) {
-        err.classList.add('hidden');
-        document.getElementById('adminAuthBox').classList.add('hidden');
-        document.getElementById('adminPanelContent').classList.remove('hidden');
+      badge.textContent = u.name;
+      if (isVideoActive()) {
+        box.textContent = `حالة الفيديوهات: مفعّلة حتى ${new Date(u.activeUntil).toLocaleDateString('ar-EG')}.`;
       } else {
-        err.classList.remove('hidden');
+        box.textContent = 'حالة الفيديوهات: بانتظار تفعيل الإدارة من «المسجلون».';
       }
     }
 
-    async function saveBioEdit() {
-      state.bio.name = document.getElementById('editBioName').value.trim() || state.bio.name;
-      state.bio.text = document.getElementById('editBioText').value.trim() || state.bio.text;
-      localStorage.setItem('smartflick_bio', JSON.stringify(state.bio));
-      if (sb) {
-        try {
-          await sb.from('site_bio').upsert({
-            id: 1,
-            name: state.bio.name,
-            role: state.bio.role,
-            bio_text: state.bio.text,
-            updated_at: new Date().toISOString()
-          });
-        } catch {}
+    function renderAll() {
+      renderSessionUI();
+      renderSummaries();
+      renderMedia();
+      renderExam();
+      renderFaq();
+      if (state.adminUnlocked) {
+        document.getElementById('adminPanel').style.display = 'block';
+        renderAdminStudents();
       }
-      renderBio();
-      showToast('تم حفظ السيرة الذاتية');
     }
 
-    function logoutUser() {
-      localStorage.removeItem('smartflick_user');
-      state.user = null;
-      document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('authGate').classList.remove('hidden');
-    }
-
-    function enterApp(user) {
-      state.user = user;
-      document.getElementById('studentGreeting').textContent = user.name || 'طالبنا المبدع';
-      document.getElementById('authGate').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-    }
-
-    function normalizeGrade(raw) {
-      const val = String(raw || '').trim();
-      if (val.includes('الأول') || val.includes('اول') || val.includes('1')) return 'الصف الأول الإعدادي';
-      if (val.includes('الثاني') || val.includes('تان') || val.includes('2')) return 'الصف الثاني الإعدادي';
-      if (val.includes('الثالث') || val.includes('تالت') || val.includes('3')) return 'الصف الثالث الإعدادي';
-      if (val.includes('ثانو')) return 'المرحلة الثانوية';
-      return '';
-    }
-
-    function normalizeLessonCategory(raw) {
-      const val = String(raw || '').trim();
-      if (val.includes('علوم') || val.toLowerCase().includes('science')) return 'العلوم';
-      if (val.includes('دراسات') || val.includes('تاريخ') || val.includes('جغراف')) return 'الدراسات الاجتماعية';
-      return 'الدراسات الاجتماعية';
-    }
-
-    function renderAdminLessons() {
-      const box = document.getElementById('adminLessonsList');
-      const countEl = document.getElementById('adminLessonsCount');
-      if (!box) return;
-      if (countEl) countEl.textContent = `${state.lessons.length} درس`;
-      box.innerHTML = state.lessons.length ? state.lessons.map(l => `
-        <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
-          <div class="min-w-0">
-            <p class="font-bold truncate">${l.title}</p>
-            <p class="text-[11px] text-slate-500">${l.grade || 'عام'} • ${normalizeLessonCategory(l.category)}</p>
-          </div>
-          <button type="button" onclick="deleteLesson('${l.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold shrink-0 cursor-pointer hover:bg-rose-700">حذف</button>
-        </div>
-      `).join('') : '<p class="text-xs text-slate-500">لا توجد دروس حالياً.</p>';
-    }
-
-    async function extractStoragePath(url) {
-      if (!url || !url.includes('/storage/v1/object/public/SMART_FLICK/')) return '';
-      const raw = url.split('/storage/v1/object/public/SMART_FLICK/')[1] || '';
-      return decodeURIComponent(raw.split('?')[0] || '');
-    }
-
-    async function deleteLesson(id) {
-      if (!confirm('هل أنت متأكد من حذف هذا الدرس؟')) return;
-      const key = String(id);
-      const target = state.lessons.find(l => String(l.id) === key);
-
-      if (sb && key.startsWith('sb_lesson_')) {
-        const realId = key.replace('sb_lesson_', '');
-        try {
-          const { error } = await sb.from('lessons').delete().eq('id', realId);
-          if (error) {
-            showToast('تعذر الحذف من السحابة: تحقق من سياسات RLS لجدول lessons');
-            return;
-          }
-          const paths = [];
-          const vp = await extractStoragePath(target?.videoUrl);
-          const fp = await extractStoragePath(target?.fileUrl);
-          if (vp) paths.push(vp);
-          if (fp && fp !== vp) paths.push(fp);
-          if (paths.length) {
-            await sb.storage.from('SMART_FLICK').remove(paths).catch(() => {});
-          }
-        } catch {
-          showToast('حدث خطأ أثناء الحذف السحابي');
-          return;
-        }
-      }
-
-      state.lessons = state.lessons.filter(l => String(l.id) !== key);
-      try { localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons)); } catch {}
-      renderLessons();
-      populateExamSelect();
-      showToast('تم حذف الدرس');
-    }
-
-    async function syncMaterialsFromCloud() {
-      if (!sb) return;
-      try {
-        const { data, error } = await sb.from('lessons').select('*').limit(50);
-        if (error || !Array.isArray(data) || !data.length) return;
-        const cloudLessons = data.map((d, i) => {
-          const title = d.title || d.name || d.subject || d.grade || `درس ${i + 1}`;
-          const grade = d.grade || normalizeGrade(d.category || d.subject) || 'الصف الثالث الإعدادي';
-          const category = normalizeLessonCategory(d.category || d.subject || d.grade);
-          return {
-            id: 'sb_lesson_' + (d.id ?? i),
-            title,
-            grade,
-            category,
-            videoUrl: d.video_url || d.video || '',
-            fileName: d.file_name || d.title || d.subject || 'ملف تعليمي',
-            fileUrl: d.file_url || d.url || ''
-          };
-        });
-        const localOnly = state.lessons.filter(l => !String(l.id).startsWith('sb_lesson_'));
-        state.lessons = [...cloudLessons, ...localOnly];
-        renderLessons();
-        populateExamSelect();
-
-        try {
-          const { data: bioRow } = await sb.from('site_bio').select('*').eq('id', 1).maybeSingle();
-          if (bioRow && (bioRow.name || bioRow.bio_text)) {
-            state.bio = {
-              name: bioRow.name || state.bio.name,
-              role: bioRow.role || state.bio.role,
-              text: bioRow.bio_text || state.bio.text
-            };
-            localStorage.setItem('smartflick_bio', JSON.stringify(state.bio));
-            renderBio();
-          }
-        } catch {}
-
-        try {
-          const { data: qRows } = await sb.from('questions').select('*').order('created_at', { ascending: false }).limit(50);
-          if (Array.isArray(qRows) && qRows.length) {
-            state.questions = qRows.map(q => ({
-              id: q.id,
-              author: q.author || 'طالب',
-              text: q.text || '',
-              reply: q.reply || ''
-            }));
-            localStorage.setItem('smartflick_questions', JSON.stringify(state.questions));
-            renderQuestions();
-            renderAdminQuestions();
-          }
-        } catch {}
-      } catch {}
-    }
-
-    document.getElementById('skipIntroBtn').addEventListener('click', dismissIntro);
-    setTimeout(dismissIntro, 2400);
-
-    document.getElementById('registerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const user = {
-        name: document.getElementById('regName').value.trim(),
-        email: document.getElementById('regEmail').value.trim(),
-        phone: document.getElementById('regPhone').value.trim()
-      };
-      localStorage.setItem('smartflick_user', JSON.stringify(user));
-      state.logs.unshift({ ...user, time: new Date().toLocaleString('ar-EG') });
-      localStorage.setItem('smartflick_logs', JSON.stringify(state.logs.slice(0, 300)));
-      if (sb) {
-        try {
-          await sb.from('student_logs').insert({
-            event_type: 'تسجيل',
-            student_name: user.name,
-            email: user.email,
-            phone: user.phone,
-            details: 'دخول المنصة'
-          });
-        } catch {}
-      }
-      enterApp(user);
-      showToast('مرحباً بك في تِكّة ذكاء');
-    });
-
-    async function uploadToSupabaseStorage(file, folder) {
-      if (!sb || !file) return '';
-      const safeName = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-      const { error } = await sb.storage.from('SMART_FLICK').upload(safeName, file, { upsert: false });
-      if (error) return '';
-      const { data } = sb.storage.from('SMART_FLICK').getPublicUrl(safeName);
-      return data?.publicUrl || '';
-    }
-
-    document.getElementById('addLessonForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('newLessonTitle').value.trim();
-      const grade = document.getElementById('newLessonGrade').value;
-      const category = document.getElementById('newLessonCat').value;
-      const videoUrlInput = document.getElementById('newLessonVideoUrl').value.trim();
-      const videoFile = document.getElementById('newLessonVideoFile').files?.[0];
-      const docFile = document.getElementById('newLessonDocFile').files?.[0];
-
-      let finalVideo = videoUrlInput;
-      let finalDocUrl = videoUrlInput;
-      let fileName = docFile ? docFile.name : (videoUrlInput ? 'رابط مرفق' : 'ملخص');
-
-      if (videoFile) {
-        const cloudVideoUrl = await uploadToSupabaseStorage(videoFile, 'videos');
-        if (cloudVideoUrl) {
-          finalVideo = cloudVideoUrl;
-          fileName = videoFile.name;
-        } else {
-          finalVideo = URL.createObjectURL(videoFile);
-          showToast('تم العرض مؤقتاً (تأكد من صلاحيات Bucket باسم SMART_FLICK في Supabase Storage للحفظ الدائم)');
-        }
-      }
-
-      if (docFile) {
-        const cloudDocUrl = await uploadToSupabaseStorage(docFile, 'docs');
-        if (cloudDocUrl) finalDocUrl = cloudDocUrl;
-      }
-
-      let lessonId = Date.now();
-      let cloudSynced = false;
-
-      if (sb) {
-        try {
-          const payload = {
-            title,
-            grade,
-            category,
-            video_url: String(finalVideo || '').startsWith('blob:') ? '' : finalVideo,
-            file_name: fileName,
-            file_url: String(finalDocUrl || '').startsWith('blob:') ? '' : finalDocUrl
-          };
-          const { data: inserted, error: insErr } = await sb
-            .from('lessons')
-            .insert(payload)
-            .select()
-            .single();
-          if (!insErr && inserted && inserted.id != null) {
-            lessonId = 'sb_lesson_' + inserted.id;
-            cloudSynced = true;
-          }
-        } catch {}
-      }
-
-      const lesson = {
-        id: lessonId,
-        title,
-        grade,
-        category,
-        videoUrl: finalVideo,
-        fileName,
-        fileUrl: finalDocUrl
-      };
-
-      const persistableLessons = state.lessons.map(l =>
-        String(l.videoUrl || '').startsWith('blob:') ? { ...l, videoUrl: '', staleBlob: true } : l
-      );
-      state.lessons = [lesson, ...persistableLessons];
-      try {
-        localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
-      } catch {}
-
-      e.target.reset();
-      renderLessons();
-      populateExamSelect();
-      showToast(cloudSynced ? 'تم نشر الدرس وحفظه سحابياً' : 'تم نشر الدرس محلياً (تحقق من صلاحيات الإدراج في Supabase)');
-    });
-
-    document.getElementById('questionForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = document.getElementById('questionInput').value.trim();
-      if (!text) return;
-      state.questions.unshift({
-        id: Date.now(),
-        author: state.user?.name || 'طالب',
-        text,
-        reply: ''
-      });
-      localStorage.setItem('smartflick_questions', JSON.stringify(state.questions));
-      document.getElementById('questionInput').value = '';
-      renderQuestions();
-      renderAdminQuestions();
-      showToast('تم إرسال سؤالك');
-    });
-
-    applyTheme();
-    renderBio();
-    renderLessons();
-    populateExamSelect();
-    renderQuestions();
-    initCanvas('scienceCanvas', 'scienceColor');
-    initCanvas('socialCanvas', 'socialColor');
-    syncMaterialsFromCloud();
-    if (state.user?.name) enterApp(state.user);
+    renderAll();
+    pullStateFromCloud();
   </script>
 </body>
 </html>
