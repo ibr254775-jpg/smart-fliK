@@ -805,9 +805,9 @@
     async function uploadToSupabaseStorage(file, folder) {
       if (!sb || !file) return '';
       const safeName = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-      const { error } = await sb.storage.from('lessons').upload(safeName, file, { upsert: false });
+      const { error } = await sb.storage.from('SMART_FLICK').upload(safeName, file, { upsert: false });
       if (error) return '';
-      const { data } = sb.storage.from('lessons').getPublicUrl(safeName);
+      const { data } = sb.storage.from('SMART_FLICK').getPublicUrl(safeName);
       return data?.publicUrl || '';
     }
 
@@ -830,7 +830,7 @@
           fileName = videoFile.name;
         } else {
           finalVideo = URL.createObjectURL(videoFile);
-          showToast('تم العرض مؤقتاً (أنشئ Bucket باسم lessons في Supabase Storage للحفظ الدائم)');
+          showToast('تم العرض مؤقتاً (تأكد من صلاحيات Bucket باسم SMART_FLICK في Supabase Storage للحفظ الدائم)');
         }
       }
 
