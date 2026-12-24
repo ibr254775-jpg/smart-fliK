@@ -757,38 +757,21 @@
       document.getElementById('mainApp').classList.remove('hidden');
     }
 
-    async function fetchMaterialsRest() {
-      const res = await fetch(`${SUPABASE_REST_URL}materials?select=*&limit=50`, {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) return null;
-      const json = await res.json();
-      return Array.isArray(json) ? json : null;
-    }
-
     async function syncMaterialsFromCloud() {
+      // Skipped direct unauthenticated REST query on materials while publishable key returns 401
       if (!sb) return;
       try {
-        let rows = null;
-        const { data, error } = await sb.from('materials').select('*').limit(50);
-        if (!error && Array.isArray(data)) {
-          rows = data;
-        } else {
-          rows = await fetchMaterialsRest();
-        }
-        if (!rows || !rows.length) return;
-        const cloudLessons = rows.map((d, i) => ({
-          id: 'sb_' + (d.id ?? i),
-          title: d.title || d.subject || 'ملخص سحابي',
+        const { data, error } = await sb.from('lessons').select('*').limit(50);
+        if (error || !Array.isArray(data) || !data.length) return;
+        const cloudLessons = data.map((d, i) => ({
+          id: 'sb_lesson_' + (d.id ?? i),
+          title: d.title || d.subject || 'درس سحابي',
           category: d.grade || d.subject || 'ملخصات تاريخية وأدبية',
           videoUrl: d.video_url || '',
-          fileName: d.title || d.subject || 'ملف Drive',
+          fileName: d.title || d.subject || 'ملف تعليمي',
           fileUrl: d.file_url || d.url || ''
         }));
-        state.lessons = [...cloudLessons, ...state.lessons.filter(l => !String(l.id).startsWith('sb_'))];
+        state.lessons = [...cloudLessons, ...state.lessons.filter(l => !String(l.id).startsWith('sb_lesson_'))];
         renderLessons();
         populateExamSelect();
       } catch {}
@@ -876,12 +859,7 @@
         localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
       } catch {}
 
-      const dbUrl = (finalVideo && !finalVideo.startsWith('blob:')) ? finalVideo : finalDocUrl;
-      if (sb && dbUrl) {
-        try {
-          await sb.from('materials').insert({ grade: category, subject: category, title, file_url: dbUrl });
-        } catch {}
-      }
+      // Materials table sync paused to prevent 401 errors
 
       e.target.reset();
       renderLessons();
