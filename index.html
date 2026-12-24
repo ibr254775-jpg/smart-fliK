@@ -758,20 +758,19 @@
     async function syncMaterialsFromCloud() {
       if (!sb) return;
       try {
-        const { data, error } = await sb.from('materials').select('id, title, grade, file_url').order('id', { ascending: false });
-        if (!error && Array.isArray(data) && data.length) {
-          const cloudLessons = data.map(d => ({
-            id: 'sb_' + d.id,
-            title: d.title || 'ملخص سحابي',
-            category: d.grade || 'ملخصات تاريخية وأدبية',
-            videoUrl: '',
-            fileName: d.title || 'ملف Drive',
-            fileUrl: d.file_url || ''
-          }));
-          state.lessons = [...cloudLessons, ...state.lessons.filter(l => !String(l.id).startsWith('sb_'))];
-          renderLessons();
-          populateExamSelect();
-        }
+        const { data, error } = await sb.from('materials').select('*').limit(50);
+        if (error || !Array.isArray(data) || !data.length) return;
+        const cloudLessons = data.map((d, i) => ({
+          id: 'sb_' + (d.id ?? i),
+          title: d.title || d.subject || 'ملخص سحابي',
+          category: d.grade || d.subject || 'ملخصات تاريخية وأدبية',
+          videoUrl: d.video_url || '',
+          fileName: d.title || d.subject || 'ملف Drive',
+          fileUrl: d.file_url || d.url || ''
+        }));
+        state.lessons = [...cloudLessons, ...state.lessons.filter(l => !String(l.id).startsWith('sb_'))];
+        renderLessons();
+        populateExamSelect();
       } catch {}
     }
 
@@ -860,7 +859,7 @@
       const dbUrl = (finalVideo && !finalVideo.startsWith('blob:')) ? finalVideo : finalDocUrl;
       if (sb && dbUrl) {
         try {
-          await sb.from('materials').insert({ title, grade: category, file_url: dbUrl });
+          await sb.from('materials').insert({ grade: category, subject: category, title, file_url: dbUrl });
         } catch {}
       }
 
