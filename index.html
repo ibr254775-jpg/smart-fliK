@@ -425,6 +425,8 @@
     const ADMIN_PASS = '23102012';
     const SUPABASE_URL = 'https://cfhiwovvivrtbhshegkl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-';
+    const SUPABASE_REST_URL = 'https://cfhiwovvivrtbhshegkl.supabase.co/rest/v1/';
+    const SUPABASE_PROJECT_REF = 'cfhiwovvivrtbhshegkl';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     let state = {
@@ -755,12 +757,30 @@
       document.getElementById('mainApp').classList.remove('hidden');
     }
 
+    async function fetchMaterialsRest() {
+      const res = await fetch(`${SUPABASE_REST_URL}materials?select=*&limit=50`, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      return Array.isArray(json) ? json : null;
+    }
+
     async function syncMaterialsFromCloud() {
       if (!sb) return;
       try {
+        let rows = null;
         const { data, error } = await sb.from('materials').select('*').limit(50);
-        if (error || !Array.isArray(data) || !data.length) return;
-        const cloudLessons = data.map((d, i) => ({
+        if (!error && Array.isArray(data)) {
+          rows = data;
+        } else {
+          rows = await fetchMaterialsRest();
+        }
+        if (!rows || !rows.length) return;
+        const cloudLessons = rows.map((d, i) => ({
           id: 'sb_' + (d.id ?? i),
           title: d.title || d.subject || 'ملخص سحابي',
           category: d.grade || d.subject || 'ملخصات تاريخية وأدبية',
