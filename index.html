@@ -816,10 +816,21 @@
       }
     }
 
-    function saveBioEdit() {
+    async function saveBioEdit() {
       state.bio.name = document.getElementById('editBioName').value.trim() || state.bio.name;
       state.bio.text = document.getElementById('editBioText').value.trim() || state.bio.text;
       localStorage.setItem('smartflick_bio', JSON.stringify(state.bio));
+      if (sb) {
+        try {
+          await sb.from('site_bio').upsert({
+            id: 1,
+            name: state.bio.name,
+            role: state.bio.role,
+            bio_text: state.bio.text,
+            updated_at: new Date().toISOString()
+          });
+        } catch {}
+      }
       renderBio();
       showToast('تم حفظ السيرة الذاتية');
     }
@@ -870,15 +881,41 @@
       `).join('') : '<p class="text-xs text-slate-500">لا توجد دروس حالياً.</p>';
     }
 
+    async function extractStoragePath(url) {
+      if (!url || !url.includes('/storage/v1/object/public/SMART_FLICK/')) return '';
+      const raw = url.split('/storage/v1/object/public/SMART_FLICK/')[1] || '';
+      return decodeURIComponent(raw.split('?')[0] || '');
+    }
+
     async function deleteLesson(id) {
       if (!confirm('هل أنت متأكد من حذف هذا الدرس؟')) return;
       const key = String(id);
-      state.lessons = state.lessons.filter(l => String(l.id) !== key);
-      try { localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons)); } catch {}
+      const target = state.lessons.find(l => String(l.id) === key);
+
       if (sb && key.startsWith('sb_lesson_')) {
         const realId = key.replace('sb_lesson_', '');
-        try { await sb.from('lessons').delete().eq('id', realId); } catch {}
+        try {
+          const { error } = await sb.from('lessons').delete().eq('id', realId);
+          if (error) {
+            showToast('تعذر الحذف من السحابة: تحقق من سياسات RLS لجدول lessons');
+            return;
+          }
+          const paths = [];
+          const vp = await extractStoragePath(target?.videoUrl);
+          const fp = await extractStoragePath(target?.fileUrl);
+          if (vp) paths.push(vp);
+          if (fp && fp !== vp) paths.push(fp);
+          if (paths.length) {
+            await sb.storage.from('SMART_FLICK').remove(paths).catch(() => {});
+          }
+        } catch {
+          showToast('حدث خطأ أثناء الحذف السحابي');
+          return;
+        }
       }
+
+      state.lessons = state.lessons.filter(l => String(l.id) !== key);
+      try { localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons)); } catch {}
       renderLessons();
       populateExamSelect();
       showToast('تم حذف الدرس');
@@ -907,6 +944,34 @@
         state.lessons = [...cloudLessons, ...localOnly];
         renderLessons();
         populateExamSelect();
+
+        try {
+          const { data: bioRow } = await sb.from('site_bio').select('*').eq('id', 1).maybeSingle();
+          if (bioRow && (bioRow.name || bioRow.bio_text)) {
+            state.bio = {
+              name: bioRow.name || state.bio.name,
+              role: bioRow.role || state.bio.role,
+              text: bioRow.bio_text || state.bio.text
+            };
+            localStorage.setItem('smartflick_bio', JSON.stringify(state.bio));
+            renderBio();
+          }
+        } catch {}
+
+        try {
+          const { data: qRows } = await sb.from('questions').select('*').order('created_at', { ascending: false }).limit(50);
+          if (Array.isArray(qRows) && qRows.length) {
+            state.questions = qRows.map(q => ({
+              id: q.id,
+              author: q.author || 'طالب',
+              text: q.text || '',
+              reply: q.reply || ''
+            }));
+            localStorage.setItem('smartflick_questions', JSON.stringify(state.questions));
+            renderQuestions();
+            renderAdminQuestions();
+          }
+        } catch {}
       } catch {}
     }
 
@@ -976,8 +1041,33 @@
         if (cloudDocUrl) finalDocUrl = cloudDocUrl;
       }
 
+      let lessonId = Date.now();
+      let cloudSynced = false;
+
+      if (sb) {
+        try {
+          const payload = {
+            title,
+            grade,
+            category,
+            video_url: String(finalVideo || '').startsWith('blob:') ? '' : finalVideo,
+            file_name: fileName,
+            file_url: String(finalDocUrl || '').startsWith('blob:') ? '' : finalDocUrl
+          };
+          const { data: inserted, error: insErr } = await sb
+            .from('lessons')
+            .insert(payload)
+            .select()
+            .single();
+          if (!insErr && inserted && inserted.id != null) {
+            lessonId = 'sb_lesson_' + inserted.id;
+            cloudSynced = true;
+          }
+        } catch {}
+      }
+
       const lesson = {
-        id: Date.now(),
+        id: lessonId,
         title,
         grade,
         category,
@@ -994,12 +1084,10 @@
         localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
       } catch {}
 
-      // Materials table sync paused to prevent 401 errors
-
       e.target.reset();
       renderLessons();
       populateExamSelect();
-      showToast('تم نشر الدرس');
+      showToast(cloudSynced ? 'تم نشر الدرس وحفظه سحابياً' : 'تم نشر الدرس محلياً (تحقق من صلاحيات الإدراج في Supabase)');
     });
 
     document.getElementById('questionForm').addEventListener('submit', (e) => {
