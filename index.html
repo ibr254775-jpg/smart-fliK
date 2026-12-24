@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تِكّة ذكاء | Smart Flick — منصة تعليمية تفاعلية</title>
+  <link rel="icon" href="data:," />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -477,7 +478,16 @@
 
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
+      // Clean stale blob: URLs that expire across reloads
+    state.lessons = state.lessons.map(l => {
+      if (l.videoUrl && String(l.videoUrl).startsWith('blob:')) {
+        return { ...l, videoUrl: '', staleBlob: true };
+      }
+      return l;
+    });
+    localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
+
+        applyTheme();
     }
 
     function copyText(txt) {
@@ -519,7 +529,7 @@
           <div class="space-y-3">
             <span class="inline-block px-3 py-1 rounded-full bg-brand-blue/10 text-brand-blue dark:text-brand-cyan text-xs font-extrabold">${l.category}</span>
             <h3 class="text-lg font-black">${l.title}</h3>
-            ${l.videoUrl ? `<video controls class="w-full h-44 rounded-2xl bg-black object-cover" src="${l.videoUrl}"></video>` : `<div class="h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400">لا يوجد فيديو مرفق لهذا الدرس</div>`}
+            ${l.videoUrl ? `<video controls preload="metadata" class="w-full h-44 rounded-2xl bg-black object-cover" src="${l.videoUrl}" onerror="this.outerHTML='<div class=\'h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400 px-3 text-center\'>تعذر تشغيل الفيديو المحلي — ارفعه من جديد أو استخدم رابطاً مباشراً</div>'"></video>` : `<div class="h-44 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs text-slate-400 px-3 text-center">${l.staleBlob ? 'انتهت صلاحية الفيديو المحلي بعد التحديث — أعد رفعه' : 'لا يوجد فيديو مرفق لهذا الدرس'}</div>`}
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-bold">
             <span class="truncate text-slate-500">${l.fileName || 'ملف تعليمي'}</span>
@@ -793,23 +803,64 @@
       showToast('مرحباً بك في تِكّة ذكاء');
     });
 
+    async function uploadToSupabaseStorage(file, folder) {
+      if (!sb || !file) return '';
+      const safeName = `${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error } = await sb.storage.from('lessons').upload(safeName, file, { upsert: false });
+      if (error) return '';
+      const { data } = sb.storage.from('lessons').getPublicUrl(safeName);
+      return data?.publicUrl || '';
+    }
+
     document.getElementById('addLessonForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('newLessonTitle').value.trim();
       const category = document.getElementById('newLessonCat').value;
-      const videoUrl = document.getElementById('newLessonVideoUrl').value.trim();
+      const videoUrlInput = document.getElementById('newLessonVideoUrl').value.trim();
       const videoFile = document.getElementById('newLessonVideoFile').files?.[0];
       const docFile = document.getElementById('newLessonDocFile').files?.[0];
-      const finalVideo = videoFile ? URL.createObjectURL(videoFile) : videoUrl;
-      const fileName = docFile ? docFile.name : (videoUrl ? 'رابط مرفق' : 'ملخص');
 
-      const lesson = { id: Date.now(), title, category, videoUrl: finalVideo, fileName, fileUrl: videoUrl };
-      state.lessons.unshift(lesson);
-      localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
+      let finalVideo = videoUrlInput;
+      let finalDocUrl = videoUrlInput;
+      let fileName = docFile ? docFile.name : (videoUrlInput ? 'رابط مرفق' : 'ملخص');
 
-      if (sb && videoUrl) {
+      if (videoFile) {
+        const cloudVideoUrl = await uploadToSupabaseStorage(videoFile, 'videos');
+        if (cloudVideoUrl) {
+          finalVideo = cloudVideoUrl;
+          fileName = videoFile.name;
+        } else {
+          finalVideo = URL.createObjectURL(videoFile);
+          showToast('تم العرض مؤقتاً (أنشئ Bucket باسم lessons في Supabase Storage للحفظ الدائم)');
+        }
+      }
+
+      if (docFile) {
+        const cloudDocUrl = await uploadToSupabaseStorage(docFile, 'docs');
+        if (cloudDocUrl) finalDocUrl = cloudDocUrl;
+      }
+
+      const lesson = {
+        id: Date.now(),
+        title,
+        category,
+        videoUrl: finalVideo,
+        fileName,
+        fileUrl: finalDocUrl
+      };
+
+      const persistableLessons = state.lessons.map(l =>
+        String(l.videoUrl || '').startsWith('blob:') ? { ...l, videoUrl: '', staleBlob: true } : l
+      );
+      state.lessons = [lesson, ...persistableLessons];
+      try {
+        localStorage.setItem('smartflick_lessons', JSON.stringify(state.lessons));
+      } catch {}
+
+      const dbUrl = (finalVideo && !finalVideo.startsWith('blob:')) ? finalVideo : finalDocUrl;
+      if (sb && dbUrl) {
         try {
-          await sb.from('materials').insert({ title, grade: category, file_url: videoUrl });
+          await sb.from('materials').insert({ title, grade: category, file_url: dbUrl });
         } catch {}
       }
 
