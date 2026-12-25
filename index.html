@@ -3,1012 +3,593 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تِكّة ذكاء | Smart Flick — منصة التلخيص والامتحانات الإلكترونية</title>
+  <title>تِكّة ذكاء | Smart Flick — منصة متكاملة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --blue: #1d4ed8;
-      --blue-dark: #1e40af;
-      --cyan: #06b6d4;
-      --amber: #f59e0b;
-      --green: #059669;
-      --red: #dc2626;
-    }
-    html.dark {
-      --bg: #020617;
-      --surface: #0f172a;
-      --surface-2: #1e293b;
+      --bg: #070a13;
+      --bg-elev: #0d1222;
+      --card: rgba(18, 25, 48, 0.78);
+      --card-solid: #121a33;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.38);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #1e293b;
+      --blue: #2563eb;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
     }
-    html.mono {
-      filter: grayscale(100%) contrast(1.06);
+    [data-theme="light"] {
+      --bg: #f6f8fc; --bg-elev: #ffffff; --card: rgba(255, 255, 255, 0.9); --card-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.1); --border-glow: rgba(37, 99, 235, 0.28);
+      --text: #0f172a; --muted: #475569; --shadow: 0 20px 45px -18px rgba(15, 23, 42, 0.16);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-    }
-    a { color: inherit; text-decoration: none; }
-    button, input, select, textarea { font-family: inherit; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    .aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60rem 36rem at 88% -8%, rgba(59,130,246,.22), transparent 60%), radial-gradient(50rem 32rem at 10% 12%, rgba(34,211,238,.15), transparent 60%), radial-gradient(45rem 30rem at 50% 105%, rgba(251,191,36,.12), transparent 60%); }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
 
-    /* Splash Screen */
-    #splashScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
-      color: #fff;
-      padding: 24px;
-      text-align: center;
-      transition: opacity 0.35s ease;
-    }
-    #splashScreen.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .logo-box {
-      width: 96px;
-      height: 96px;
-      border-radius: 28px;
-      background: #fff;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
-    }
+    /* Splash */
+    #splash { position: fixed; inset: 0; z-index: 999; background: radial-gradient(circle at 50% 40%, #101b38, #060912 72%); display: grid; place-items: center; transition: opacity .55s ease, visibility .55s ease; }
+    #splash.hide { opacity: 0; visibility: hidden; }
+    .splash-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; animation: splashPop .75s cubic-bezier(.22,1,.36,1); }
+    @keyframes splashPop { from { opacity: 0; transform: scale(.86) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .bulb-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+    .bulb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(34,211,238,.38); animation: ringPulse 2s infinite; }
+    @keyframes ringPulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.26); opacity: 0; } }
+    .splash-title { font-size: 2.1rem; font-weight: 900; background: linear-gradient(120deg, #fff, var(--cyan), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .splash-sub { color: var(--muted); font-weight: 700; letter-spacing: .06em; }
+
+    /* Auth Gate */
+    #authGate { position: fixed; inset: 0; z-index: 500; background: rgba(5, 9, 20, .86); backdrop-filter: blur(18px); display: none; place-items: center; padding: 18px; }
+    #authGate.show { display: grid; }
+    .auth-card { width: 100%; max-width: 480px; background: var(--card-solid); border: 1px solid var(--border-glow); border-radius: 26px; padding: 28px; box-shadow: var(--shadow); }
+    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .auth-grid .full { grid-column: 1 / -1; }
 
     /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-    .nav-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 900;
-    }
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: #fff;
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-    }
-    .nav-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn:hover { border-color: var(--blue); }
-    .btn-primary {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
-    .btn-primary:hover { background: var(--blue-dark); }
-    .btn-green {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
-    }
-    .btn-amber {
-      background: var(--amber);
-      color: #0f172a;
-      border-color: var(--amber);
-      font-weight: 800;
-    }
-    .btn-red {
-      background: var(--red);
-      color: #fff;
-      border-color: var(--red);
-    }
+    header { position: sticky; top: 12px; z-index: 40; margin: 12px auto 0; max-width: 1280px; padding: 0 12px; }
+    .nav-shell { background: var(--card); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 46px; height: 46px; border-radius: 14px; background: #fff; border: 1px solid var(--border-glow); display: grid; place-items: center; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input, textarea, button, a.btn { font-family: inherit; border-radius: 13px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: .88rem; }
+    select, input, textarea { padding: 10px 13px; width: 100%; }
+    button, a.btn { padding: 10px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; justify-content: center; text-decoration: none; white-space: nowrap; }
+    .btn-grad { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; border: none; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #090d16; border: none; font-weight: 800; }
+    .btn-emerald { background: linear-gradient(135deg, #059669, var(--emerald)); color: #fff; border: none; }
+    .btn-rose { background: rgba(244,63,94,.16); color: #fda4af; border: 1px solid rgba(244,63,94,.35); }
+    .btn-soft { background: rgba(148,163,184,.12); }
 
-    /* Sections */
-    section { padding: 36px 0; }
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
-      color: #fff;
-      border-radius: 28px;
-      padding: 32px;
-      margin-top: 20px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      align-items: center;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: rgba(255,255,255,0.14);
-      color: #fde68a;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 18px;
-    }
-    .muted { color: var(--muted); font-size: 14px; }
-    .price { font-size: 32px; font-weight: 900; color: var(--blue); }
-    html.dark .price { color: #60a5fa; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .tab-btn {
-      padding: 9px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
-    .aspect-video {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #020617;
-      border: 1px solid var(--border);
-    }
-    .aspect-video iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
-    th { background: var(--surface-2); font-weight: 800; }
+    .dock-wrap { margin-top: 12px; display: flex; justify-content: center; }
+    .dock { display: inline-flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow-x: auto; max-width: 100%; }
+    .nav-btn { background: transparent; border: none; border-radius: 999px; padding: 9px 15px; color: var(--muted); }
+    .nav-btn.active { background: linear-gradient(135deg, rgba(59,130,246,.24), rgba(34,211,238,.24)); color: var(--text); border: 1px solid var(--border-glow); }
 
-    /* Modal */
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: rgba(2, 6, 23, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 24px;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      z-index: 2000;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 14px;
-      font-weight: 700;
-      display: none;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
-    }
-    .toast.show { display: block; }
+    main { padding: 24px 0 72px; }
+    .view { display: none; }
+    .view.active { display: block; animation: rise .3s ease; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .glass { background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .bento { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; height: 100%; }
+    .kpi { background: rgba(148,163,184,.07); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-num { font-size: 1.7rem; font-weight: 900; color: var(--cyan); }
+    .lead { color: var(--muted); line-height: 1.7; }
+
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
+    .plan-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .plan-price { font-size: 1.95rem; font-weight: 900; color: var(--gold); }
+    .plan-price span { font-size: .86rem; color: var(--muted); }
+    .tag { display: inline-flex; padding: 4px 11px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: rgba(34,211,238,.14); color: var(--cyan); border: 1px solid rgba(34,211,238,.3); margin-bottom: 8px; }
+
+    .contact-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .contact-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .wallet-num { font-size: 1.1rem; font-weight: 900; color: var(--gold); direction: ltr; text-align: start; user-select: all; word-break: break-all; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+    .media-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .media-frame { width: 100%; aspect-ratio: 16/9; border-radius: 12px; border: none; background: #050811; object-fit: cover; }
+    .doc-box { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: rgba(59,130,246,.12); border: 1px dashed var(--border-glow); display: grid; place-items: center; padding: 12px; text-align: center; }
+
+    .feed { display: flex; flex-direction: column; gap: 12px; max-height: 390px; overflow-y: auto; padding: 16px; border-radius: 18px; background: var(--bg-elev); border: 1px solid var(--border); margin-bottom: 14px; }
+    .bubble { padding: 12px 15px; border-radius: 16px; max-width: 85%; font-size: .94rem; }
+    .bubble.q { align-self: flex-start; background: rgba(59,130,246,.2); border: 1px solid rgba(59,130,246,.35); }
+    .bubble.a { align-self: flex-end; background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); }
+    .bubble small { display: block; color: var(--muted); font-size: .74rem; margin-bottom: 4px; font-weight: 700; }
+
+    .table-card { overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: var(--bg-elev); }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: start; font-size: .9rem; }
+    th { color: var(--muted); background: rgba(148,163,184,.05); }
+
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .admin-tab.active { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; border: none; }
+    .admin-sec { display: none; }
+    .admin-sec.active { display: block; }
+
+    .toast { position: fixed; bottom: 22px; inset-inline-end: 22px; z-index: 1000; background: var(--card-solid); border: 1px solid var(--cyan); color: var(--text); padding: 12px 18px; border-radius: 14px; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); transition: .25s ease; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) { .bento { grid-template-columns: 1fr; } .auth-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+  <div class="aurora"></div>
+  <div id="google_translate_element" style="display:none;"></div>
 
-  <!-- لوحة البداية بالشعار -->
-  <div id="splashScreen">
-    <div class="logo-box">
-      <svg width="62" height="62" viewBox="0 0 120 120" fill="none" aria-label="شعار تِكّة ذكاء">
-        <path d="M60 16C36.8 16 18 34.8 18 58C18 72.6 25.5 85.4 36.8 92.8L41 104H79L83.2 92.8C94.5 85.4 102 72.6 102 58C102 34.8 83.2 16 60 16Z" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M25 84L54 55L64 68L98 26" stroke="#06b6d4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M44 40C48 34 54 31 61 31" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
-      </svg>
+  <!-- Splash Screen Built from Logo -->
+  <div id="splash">
+    <div class="splash-box">
+      <div class="bulb-wrap">
+        <div class="bulb-ring"></div>
+        <svg width="112" height="112" viewBox="0 0 120 120" fill="none">
+          <path d="M60 14C36.8 14 18 32.8 18 56C18 70.6 25.4 83.5 36.8 91L40 102H80L83.2 91C94.6 83.5 102 70.6 102 56C102 32.8 83.2 14 60 14Z" stroke="#2563eb" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M44 108H76" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+          <path d="M26 68L68 38L58 63L96 46L52 84L62 59L26 68Z" fill="#22d3ee"/>
+          <path d="M37 44C42 33 52 26 65 25" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="splash-title" id="splashTitle">تِكّة ذكاء</div>
+      <div class="splash-sub" id="splashSub">SMART FLICK</div>
     </div>
-    <div style="font-size:32px;font-weight:900;">تِكّة ذكاء | Smart Flick</div>
-    <div style="opacity:.9;max-width:460px;">أوراق تلخيص • امتحانات إلكترونية • شرح الشخصيات والأجزاء غير المفهومة</div>
-    <button class="btn btn-amber" onclick="hideSplash()">دخول المنصة الآن</button>
   </div>
 
-  <!-- الهيدر -->
+  <!-- Registration Gate -->
+  <div id="authGate">
+    <div class="auth-card">
+      <h2 style="margin-bottom:4px;">تسجيل حساب طالب</h2>
+      <p class="lead" style="font-size:.88rem;">أدخل بياناتك الكاملة للوصول إلى المنصة (الاسم، الجيميل، الهاتف، الباسورد، العمر).</p>
+      <form id="regForm" class="auth-grid">
+        <input id="regName" type="text" placeholder="الاسم الكامل" required />
+        <input id="regAge" type="number" min="5" max="99" placeholder="العمر" required />
+        <input id="regEmail" type="email" class="full" placeholder="الجيميل (example@gmail.com)" required />
+        <input id="regPhone" type="tel" placeholder="رقم الهاتف" required />
+        <input id="regPass" type="password" placeholder="الباسورد" required />
+        <button class="btn-grad full" type="submit">إنشاء الحساب والدخول</button>
+      </form>
+    </div>
+  </div>
+
   <header>
-    <div class="container nav-row">
-      <div class="brand" onclick="hideSplash()" style="cursor:pointer;">
-        <div class="brand-icon">
-          <svg width="28" height="28" viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="58" r="36" stroke="#1d4ed8" stroke-width="10"/>
-            <path d="M30 82L57 55L66 68L94 30" stroke="#06b6d4" stroke-width="11" stroke-linecap="round"/>
+    <div class="nav-shell">
+      <div class="brand">
+        <div class="logo-badge">
+          <svg width="32" height="32" viewBox="0 0 120 120" fill="none">
+            <path d="M60 14C36.8 14 18 32.8 18 56C18 70.6 25.4 83.5 36.8 91L40 102H80L83.2 91C94.6 83.5 102 70.6 102 56C102 32.8 83.2 14 60 14Z" stroke="#2563eb" stroke-width="10"/>
+            <path d="M26 68L68 38L58 63L96 46L52 84L62 59L26 68Z" fill="#22d3ee"/>
           </svg>
         </div>
         <div>
-          <div>تِكّة ذكاء</div>
-          <div style="font-size:11px;color:var(--muted);">Smart Flick</div>
+          <div class="brand-title" id="brandTitle">تِكّة ذكاء · Smart Flick</div>
+          <div class="brand-sub" id="userBadge">حساب الطالب</div>
         </div>
       </div>
-
-      <div class="nav-actions">
-        <span id="sessionBadge" class="pill" style="background:var(--surface-2);color:var(--text);">زائر</span>
-        <button class="btn" onclick="openAuthModal('login')">دخول / تسجيل</button>
-        <button class="btn btn-primary" onclick="openAdminGate()">اللوحة الإدارية</button>
-        <button class="btn" onclick="toggleTheme()">ليلي/نهاري</button>
-        <button class="btn" onclick="toggleMono()">أبيض وأسود</button>
+      <div class="controls">
+        <select id="langSelect" aria-label="100 Languages" style="width:auto;"></select>
+        <button id="themeToggle" class="btn-soft" type="button">🌓</button>
+        <a id="hdrWa" class="btn btn-emerald" href="#" target="_blank" rel="noopener">واتساب</a>
+        <a class="btn btn-gold" href="#subscriptions" onclick="openView('home');setTimeout(()=>document.getElementById('subscriptions').scrollIntoView({behavior:'smooth'}),80);">اشترك الآن</a>
       </div>
+    </div>
+
+    <div class="dock-wrap">
+      <nav class="dock">
+        <button class="nav-btn active" data-view="home">الرئيسية</button>
+        <button class="nav-btn" data-view="library">المكتبة</button>
+        <button class="nav-btn" data-view="ask">اسأل معلم</button>
+        <button class="nav-btn" data-view="schedule">صانع الجدول</button>
+        <button class="nav-btn" data-view="admin">لوحة الإدارة</button>
+      </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- القسم الافتتاحي -->
-    <section class="hero">
-      <div class="hero-grid">
-        <div>
-          <span class="pill">خدمة عملاء 24 ساعة • إشراف إبراهيم محمود إبراهيم</span>
-          <h1 style="font-size:34px;line-height:1.25;margin:14px 0 10px;">
-            تلخيص ذكي وامتحانات إلكترونية بدون إطالة
-          </h1>
-          <p style="opacity:.92;margin:0 0 18px;">
-            المنصة ليست لشرح المناهج بالكامل؛ بل تقدم <strong>أوراق تلخيص</strong> و<strong>امتحانات إلكترونية</strong> بـ <strong>30 ج شهرياً</strong>، وشرح الأجزاء الغامضة والشخصيات (الإسكندر، محمد علي، حكم مصر، الخديوي إسماعيل) بـ <strong>50 ج</strong>.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a class="btn btn-green" href="#plans">اشترك الآن عبر واتساب</a>
-            <a class="btn btn-amber" href="#workspace">افتح المحتوى والامتحانات</a>
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <div class="bento">
+        <div class="glass">
+          <h1 id="heroTitle" style="font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:900;margin-bottom:10px;">ذاكر بذكاء.. ورتّب جدولك سحابياً</h1>
+          <p class="lead" id="heroDesc" style="margin-bottom:16px;">منصة متكاملة بدعم 100 لغة، ومزامنة سحابية، ولوحة إدارة شاملة تتحكم منها في كل شيء.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-gold" href="#subscriptions" onclick="document.getElementById('subscriptions').scrollIntoView({behavior:'smooth'})">اشترك الآن</a>
+            <a id="heroWa" class="btn btn-emerald" href="#" target="_blank" rel="noopener">تواصل واتساب</a>
+            <a id="heroYt" class="btn btn-grad" href="#" target="_blank" rel="noopener">قناتي على يوتيوب</a>
           </div>
         </div>
-        <div class="card" style="color:var(--text);">
-          <div style="font-weight:900;font-size:16px;margin-bottom:8px;">بيانات التواصل والدفع</div>
-          <div class="muted"><strong>واتساب / هاتف:</strong> 01122251199</div>
-          <div class="muted"><strong>المحفظة الرقمية:</strong> 01010111046</div>
-          <div class="muted"><strong>البريد الإداري:</strong> ibr254775@gmail.com</div>
-          <div id="accessStatusBox" style="margin-top:12px;padding:10px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:700;">
-            حالة الفيديوهات: مقفلة — اطلب الاشتراك من واتساب وانتظر التفعيل.
+        <div class="glass">
+          <div class="kpi-grid">
+            <div class="kpi"><span class="lead">لغات</span><span class="kpi-num">100</span></div>
+            <div class="kpi"><span class="lead">المحتوى</span><span class="kpi-num" id="kpiMedia">0</span></div>
+            <div class="kpi"><span class="lead">الأسئلة</span><span class="kpi-num" id="kpiAsk">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass" id="subscriptions">
+        <h2 style="margin-bottom:6px;">أسعار الاشتراك</h2>
+        <p class="lead">يمكنك تعديل هذه الباقات وأسعارها بالكامل من لوحة الإدارة.</p>
+        <div class="plans-grid" id="plansGrid"></div>
+      </div>
+
+      <div class="glass">
+        <h2 style="margin-bottom:12px;">قنوات التواصل والدفع</h2>
+        <div class="contact-strip">
+          <div class="contact-box">
+            <strong>واتساب الإدارة</strong>
+            <div class="wallet-num" id="dispWa">01122251199</div>
+            <a id="cardWa" class="btn btn-emerald" href="#" target="_blank" rel="noopener">فتح واتساب</a>
+          </div>
+          <div class="contact-box">
+            <strong>المحفظة الإلكترونية</strong>
+            <div class="wallet-num" id="dispWallet">01122251199</div>
+            <button class="btn-soft" type="button" onclick="copyWallet()">نسخ رقم المحفظة</button>
+          </div>
+          <div class="contact-box">
+            <strong>الجيميل الرسمي</strong>
+            <div class="wallet-num" id="dispEmail">smartflick.edu@gmail.com</div>
+            <a id="cardEmail" class="btn btn-grad" href="#">إرسال بريد جيميل</a>
+          </div>
+          <div class="contact-box">
+            <strong>قناتي على يوتيوب</strong>
+            <div class="wallet-num" id="dispYt">@SmartFlick-p5e</div>
+            <a id="cardYt" class="btn btn-gold" href="#" target="_blank" rel="noopener">زيارة القناة</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- الباقات -->
-    <section id="plans">
-      <h2 style="margin:0 0 14px;font-size:26px;font-weight:900;">الباقات والاشتراكات</h2>
-      <div class="grid-2">
-        <div class="card">
-          <div class="pill" style="background:#dbeafe;color:#1d4ed8;">الباقة الأساسية</div>
-          <h3 style="margin:10px 0 4px;">أوراق التلخيص والامتحانات الإلكترونية</h3>
-          <div class="price">30 ج <span style="font-size:14px;color:var(--muted);">/ شهرياً</span></div>
-          <ul class="muted" style="padding-right:18px;">
-            <li>أوراق تلخيص مركزة قابلة للقراءة والمراجعة</li>
-            <li>امتحانات إلكترونية بتصحيح فوري</li>
-            <li>إمكانية إلغاء الاشتراك</li>
-          </ul>
-          <button class="btn btn-green" style="width:100%;" onclick="requestWhatsApp('باقة التلخيص والامتحانات (30 ج/شهر)')">
-            اشترك الآن — 30 ج/شهر
-          </button>
-        </div>
+    <!-- LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="glass">
+        <h2 style="margin-bottom:6px;">مكتبة الفيديوهات والملفات</h2>
+        <p class="lead">يعرض المحتوى الذي تضيفه من لوحة الإدارة (YouTube، Google Drive، أو ملفات الجهاز).</p>
+        <div class="media-grid" id="mediaGrid"></div>
+      </div>
+    </section>
 
-        <div class="card" style="border-color:var(--amber);">
-          <div class="pill" style="background:#fef3c7;color:#92400e;">باقة الشخصيات والأجزاء الغامضة</div>
-          <h3 style="margin:10px 0 4px;">شرح الأجزاء غير المفهومة وشخصيات المنهج</h3>
-          <div class="price">50 ج <span style="font-size:14px;color:var(--muted);">فقط</span></div>
-          <ul class="muted" style="padding-right:18px;">
-            <li>شرح أي جزء غير مفهوم في المنهج</li>
-            <li>ملفات وفيديوهات: الإسكندر، محمد علي، حكم مصر، الخديوي إسماعيل</li>
-            <li>أولوية في الاستفسارات عبر الدعم 24 ساعة</li>
-          </ul>
-          <button class="btn btn-amber" style="width:100%;" onclick="requestWhatsApp('باقة الشخصيات والأجزاء الغامضة (50 ج)')">
-            اشترك الآن — 50 ج
-          </button>
+    <!-- ASK TEACHER -->
+    <section id="view-ask" class="view">
+      <div class="glass">
+        <h2 style="margin-bottom:10px;">اسأل معلم</h2>
+        <div class="feed" id="askFeed"></div>
+        <form id="askForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="askSubject" type="text" placeholder="المادة" style="flex:1;min-width:150px;" required />
+          <input id="askText" type="text" placeholder="اكتب سؤالك للمعلم..." style="flex:3;min-width:220px;" required />
+          <button class="btn-grad" type="submit">إرسال السؤال</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section id="view-schedule" class="view">
+      <div class="glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2>صانع الجدول الأسبوعي</h2>
+          <button class="btn-grad" id="saveSch" type="button">حفظ الجدول سحابياً</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>اليوم</th><th>08:00 - 10:00</th><th>10:30 - 12:30</th><th>16:00 - 18:00</th><th>20:00 - 22:00</th></tr></thead>
+            <tbody id="schRows"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- مساحة المحتوى التفاعلي -->
-    <section id="workspace">
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-          <div>
-            <h2 style="margin:0;font-size:24px;font-weight:900;">مساحة التلخيص، الفيديوهات، الملفات، والامتحانات</h2>
-            <div class="muted">يتم تحديث المحتوى مباشرة من اللوحة الإدارية.</div>
-          </div>
-          <div class="tabs" style="margin:0;">
-            <button class="tab-btn active" data-tab="summaries" onclick="switchTab('summaries')">أوراق التلخيص</button>
-            <button class="tab-btn" data-tab="media" onclick="switchTab('media')">فيديوهات يوتيوب وملفات درايف</button>
-            <button class="tab-btn" data-tab="exam" onclick="switchTab('exam')">امتحان إلكتروني</button>
-          </div>
+    <!-- ADMIN PANEL -->
+    <section id="view-admin" class="view">
+      <div class="glass" id="adminLockBox">
+        <h2 style="margin-bottom:8px;">لوحة الإدارة الشاملة</h2>
+        <p class="lead" style="margin-bottom:14px;">أدخل كلمة المرور لفتح التحكم الكامل في المنصة.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:420px;">
+          <input id="adminPassInput" type="password" placeholder="كلمة المرور" style="flex:1;" />
+          <button class="btn-gold" id="adminUnlockBtn" type="button">دخول الإدارة</button>
         </div>
-
-        <div id="tab-summaries"></div>
-        <div id="tab-media" style="display:none;"></div>
-        <div id="tab-exam" style="display:none;"></div>
       </div>
-    </section>
 
-    <!-- الأسئلة الشائعة -->
-    <section id="faq">
-      <h2 style="margin:0 0 14px;font-size:26px;font-weight:900;">الأسئلة الشائعة (FAQ)</h2>
-      <div id="faqList" class="grid-2"></div>
-    </section>
-
-    <!-- اللوحة الإدارية -->
-    <section id="adminPanel" style="display:none;">
-      <div class="card" style="border:2px solid var(--blue);">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
-          <div>
-            <h2 style="margin:0;font-size:24px;font-weight:900;">اللوحة الإدارية — إبراهيم محمود إبراهيم</h2>
-            <div class="muted">إدارة المسجلين وتفعيل الفيديوهات لفترة محدودة • نشر التلخيصات • إنشاء الامتحانات • إضافة يوتيوب ودرايف</div>
+      <div id="adminPanel" style="display:none;">
+        <div class="glass">
+          <div class="admin-tabs">
+            <button class="btn btn-soft admin-tab active" data-sec="sec-media">الفيديوهات والملفات</button>
+            <button class="btn btn-soft admin-tab" data-sec="sec-ask">الرد على أسئلة الطلاب</button>
+            <button class="btn btn-soft admin-tab" data-sec="sec-brand">هوية المنصة والتواصل</button>
+            <button class="btn btn-soft admin-tab" data-sec="sec-plans">الباقات والأسعار</button>
+            <button class="btn btn-soft admin-tab" data-sec="sec-users">الطلاب</button>
+            <button class="btn btn-soft admin-tab" data-sec="sec-cloud">الأمان والسحابة</button>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" onclick="exportBackup()">تصدير نسخة JSON</button>
-            <button class="btn btn-red" onclick="lockAdmin()">إغلاق اللوحة</button>
+
+          <!-- Media -->
+          <div id="sec-media" class="admin-sec active">
+            <h3 style="margin-bottom:10px;">إضافة فيديو أو ملف</h3>
+            <form id="adminMediaForm" class="grid-2" style="margin-bottom:12px;">
+              <input id="mTitle" type="text" placeholder="عنوان الدرس أو الملف" required />
+              <select id="mSource">
+                <option value="youtube">YouTube</option>
+                <option value="drive">Google Drive</option>
+                <option value="device">ملف / فيديو من الجهاز</option>
+              </select>
+              <input id="mUrl" type="url" placeholder="رابط YouTube أو Google Drive" />
+              <input id="mFile" type="file" accept="video/*,application/pdf,.doc,.docx,.ppt,.pptx,.zip,.txt" />
+              <button class="btn-grad" type="submit">نشر في المكتبة</button>
+            </form>
           </div>
-        </div>
 
-        <div class="tabs">
-          <button class="tab-btn active" data-admin="students" onclick="switchAdminTab('students')">المسجلون والتفعيل</button>
-          <button class="tab-btn" data-admin="addSummary" onclick="switchAdminTab('addSummary')">إضافة ورق تلخيص</button>
-          <button class="tab-btn" data-admin="addExam" onclick="switchAdminTab('addExam')">إضافة سؤال امتحان</button>
-          <button class="tab-btn" data-admin="addMedia" onclick="switchAdminTab('addMedia')">إضافة يوتيوب / درايف</button>
-        </div>
-
-        <div id="admin-students"></div>
-
-        <div id="admin-addSummary" style="display:none;">
-          <div class="field"><label>عنوان ورقة التلخيص</label><input id="sumTitle" placeholder="مثال: ملخص الخديوي إسماعيل" /></div>
-          <div class="field"><label>الباقة</label><select id="sumPlan"><option value="30 ج/شهر">30 ج/شهر</option><option value="50 ج">50 ج</option></select></div>
-          <div class="field"><label>النقاط / المحتوى</label><textarea id="sumBody" rows="4" placeholder="اكتب ملخص النقاط المهمة..."></textarea></div>
-          <button class="btn btn-primary" onclick="addSummary()">نشر ورقة التلخيص</button>
-        </div>
-
-        <div id="admin-addExam" style="display:none;">
-          <div class="field"><label>نص السؤال</label><input id="examQ" placeholder="مثال: من مؤسس مصر الحديثة؟" /></div>
-          <div class="grid-2">
-            <div class="field"><label>اختيار 1</label><input id="opt0" placeholder="محمد علي" /></div>
-            <div class="field"><label>اختيار 2</label><input id="opt1" placeholder="الإسكندر" /></div>
-            <div class="field"><label>اختيار 3</label><input id="opt2" placeholder="الخديوي إسماعيل" /></div>
-            <div class="field"><label>اختيار 4</label><input id="opt3" placeholder="عباس حلمي" /></div>
+          <!-- Ask -->
+          <div id="sec-ask" class="admin-sec">
+            <h3 style="margin-bottom:10px;">الرد على أسئلة «اسأل معلم»</h3>
+            <div id="adminQuestions"></div>
           </div>
-          <div class="field">
-            <label>رقم الإجابة الصحيحة (0 إلى 3)</label>
-            <input id="examAns" type="number" min="0" max="3" value="0" />
-          </div>
-          <button class="btn btn-primary" onclick="addExamQuestion()">إضافة السؤال للامتحان</button>
-        </div>
 
-        <div id="admin-addMedia" style="display:none;">
-          <div class="field"><label>عنوان الفيديو أو الملف</label><input id="mediaTitle" placeholder="مثال: شرح شخصية محمد علي" /></div>
-          <div class="field">
-            <label>النوع</label>
-            <select id="mediaType">
-              <option value="youtube">فيديو يوتيوب</option>
-              <option value="drive">ملف جوجل درايف</option>
-            </select>
+          <!-- Brand & Contact -->
+          <div id="sec-brand" class="admin-sec">
+            <h3 style="margin-bottom:10px;">تعديل هوية المنصة وقنوات التواصل</h3>
+            <div class="grid-2">
+              <div class="field"><label>اسم المنصة</label><input id="cfgTitle" type="text" /></div>
+              <div class="field"><label>عنوان الصفحة الرئيسية</label><input id="cfgHero" type="text" /></div>
+              <div class="field"><label>وصف الصفحة الرئيسية</label><input id="cfgDesc" type="text" /></div>
+              <div class="field"><label>رقم واتساب</label><input id="cfgWa" type="text" /></div>
+              <div class="field"><label>رقم المحفظة</label><input id="cfgWallet" type="text" /></div>
+              <div class="field"><label>الجيميل الرسمي</label><input id="cfgEmail" type="email" /></div>
+              <div class="field"><label>رابط قناة يوتيوب</label><input id="cfgYtUrl" type="url" /></div>
+              <div class="field"><label>اسم القناة الظاهر</label><input id="cfgYtHandle" type="text" /></div>
+            </div>
+            <button class="btn-gold" style="margin-top:12px;" type="button" onclick="saveBrandConfig()">حفظ وتطبيق التعديلات</button>
           </div>
-          <div class="field"><label>رابط يوتيوب أو جوجل درايف</label><input id="mediaUrl" placeholder="https://www.youtube.com/watch?v=... أو رابط Drive" /></div>
-          <button class="btn btn-primary" onclick="addMediaItem()">إضافة للمنصة</button>
+
+          <!-- Plans -->
+          <div id="sec-plans" class="admin-sec">
+            <h3 style="margin-bottom:10px;">إدارة الباقات والأسعار</h3>
+            <div id="adminPlansList" style="display:grid;gap:10px;margin-bottom:12px;"></div>
+            <div class="grid-2">
+              <input id="pBadge" type="text" placeholder="اسم الشارة (مثال: باقة VIP)" />
+              <input id="pName" type="text" placeholder="عنوان الباقة" />
+              <input id="pPrice" type="text" placeholder="السعر (مثال: 100 EGP)" />
+              <input id="pPeriod" type="text" placeholder="الفترة (مثال: / شهرياً)" />
+              <input id="pDesc" type="text" placeholder="وصف الباقة" />
+              <button class="btn-grad" type="button" onclick="addPlan()">إضافة باقة جديدة</button>
+            </div>
+          </div>
+
+          <!-- Users -->
+          <div id="sec-users" class="admin-sec">
+            <h3 style="margin-bottom:10px;">الطلاب المسجلون</h3>
+            <div class="table-card">
+              <table>
+                <thead><tr><th>الاسم</th><th>الجيميل</th><th>الهاتف</th><th>العمر</th></tr></thead>
+                <tbody id="usersRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cloud & Security -->
+          <div id="sec-cloud" class="admin-sec">
+            <h3 style="margin-bottom:10px;">كلمة مرور الإدارة والمزامنة السحابية</h3>
+            <div class="grid-2">
+              <div class="field"><label>كلمة مرور الإدارة الجديدة</label><input id="cfgAdminPass" type="text" /></div>
+              <div class="field"><label>Supabase URL</label><input id="cfgSbUrl" type="url" /></div>
+              <div class="field"><label>Supabase Publishable Key</label><input id="cfgSbKey" type="text" /></div>
+              <div class="field"><label>Row ID</label><input id="cfgRowId" type="text" /></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn-grad" type="button" onclick="saveCloudConfig()">حفظ إعدادات الإدارة والسحابة</button>
+              <button class="btn-soft" type="button" onclick="pushCloud()">مزامنة الآن</button>
+              <button class="btn-rose" type="button" onclick="exportJson()">تصدير نسخة JSON</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- نافذة التسجيل / الدخول / استعادة كلمة المرور -->
-  <div id="authModal" class="modal" onclick="if(event.target===this)closeModal('authModal')">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;">حساب الطالب — تِكّة ذكاء</h3>
-        <button class="btn" onclick="closeModal('authModal')">إغلاق</button>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" id="btnAuthRegister" onclick="setAuthMode('register')">تسجيل جديد</button>
-        <button class="tab-btn" id="btnAuthLogin" onclick="setAuthMode('login')">تسجيل دخول</button>
-        <button class="tab-btn" id="btnAuthForgot" onclick="setAuthMode('forgot')">نسيت كلمة المرور</button>
-      </div>
-
-      <form id="registerForm" onsubmit="handleRegister(event)">
-        <div class="field"><label>الاسم الكامل</label><input required id="regName" /></div>
-        <div class="field"><label>البريد الإلكتروني (Gmail)</label><input required type="email" id="regEmail" /></div>
-        <div class="field"><label>رقم الهاتف</label><input required id="regPhone" /></div>
-        <div class="field"><label>كلمة المرور</label><input required type="password" id="regPass" /></div>
-        <div class="field"><label>الصف الدراسي</label><input required id="regGrade" placeholder="مثال: الثالث الثانوي" /></div>
-        <div class="field"><label>تاريخ الميلاد</label><input required type="date" id="regDob" /></div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">إنشاء الحساب</button>
-      </form>
-
-      <form id="loginForm" style="display:none;" onsubmit="handleLogin(event)">
-        <div class="field"><label>البريد الإلكتروني (Gmail) أو رقم الهاتف</label><input required id="loginId" /></div>
-        <div class="field"><label>كلمة المرور</label><input required type="password" id="loginPass" /></div>
-        <button class="btn btn-primary" style="width:100%;" type="submit">دخول</button>
-      </form>
-
-      <form id="forgotForm" style="display:none;" onsubmit="handleForgot(event)">
-        <div class="field"><label>رقم الهاتف المسجل</label><input required id="forgotPhone" /></div>
-        <div id="otpBox" style="display:none;">
-          <div class="field"><label>رمز التحقق المرسل على Gmail</label><input id="otpCode" placeholder="اكتب الرمز هنا" /></div>
-          <div class="field"><label>كلمة المرور الجديدة</label><input type="password" id="newPass" /></div>
-        </div>
-        <button class="btn btn-amber" style="width:100%;" type="submit" id="forgotBtn">إرسال رمز التحقق إلى Gmail</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة كلمة مرور الأدمن -->
-  <div id="adminGateModal" class="modal" onclick="if(event.target===this)closeModal('adminGateModal')">
-    <div class="modal-box">
-      <h3 style="margin:0 0 10px;">دخول اللوحة الإدارية</h3>
-      <p class="muted">أدخل رمز المرور الخاص بالإدارة لفتح اللوحة.</p>
-      <div class="field"><label>رمز المرور</label><input type="password" id="adminPassInput" /></div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" onclick="verifyAdminPass()">دخول</button>
-        <button class="btn" onclick="closeModal('adminGateModal')">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const WHATSAPP_NUMBER = '201122251199';
-    const ADMIN_PASS = '23102012';
+    const SB_TABLE = "platform_state";
+    const STORE_KEY = "sf_complete_platform_v1";
+    const DAYS = ["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+    const RTL = new Set(["ar","fa","he","ur","ps","sd","yi","ug","ku"]);
+    const LANGS = [["ar","العربية"],["en","English"],["fr","Français"],["de","Deutsch"],["es","Español"],["it","Italiano"],["pt","Português"],["ru","Русский"],["zh-CN","中文 (简体)"],["zh-TW","中文 (繁體)"],["ja","日本語"],["ko","한국어"],["tr","Türkçe"],["hi","हिन्दी"],["bn","বাংলা"],["ur","اردو"],["fa","فارسی"],["id","Indonesia"],["ms","Melayu"],["vi","Tiếng Việt"],["th","ไทย"],["nl","Nederlands"],["sv","Svenska"],["no","Norsk"],["da","Dansk"],["fi","Suomi"],["pl","Polski"],["uk","Українська"],["cs","Čeština"],["el","Ελληνικά"],["he","עברית"],["ro","Română"],["hu","Magyar"],["bg","Български"],["hr","Hrvatski"],["sk","Slovenčina"],["sl","Slovenščina"],["sr","Српски"],["lt","Lietuvių"],["lv","Latviešu"],["et","Eesti"],["ka","ქართული"],["hy","Հայերեն"],["az","Azərbaycan"],["kk","Қазақ"],["uz","Oʻzbek"],["sw","Kiswahili"],["af","Afrikaans"],["am","አማርኛ"],["ha","Hausa"],["yo","Yorùbá"],["ig","Igbo"],["zu","isiZulu"],["ta","தமிழ்"],["te","తెలుగు"],["ml","മലയാളം"],["kn","ಕನ್ನಡ"],["mr","मराठी"],["gu","ગુજરાતી"],["pa","ਪੰਜਾਬੀ"],["ne","नेपाली"],["si","සිංহල"],["km","ខ្មែរ"],["lo","ລາວ"],["my","မြန်မာ"],["sq","Shqip"],["mk","Македонски"],["be","Беларуская"],["bs","Bosanski"],["ca","Català"],["cy","Cymraeg"],["eo","Esperanto"],["eu","Euskara"],["gl","Galego"],["is","Íslenska"],["ga","Gaeilge"],["mt","Malti"],["lb","Lëtzebuergesch"],["mg","Malagasy"],["mi","Māori"],["mn","Монгол"],["ps","پښتو"],["sd","سنڌي"],["so","Soomaali"],["su","Sunda"],["jw","Jawa"],["ceb","Cebuano"],["haw","Hawaiʻi"],["hmn","Hmong"],["ku","Kurdî"],["ky","Кыргыз"],["la","Latina"],["ny","Chichewa"],["sm","Samoan"],["gd","Gàidhlig"],["sn","Shona"],["st","Sesotho"],["tg","Тоҷикӣ"],["tt","Татар"]];
 
-    // إعدادات المزامنة السحابية المجانية (اختياري - ضع بيانات مشروعك من Supabase)
-    const CLOUD_CONFIG = {
-      enabled: true,
-      url: 'https://cfgfettnmrqqwsqaxnfw.supabase.co',
-      anonKey: 'sb_publishable_QfnM4OJwSXlJ58WgmVdpzw_H0ikSZ4Z', // المفتاح العام لمشروع Supabase
-      table: 'platform_state',
-      rowId: 'main'
-    };
-
-    const DEFAULT_STATE = {
-      sessionEmail: null,
-      adminUnlocked: false,
-      pendingOtp: null,
-      students: [
-        {
-          name: 'طالب تجريبي',
-          email: 'student@gmail.com',
-          phone: '01000000000',
-          pass: '123456',
-          grade: 'الثاني الثانوي',
-          dob: '2009-05-01',
-          activeUntil: 0
-        }
+    const baseState = () => ({
+      lang:"ar", theme:"dark",
+      adminPass:"23102012",
+      sbUrl:"https://cfgfettnmrqqwsqaxnfw.supabase.co",
+      sbKey:"sb_publishable_QfnM4OJwSXlJ58WgmVdpzw_H0ikSZ4Z",
+      rowId:"smart_flick_main",
+      brand:{
+        title:"تِكّة ذكاء · Smart Flick",
+        hero:"ذاكر بذكاء.. ورتّب جدولك سحابياً",
+        desc:"منصة متكاملة بدعم 100 لغة، ومزامنة سحابية، ولوحة إدارة شاملة تتحكم منها في كل شيء.",
+        wa:"01122251199",
+        wallet:"01122251199",
+        email:"smartflick.edu@gmail.com",
+        ytUrl:"https://www.youtube.com/@SmartFlick-p5e",
+        ytHandle:"@SmartFlick-p5e"
+      },
+      plans:[
+        {badge:"الباقة الأساسية",name:"التلخيص والامتحانات",price:"30 EGP",period:"/ شهرياً",desc:"مذكرات مركزة، خرائط ذهنية، واختبارات إلكترونية."},
+        {badge:"الباقة المتقدمة",name:"الشخصيات والأجزاء الغامضة",price:"50 EGP",period:"/ باقة",desc:"شروحات معمقة عبر يوتيوب وجوجل درايف وملفات المراجعة."},
+        {badge:"الباقة الشاملة",name:"كل الأدوات + اسأل معلم",price:"75 EGP",period:"/ شهرياً",desc:"وصول كامل للمكتبة، صانع الجدول، وأولوية الرد على الأسئلة."}
       ],
-      summaries: [
-        { title: 'ملخص نظام الحكم والإدارة في مصر', plan: '30 ج/شهر', body: 'تدرج السلطة التنفيذية، الدواوين، والرقابة المالية بأسلوب مبسط للمراجعة السريعة.' },
-        { title: 'شخصية محمد علي والخديوي إسماعيل', plan: '50 ج', body: 'أهم التحولات السياسية والاقتصادية والفروق الجوهرية بين عهد محمد علي وعهد الخديوي إسماعيل.' }
-      ],
-      media: [
-        { title: 'قصة الإسكندر الأكبر باختصار', type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
-        { title: 'ملف تلخيص التاريخ (Google Drive)', type: 'drive', url: 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view' }
-      ],
-      exam: [
-        { q: 'ما سعر باقة أوراق التلخيص والامتحانات الإلكترونية؟', options: ['30 ج شهرياً', '100 ج', 'مجاني دائماً', '500 ج'], answer: 0 },
-        { q: 'أي شخصية تُشرح ضمن باقة 50 ج؟', options: ['الخديوي إسماعيل', 'نيوتن', 'أينشتاين', 'غاليلو'], answer: 0 }
-      ]
-    };
+      currentUser:null, users:[], media:[], questions:[],
+      schedule:DAYS.map(()=>["","","",""])
+    });
 
-    const FAQS = [
-      { q: 'هل المنصة تشرح المناهج بالكامل؟', a: 'لا، تقدم أوراق تلخيص وامتحانات إلكترونية (30 ج/شهر)، وشرح الأجزاء غير المفهومة والشخصيات (50 ج).' },
-      { q: 'كيف يتم تفعيل الفيديوهات؟', a: 'اضغط اشترك الآن لإرسال رسالة تلقائية على واتساب 01122251199، ثم تقوم الإدارة بتفعيل حسابك لفترة محدودة من اللوحة الإدارية.' },
-      { q: 'هل يمكن إلغاء الاشتراك؟', a: 'نعم، يمكن إلغاء الاشتراك والتواصل مع خدمة العملاء 24 ساعة.' },
-      { q: 'ماذا أفعل إذا نسيت كلمة المرور؟', a: 'اكتب رقم الهاتف ليصلك رمز على Gmail ثم أدخله لتعيين كلمة مرور جديدة.' }
-    ];
-
-    function loadState() {
+    let state = (() => {
       try {
-        const raw = localStorage.getItem('smartflick_state_v1');
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY)||"{}");
+        const def = baseState();
+        return { ...def, ...raw, brand:{...def.brand,...(raw.brand||{})}, plans:Array.isArray(raw.plans)&&raw.plans.length?raw.plans:def.plans };
+      } catch { return baseState(); }
+    })();
+
+    let adminUnlocked = false;
+    const blobs = new Map();
+    const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const toast = m => { const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2500); };
+    const copyWallet = () => navigator.clipboard?.writeText(state.brand.wallet).then(()=>toast("تم نسخ رقم المحفظة ✓"));
+
+    const toYT = u => { const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/); return m?`https://www.youtube.com/embed/${m[1]}`:""; };
+    const toDR = u => { const m=String(u||"").match(/\/d\/([A-Za-z0-9_-]+)/); return m?`https://drive.google.com/file/d/${m[1]}/preview`:""; };
+
+    function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function openView(v){ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v)); document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v)); }
+
+    function renderBrandAndPlans(){
+      const b = state.brand;
+      brandTitle.textContent = b.title;
+      splashTitle.textContent = b.title.split("·")[0].trim();
+      heroTitle.textContent = b.hero;
+      heroDesc.textContent = b.desc;
+      dispWa.textContent = b.wa;
+      dispWallet.textContent = b.wallet;
+      dispEmail.textContent = b.email;
+      dispYt.textContent = b.ytHandle;
+      const waLink = `https://wa.me/${String(b.wa).replace(/\D/g,"")}`;
+      hdrWa.href = waLink; heroWa.href = waLink; cardWa.href = waLink;
+      cardEmail.href = `mailto:${encodeURIComponent(b.email)}?subject=${encodeURIComponent("اشتراك "+b.title)}`;
+      heroYt.href = b.ytUrl; cardYt.href = b.ytUrl;
+
+      plansGrid.innerHTML = state.plans.map(p=>`<div class="plan-card"><div><span class="tag">${esc(p.badge)}</span><h3>${esc(p.name)}</h3><div class="plan-price">${esc(p.price)} <span>${esc(p.period)}</span></div><p class="lead" style="font-size:.9rem;margin-top:6px;">${esc(p.desc)}</p></div><a class="btn btn-gold" href="${waLink}?text=${encodeURIComponent("اشتراك "+p.name+" ("+p.price+")")}" target="_blank" rel="noopener">اشترك الآن</a></div>`).join("");
+
+      adminPlansList.innerHTML = state.plans.map((p,i)=>`<div class="media-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;"><div><strong>${esc(p.name)}</strong> — <span style="color:var(--gold);">${esc(p.price)}</span></div><button class="btn-rose" type="button" onclick="delPlan(${i})">حذف</button></div>`).join("");
+
+      cfgTitle.value = b.title; cfgHero.value = b.hero; cfgDesc.value = b.desc;
+      cfgWa.value = b.wa; cfgWallet.value = b.wallet; cfgEmail.value = b.email;
+      cfgYtUrl.value = b.ytUrl; cfgYtHandle.value = b.ytHandle;
+      cfgAdminPass.value = state.adminPass; cfgSbUrl.value = state.sbUrl; cfgSbKey.value = state.sbKey; cfgRowId.value = state.rowId;
     }
 
-    let state = loadState();
-    function saveState() {
-      localStorage.setItem('smartflick_state_v1', JSON.stringify(state));
-      syncStateToCloud();
+    function renderMedia(){
+      mediaGrid.innerHTML = state.media.map(item=>{
+        const yt = item.source==="youtube" ? toYT(item.url) : "";
+        const dr = item.source==="drive" ? toDR(item.url) : "";
+        const blob = item.localKey ? blobs.get(item.localKey) : "";
+        let view = `<div class="doc-box"><div><strong>${esc(item.fileName||item.source)}</strong><br><a href="${esc(item.url||"#")}" target="_blank" rel="noopener" style="color:var(--cyan);">فتح الملف</a></div></div>`;
+        if(yt||dr) view = `<iframe class="media-frame" src="${esc(yt||dr)}" allowfullscreen loading="lazy"></iframe>`;
+        else if(blob && item.isVideo) view = `<video class="media-frame" src="${esc(blob)}" controls></video>`;
+        const delBtn = adminUnlocked ? `<button class="btn-rose" type="button" onclick="delMedia(${item.id})">حذف</button>` : "";
+        return `<div class="media-card"><strong>${esc(item.title)}</strong>${view}${delBtn}</div>`;
+      }).join("");
     }
 
-    async function syncStateToCloud() {
-      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
-      try {
-        const payload = {
-          id: CLOUD_CONFIG.rowId,
-          data: {
-            students: state.students,
-            summaries: state.summaries,
-            media: state.media,
-            exam: state.exam
-          }
-        };
-        await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?on_conflict=id`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': CLOUD_CONFIG.anonKey,
-            'Authorization': `Bearer ${CLOUD_CONFIG.anonKey}`,
-            'Prefer': 'resolution=merge-duplicates'
-          },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn('Cloud sync skipped:', err);
-      }
+    function renderAsk(){
+      askFeed.innerHTML = state.questions.map(q=>`<div class="bubble q"><small>${esc(q.student||"طالب")} · ${esc(q.subject)}</small>${esc(q.q)}</div><div class="bubble a"><small>المعلم</small>${esc(q.a||"بانتظار رد الإدارة...")}</div>`).join("");
+      adminQuestions.innerHTML = state.questions.map((q,i)=>`<div class="media-card" style="margin-bottom:10px;"><strong>${esc(q.student||"طالب")} — ${esc(q.subject)}:</strong><div>${esc(q.q)}</div><div style="display:flex;gap:8px;"><input id="rep_${i}" type="text" value="${esc(q.a||"")}" placeholder="اكتب الرد..." style="flex:1;" /><button class="btn-grad" type="button" onclick="replyQ(${i})">حفظ الرد</button></div></div>`).join("");
     }
 
-    async function pullStateFromCloud() {
-      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
-      try {
-        const res = await fetch(
-          `${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?id=eq.${encodeURIComponent(CLOUD_CONFIG.rowId)}&select=data`,
-          {
-            headers: {
-              'apikey': CLOUD_CONFIG.anonKey,
-              'Authorization': `Bearer ${CLOUD_CONFIG.anonKey}`
-            }
-          }
-        );
-        if (!res.ok) return;
-        const rows = await res.json();
-        const cloudData = rows?.[0]?.data;
-        if (!cloudData) return;
-        state = {
-          ...state,
-          students: Array.isArray(cloudData.students) ? cloudData.students : state.students,
-          summaries: Array.isArray(cloudData.summaries) ? cloudData.summaries : state.summaries,
-          media: Array.isArray(cloudData.media) ? cloudData.media : state.media,
-          exam: Array.isArray(cloudData.exam) ? cloudData.exam : state.exam
-        };
-        localStorage.setItem('smartflick_state_v1', JSON.stringify(state));
-        renderAll();
-      } catch (err) {
-        console.warn('Cloud pull skipped:', err);
-      }
+    function renderSchedule(){
+      schRows.innerHTML = DAYS.map((day,d)=>`<tr><td><strong>${day}</strong></td>${(state.schedule[d]||["","","",""]).map((v,s)=>`<td><input type="text" value="${esc(v)}" onchange="setSlot(${d},${s},this.value)" /></td>`).join("")}</tr>`).join("");
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    function renderUsers(){ usersRows.innerHTML = state.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.phone)}</td><td>${esc(u.age)}</td></tr>`).join(""); }
+
+    function saveBrandConfig(){
+      state.brand = { title:cfgTitle.value.trim(), hero:cfgHero.value.trim(), desc:cfgDesc.value.trim(), wa:cfgWa.value.trim(), wallet:cfgWallet.value.trim(), email:cfgEmail.value.trim(), ytUrl:cfgYtUrl.value.trim(), ytHandle:cfgYtHandle.value.trim() };
+      save(); renderBrandAndPlans(); pushCloud(); toast("تم حفظ الهوية والتواصل ✓");
+    }
+    function addPlan(){
+      if(!pName.value.trim()||!pPrice.value.trim()) return;
+      state.plans.push({ badge:pBadge.value.trim()||"باقة", name:pName.value.trim(), price:pPrice.value.trim(), period:pPeriod.value.trim()||"", desc:pDesc.value.trim() });
+      pBadge.value=pName.value=pPrice.value=pPeriod.value=pDesc.value="";
+      save(); renderBrandAndPlans(); pushCloud(); toast("تمت إضافة الباقة ✓");
+    }
+    function delPlan(i){ state.plans.splice(i,1); save(); renderBrandAndPlans(); pushCloud(); }
+    function saveCloudConfig(){ state.adminPass = cfgAdminPass.value.trim()||state.adminPass; state.sbUrl = cfgSbUrl.value.trim(); state.sbKey = cfgSbKey.value.trim(); state.rowId = cfgRowId.value.trim()||"smart_flick_main"; save(); toast("تم حفظ إعدادات الإدارة والسحابة ✓"); }
+    function exportJson(){ const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="smart-flick-backup.json"; a.click(); }
+
+    function delMedia(id){ if(!adminUnlocked) return; state.media = state.media.filter(x=>x.id!==id); save(); renderMedia(); pushCloud(); }
+    function replyQ(i){ if(!adminUnlocked) return; state.questions[i].a = document.getElementById(`rep_${i}`).value.trim(); save(); renderAsk(); pushCloud(); toast("تم حفظ الرد ✓"); }
+    function setSlot(d,s,v){ if(!Array.isArray(state.schedule[d])) state.schedule[d]=["","","",""]; state.schedule[d][s]=v; save(); }
+
+    async function pushCloud(){
+      try{
+        const r = await fetch(`${state.sbUrl}/rest/v1/${SB_TABLE}?on_conflict=id`,{ method:"POST", headers:{"Content-Type":"application/json","apikey":state.sbKey,"Authorization":`Bearer ${state.sbKey}`,"Prefer":"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify([{id:state.rowId,data:state}]) });
+        if(!r.ok) throw 0;
+        toast("تمت المزامنة السحابية ✓");
+      }catch{ toast("تم الحفظ محلياً"); }
+    }
+    async function pullCloud(){
+      try{
+        const r = await fetch(`${state.sbUrl}/rest/v1/${SB_TABLE}?id=eq.${encodeURIComponent(state.rowId)}&select=data`,{headers:{"apikey":state.sbKey,"Authorization":`Bearer ${state.sbKey}`}});
+        if(!r.ok) throw 0;
+        const rows = await r.json();
+        if(rows?.[0]?.data){ state={...baseState(),...rows[0].data}; save(); mount(); }
+      }catch{}
     }
 
-    function hideSplash() {
-      const s = document.getElementById('splashScreen');
-      s.classList.add('hide');
-      setTimeout(() => s.style.display = 'none', 350);
-    }
-    setTimeout(hideSplash, 1400);
-
-    function toggleTheme() {
-      document.documentElement.classList.toggle('dark');
-    }
-    function toggleMono() {
-      document.documentElement.classList.toggle('mono');
+    function applyLang(code){
+      state.lang = code;
+      document.documentElement.lang = code;
+      document.documentElement.dir = RTL.has(code) ? "rtl" : "ltr";
+      document.cookie = `googtrans=/ar/${code};path=/`;
+      const gt = document.querySelector(".goog-te-combo");
+      if(gt){ gt.value = code; gt.dispatchEvent(new Event("change")); }
+      save();
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    function openAuthModal(mode) {
-      setAuthMode(mode);
-      openModal('authModal');
-    }
-    function setAuthMode(mode) {
-      document.getElementById('registerForm').style.display = mode === 'register' ? 'block' : 'none';
-      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
-      document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none';
-      document.getElementById('btnAuthRegister').classList.toggle('active', mode === 'register');
-      document.getElementById('btnAuthLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('btnAuthForgot').classList.toggle('active', mode === 'forgot');
+    function mount(){
+      langSelect.innerHTML = LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
+      langSelect.value = state.lang || "ar";
+      document.documentElement.setAttribute("data-theme", state.theme || "dark");
+      document.documentElement.dir = RTL.has(state.lang) ? "rtl" : "ltr";
+      kpiMedia.textContent = state.media.length;
+      kpiAsk.textContent = state.questions.length;
+      userBadge.textContent = state.currentUser ? `${state.currentUser.name} · ${state.currentUser.email}` : "حساب الطالب";
+      renderBrandAndPlans(); renderMedia(); renderAsk(); renderSchedule(); renderUsers(); save();
+      authGate.classList.toggle("show", !state.currentUser);
     }
 
-    function handleRegister(e) {
+    document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
+    document.querySelectorAll(".admin-tab").forEach(b=>b.addEventListener("click",()=>{
+      document.querySelectorAll(".admin-tab").forEach(x=>x.classList.remove("active"));
+      document.querySelectorAll(".admin-sec").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active"); document.getElementById(b.dataset.sec).classList.add("active");
+    }));
+    langSelect.addEventListener("change",e=>applyLang(e.target.value));
+    themeToggle.addEventListener("click",()=>{ state.theme = state.theme==="dark"?"light":"dark"; document.documentElement.setAttribute("data-theme",state.theme); save(); });
+    saveSch.addEventListener("click",()=>{ save(); pushCloud(); });
+
+    regForm.addEventListener("submit",e=>{
       e.preventDefault();
-      const student = {
-        name: regName.value.trim(),
-        email: regEmail.value.trim(),
-        phone: regPhone.value.trim(),
-        pass: regPass.value,
-        grade: regGrade.value.trim(),
-        dob: regDob.value,
-        activeUntil: 0
-      };
-      const idx = state.students.findIndex(s => s.email === student.email || s.phone === student.phone);
-      if (idx >= 0) state.students[idx] = { ...state.students[idx], ...student };
-      else state.students.push(student);
-      state.sessionEmail = student.email;
-      saveState();
-      closeModal('authModal');
-      renderAll();
-      showToast('تم إنشاء الحساب بنجاح');
-    }
-
-    function handleLogin(e) {
+      const u = { name:regName.value.trim(), email:regEmail.value.trim(), phone:regPhone.value.trim(), password:regPass.value, age:regAge.value.trim() };
+      state.currentUser = u; state.users.unshift(u); save(); renderUsers(); pushCloud(); authGate.classList.remove("show");
+    });
+    askForm.addEventListener("submit",e=>{
       e.preventDefault();
-      const id = loginId.value.trim();
-      const pass = loginPass.value;
-      const found = state.students.find(s => (s.email === id || s.phone === id) && s.pass === pass);
-      if (!found) return showToast('بيانات الدخول غير صحيحة');
-      state.sessionEmail = found.email;
-      saveState();
-      closeModal('authModal');
-      renderAll();
-      showToast('أهلاً بك ' + found.name);
-    }
+      state.questions.push({ id:Date.now(), student:state.currentUser?.name||"طالب", subject:askSubject.value.trim(), q:askText.value.trim(), a:"" });
+      askText.value=""; save(); renderAsk(); pushCloud();
+    });
+    adminUnlockBtn.addEventListener("click",()=>{
+      if(adminPassInput.value === state.adminPass){
+        adminUnlocked = true; adminLockBox.style.display="none"; adminPanel.style.display="block";
+        renderBrandAndPlans(); renderMedia(); renderAsk(); renderUsers(); toast("تم فتح لوحة الإدارة الشاملة ✓");
+      } else toast("كلمة المرور غير صحيحة");
+    });
+    adminMediaForm.addEventListener("submit",e=>{
+      e.preventDefault(); if(!adminUnlocked) return;
+      const file = mFile.files?.[0];
+      let localKey="", isVideo=false, fileName="";
+      if(file){ localKey=String(Date.now()); blobs.set(localKey,URL.createObjectURL(file)); isVideo=file.type.startsWith("video/"); fileName=file.name; }
+      state.media.unshift({ id:Date.now(), title:mTitle.value.trim(), source:mSource.value, url:mUrl.value.trim(), localKey, isVideo, fileName });
+      e.target.reset(); save(); renderMedia(); pushCloud(); toast("تم نشر المحتوى ✓");
+    });
 
-    function handleForgot(e) {
-      e.preventDefault();
-      const phone = forgotPhone.value.trim();
-      const user = state.students.find(s => s.phone === phone);
-      if (!user) return showToast('رقم الهاتف غير مسجل');
-
-      if (!state.pendingOtp) {
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        state.pendingOtp = { email: user.email, code };
-        saveState();
-        document.getElementById('otpBox').style.display = 'block';
-        document.getElementById('forgotBtn').textContent = 'تأكيد الرمز وتغيير كلمة المرور';
-        showToast('تم إرسال رمز تجريبي إلى ' + user.email + ' : ' + code);
-        return;
-      }
-
-      if (otpCode.value.trim() !== state.pendingOtp.code) return showToast('رمز التحقق غير صحيح');
-      user.pass = newPass.value || user.pass;
-      state.pendingOtp = null;
-      saveState();
-      closeModal('authModal');
-      showToast('تم تحديث كلمة المرور بنجاح');
-    }
-
-    function requestWhatsApp(planName) {
-      const user = state.students.find(s => s.email === state.sessionEmail);
-      const text = encodeURIComponent(
-        `مرحباً أستاذ إبراهيم، أريد الاشتراك في ${planName} بمنصة تِكّة ذكاء.\nالاسم: ${user ? user.name : 'غير مسجل'}\nالهاتف: ${user ? user.phone : ''}\nGmail: ${user ? user.email : ''}`
-      );
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
-    }
-
-    function getCurrentStudent() {
-      return state.students.find(s => s.email === state.sessionEmail) || null;
-    }
-
-    function isVideoActive() {
-      const u = getCurrentStudent();
-      return Boolean(u && u.activeUntil && Date.now() < u.activeUntil);
-    }
-
-    function toEmbedUrl(url, type) {
-      if (type === 'youtube') {
-        const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
-        return m ? `https://www.youtube.com/embed/${m[1]}` : url;
-      }
-      const dm = url.match(/\/d\/([A-Za-z0-9_-]+)/);
-      return dm ? `https://drive.google.com/file/d/${dm[1]}/preview` : url;
-    }
-
-    function switchTab(tab) {
-      ['summaries', 'media', 'exam'].forEach(t => {
-        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
-      });
-      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    }
-
-    function switchAdminTab(tab) {
-      ['students', 'addSummary', 'addExam', 'addMedia'].forEach(t => {
-        document.getElementById('admin-' + t).style.display = t === tab ? 'block' : 'none';
-      });
-      document.querySelectorAll('[data-admin]').forEach(b => b.classList.toggle('active', b.dataset.admin === tab));
-    }
-
-    function openAdminGate() {
-      if (state.adminUnlocked) {
-        document.getElementById('adminPanel').style.display = 'block';
-        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
-      openModal('adminGateModal');
-    }
-
-    function verifyAdminPass() {
-      if (document.getElementById('adminPassInput').value !== ADMIN_PASS) {
-        return showToast('رمز المرور غير صحيح');
-      }
-      state.adminUnlocked = true;
-      saveState();
-      closeModal('adminGateModal');
-      document.getElementById('adminPanel').style.display = 'block';
-      renderAdminStudents();
-      showToast('تم فتح اللوحة الإدارية');
-    }
-
-    function lockAdmin() {
-      state.adminUnlocked = false;
-      saveState();
-      document.getElementById('adminPanel').style.display = 'none';
-    }
-
-    function activateStudent(email, days) {
-      const s = state.students.find(x => x.email === email);
-      if (!s) return;
-      s.activeUntil = Date.now() + days * 24 * 60 * 60 * 1000;
-      saveState();
-      renderAll();
-      showToast(`تم تفعيل ${s.name} لمدة ${days} أيام`);
-    }
-
-    function revokeStudent(email) {
-      const s = state.students.find(x => x.email === email);
-      if (!s) return;
-      s.activeUntil = 0;
-      saveState();
-      renderAll();
-      showToast('تم إيقاف التفعيل');
-    }
-
-    function addSummary() {
-      const title = sumTitle.value.trim();
-      const body = sumBody.value.trim();
-      if (!title || !body) return showToast('أكمل العنوان والمحتوى');
-      state.summaries.unshift({ title, plan: sumPlan.value, body });
-      saveState();
-      sumTitle.value = ''; sumBody.value = '';
-      renderSummaries();
-      showToast('تم نشر ورقة التلخيص');
-    }
-
-    function addExamQuestion() {
-      const q = examQ.value.trim();
-      const options = [opt0.value.trim(), opt1.value.trim(), opt2.value.trim(), opt3.value.trim()];
-      if (!q || options.some(o => !o)) return showToast('أكمل السؤال والاختيارات الأربعة');
-      state.exam.push({ q, options, answer: Number(examAns.value) || 0 });
-      saveState();
-      examQ.value = ''; opt0.value = ''; opt1.value = ''; opt2.value = ''; opt3.value = '';
-      renderExam();
-      showToast('تمت إضافة السؤال');
-    }
-
-    function addMediaItem() {
-      const title = mediaTitle.value.trim();
-      const url = mediaUrl.value.trim();
-      if (!title || !url) return showToast('أكمل العنوان والرابط');
-      state.media.unshift({ title, type: mediaType.value, url });
-      saveState();
-      mediaTitle.value = ''; mediaUrl.value = '';
-      renderMedia();
-      showToast('تمت إضافة العنصر');
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'smartflick-backup.json';
-      a.click();
-    }
-
-    function renderSummaries() {
-      document.getElementById('tab-summaries').innerHTML = `<div class="grid-2">` + state.summaries.map(s => `
-        <div class="card">
-          <span class="pill" style="background:#dbeafe;color:#1d4ed8;">${s.plan}</span>
-          <h3 style="margin:8px 0 6px;">${s.title}</h3>
-          <p class="muted" style="margin:0;">${s.body}</p>
-        </div>
-      `).join('') + `</div>`;
-    }
-
-    function renderMedia() {
-      const active = isVideoActive();
-      const adminPreview = Boolean(state.adminUnlocked);
-      document.getElementById('tab-media').innerHTML = `<div class="grid-2">` + state.media.map(m => {
-        const embedUrl = toEmbedUrl(m.url, m.type);
-        const canShow = (m.type === 'drive') || active || adminPreview;
-        if (!canShow) {
-          return `
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <h3 style="margin:0;">${m.title}</h3>
-                <span class="pill" style="background:#fee2e2;color:#991b1b;">مقفل</span>
-              </div>
-              <p class="muted">هذا الفيديو مقفل حالياً — اطلب الاشتراك من واتساب أو فعّل الحساب من اللوحة الإدارية (المسجلون).</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-green" onclick="requestWhatsApp('${m.title}')">اطلب التفعيل عبر واتساب</button>
-                <button class="btn" onclick="openAdminGate()">تفعيل من الإدارة</button>
-              </div>
-            </div>
-          `;
-        }
-        return `
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-              <h3 style="margin:0;">${m.title}</h3>
-              <span class="pill" style="background:#dcfce7;color:#166534;">${adminPreview && !active ? 'معاينة أدمن' : 'مفعّل'}</span>
-            </div>
-            <div class="aspect-video">
-              <iframe src="${embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="muted">${m.type === 'youtube' ? 'يوتيوب' : 'جوجل درايف'}</span>
-              <a class="btn" href="${m.url}" target="_blank" rel="noopener noreferrer">فتح في نافذة جديدة</a>
-            </div>
-          </div>
-        `;
-      }).join('') + `</div>`;
-    }
-
-    function renderExam() {
-      const box = document.getElementById('tab-exam');
-      box.innerHTML = state.exam.map((item, idx) => `
-        <div class="card" style="margin-bottom:12px;">
-          <div style="font-weight:800;margin-bottom:8px;">${idx + 1}. ${item.q}</div>
-          ${item.options.map((op, oi) => `
-            <label style="display:block;margin-bottom:6px;cursor:pointer;">
-              <input type="radio" name="q${idx}" value="${oi}" /> ${op}
-            </label>
-          `).join('')}
-        </div>
-      `).join('') + `<button class="btn btn-primary" onclick="gradeExam()">تسليم الامتحان ومعرفة النتيجة</button><div id="examResult" style="margin-top:12px;font-weight:900;"></div>`;
-    }
-
-    function gradeExam() {
-      let score = 0;
-      state.exam.forEach((item, idx) => {
-        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
-        if (chosen && Number(chosen.value) === item.answer) score++;
-      });
-      document.getElementById('examResult').textContent = `نتيجتك: ${score} من ${state.exam.length}`;
-    }
-
-    function renderFaq() {
-      document.getElementById('faqList').innerHTML = FAQS.map(f => `
-        <div class="card">
-          <div style="font-weight:900;margin-bottom:6px;">${f.q}</div>
-          <div class="muted">${f.a}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderAdminStudents() {
-      const el = document.getElementById('admin-students');
-      el.innerHTML = `<div style="overflow-x:auto;"><table>
-        <thead><tr><th>الاسم</th><th>Gmail</th><th>الهاتف</th><th>الصف</th><th>الحالة</th><th>إجراء</th></tr></thead>
-        <tbody>${state.students.map(s => {
-          const active = s.activeUntil && Date.now() < s.activeUntil;
-          const status = active ? `مفعل حتى ${new Date(s.activeUntil).toLocaleDateString('ar-EG')}` : 'غير مفعل';
-          return `<tr>
-            <td>${s.name}</td>
-            <td>${s.email}</td>
-            <td>${s.phone}</td>
-            <td>${s.grade}</td>
-            <td>${status}</td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-green" onclick="activateStudent('${s.email}', 30)">تفعيل 30 يوم</button>
-              <button class="btn btn-red" onclick="revokeStudent('${s.email}')">إيقاف</button>
-            </td>
-          </tr>`;
-        }).join('')}</tbody>
-      </table></div>`;
-    }
-
-    function renderSessionUI() {
-      const u = getCurrentStudent();
-      const badge = document.getElementById('sessionBadge');
-      const box = document.getElementById('accessStatusBox');
-      if (!u) {
-        badge.textContent = 'زائر';
-        box.textContent = 'حالة الفيديوهات: مقفلة — سجل حسابك ثم اطلب الاشتراك من واتساب.';
-        return;
-      }
-      badge.textContent = u.name;
-      if (isVideoActive()) {
-        box.textContent = `حالة الفيديوهات: مفعّلة حتى ${new Date(u.activeUntil).toLocaleDateString('ar-EG')}.`;
-      } else {
-        box.textContent = 'حالة الفيديوهات: بانتظار تفعيل الإدارة من «المسجلون».';
-      }
-    }
-
-    function renderAll() {
-      renderSessionUI();
-      renderSummaries();
-      renderMedia();
-      renderExam();
-      renderFaq();
-      if (state.adminUnlocked) {
-        document.getElementById('adminPanel').style.display = 'block';
-        renderAdminStudents();
-      }
-    }
-
-    renderAll();
-    pullStateFromCloud();
+    window.googleTranslateElementInit = () => new google.translate.TranslateElement({ pageLanguage:"ar", autoDisplay:false }, "google_translate_element");
+    setTimeout(()=>splash.classList.add("hide"), 1300);
+    mount(); pullCloud();
   </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 </body>
 </html>
