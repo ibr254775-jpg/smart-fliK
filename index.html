@@ -354,6 +354,18 @@
     const ST_KEY = "sf_student_profile_v2";
     const LANG_KEY = "sf_lang_v1";
     const CFG_KEY = "sf_sb_client_cfg_v1";
+
+    (function seedCloudConfig() {
+      try {
+        const cur = JSON.parse(localStorage.getItem("sf_sb_client_cfg_v1") || "{}");
+        if (!cur.url || !cur.key) {
+          localStorage.setItem("sf_sb_client_cfg_v1", JSON.stringify({
+            url: "https://cfhiwovvivrtbhshegkl.supabase.co",
+            key: "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-"
+          }));
+        }
+      } catch (_) {}
+    })();
     const DAYS_AR = ["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
     const DAYS_EN = ["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
 
@@ -552,8 +564,8 @@
     }
     function openCloudModal() {
       const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
-      sbUrl.value = cfg.url || "";
-      sbKey.value = cfg.key || "";
+      sbUrl.value = cfg.url || "https://cfhiwovvivrtbhshegkl.supabase.co";
+      sbKey.value = cfg.key || "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-";
       cloudModal.classList.add("show");
     }
     async function initCloudClient() {
