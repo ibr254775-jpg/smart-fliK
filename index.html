@@ -199,6 +199,7 @@
         <button class="nav-btn" data-v="ask" data-i18n="nav_ask">🙋‍♂️ اسأل معلم</button>
         <button class="nav-btn" data-v="schedule" data-i18n="nav_schedule">🗓️ الجدول</button>
         <button class="nav-btn" data-v="account" data-i18n="nav_account">🎓 حسابي</button>
+        <button class="nav-btn" data-v="admin">🛠️ الإدارة</button>
       </nav>
       <div class="header-actions">
         <button class="icon-btn" id="langToggleBtn" onclick="toggleLang()">🌐 English</button>
@@ -303,6 +304,97 @@
     </section>
   </div>
 
+    <section id="view-admin" class="view">
+      <div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="font-weight:900;">🛠️ لوحة الإدارة المدمجة — Smart Flick</h2>
+          <p style="color:var(--muted);font-size:.86rem;">إدارة الفيديوهات، الباقات، الطلاب، والرد على الأسئلة مباشرة من داخل المنصة.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="admPassInput" type="password" placeholder="كلمة مرور الإدارة" style="width:190px;" />
+          <button class="btn btn-primary" onclick="unlockEmbeddedAdmin()">فتح اللوحة</button>
+          <button class="icon-btn" onclick="lockEmbeddedAdmin()">قفل</button>
+        </div>
+      </div>
+
+      <div id="embeddedAdminGate" class="locked-box" style="margin-bottom:14px;">
+        🔒 اللوحة الإدارية مقفولة. أدخل كلمة المرور للوصول إلى أدوات التحكم.
+      </div>
+
+      <div id="embeddedAdminBody" style="display:none;">
+        <style>
+          #embeddedAdminBody .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px;}
+          #embeddedAdminBody .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+          #embeddedAdminBody .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+          #embeddedAdminBody .btn-sky{background:var(--accent);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:800;cursor:pointer;}
+          #embeddedAdminBody .btn-purple{background:#6366f1;color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:800;cursor:pointer;}
+          #embeddedAdminBody .btn-green{background:var(--ok);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:800;cursor:pointer;}
+          #embeddedAdminBody .btn-rose{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(225,29,72,.35);padding:9px 14px;border-radius:10px;font-weight:800;cursor:pointer;}
+        </style>
+        
+    <div class="card row" style="justify-content:space-between">
+      <div><h1>لوحة الإدارة — Smart Flick</h1><div id="admConnTxt" style="color:var(--muted);font-size:.85rem">غير متصل</div></div>
+      <div class="row">
+        <input id="admSbUrl" placeholder="Supabase URL" style="width:240px" />
+        <input id="admSbKey" placeholder="Supabase Anon/Publishable Key" style="width:240px" />
+        <button class="btn-sky" onclick="admConnect()">اتصال</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:10px">1. إضافة فيديو / امتحان / ملخص (ورفع للسحابة)</h2>
+      <form id="addMediaForm" class="grid-2">
+        <input id="mTitle" placeholder="عنوان الدرس أو الملخص" required />
+        <select id="mSubject">
+          <option value="ar">اللغة العربية</option>
+          <option value="so">الدراسات الاجتماعية</option>
+          <option value="sc">العلوم</option>
+          <option value="ma">الرياضيات</option>
+          <option value="en">اللغة الإنجليزية</option>
+        </select>
+        <select id="mKind">
+          <option value="video">فيديو</option><option value="exam">امتحان إلكتروني</option><option value="summary">ملخص</option>
+        </select>
+        <select id="mSource">
+          <option value="storage">رفع للسحابة (Storage)</option><option value="youtube">YouTube</option><option value="drive">Google Drive</option>
+        </select>
+        <select id="mAccess">
+          <option value="enrolled">للمشتركين فقط</option><option value="public">متاح للجميع</option><option value="locked_all">مقفول عن الكل</option>
+        </select>
+        <input id="mUrl" placeholder="رابط YouTube أو Drive أو الامتحان" />
+        <input id="mFile" type="file" />
+        <button class="btn-green" type="submit">نشر للطلاب</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:10px">2. تفعيل / إقفال الفيديوهات للكل أو لطالب محدد</h2>
+      <div id="mediaControls" class="grid-2"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:10px">3. الأسعار والباقات (الافتراضي: شخصيات المنهج 50ج / امتحانات وملخصات 30ج)</h2>
+      <div class="grid-2">
+        <input id="cfgWa" placeholder="رقم واتساب" />
+        <input id="cfgWallet" placeholder="رقم المحفظة" />
+      </div>
+      <textarea id="cfgPlans" rows="7" style="width:100%;margin-top:10px"></textarea>
+      <button class="btn-purple" style="margin-top:10px" onclick="savePlans()">حفظ الأسعار في السحابة</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:10px">4. الطلاب وتفعيل الاشتراكات</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>الجيميل</th><th>الهاتف</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="stBody"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:10px">5. الرد على أسئلة الطلاب</h2>
+      <div id="qBox" class="grid-2"></div>
+    </div>
+  
+      </div>
+    </section>
+
   <div class="modal-bg" id="lessonModal" onclick="if(event.target===this)this.classList.remove('show')">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -358,10 +450,10 @@
     (function seedCloudConfig() {
       try {
         const cur = JSON.parse(localStorage.getItem("sf_sb_client_cfg_v1") || "{}");
-        if (!cur.url || !cur.key) {
+        if (!cur.url || !cur.key || String(cur.key).startsWith("sb_publishable_")) {
           localStorage.setItem("sf_sb_client_cfg_v1", JSON.stringify({
             url: "https://cfhiwovvivrtbhshegkl.supabase.co",
-            key: "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-"
+            key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmaGl3b3Z2aXZydGJoc2hlZ2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDUzODMsImV4cCI6MjExMzI4MTM4M30.x4l8KpOrmPCFr9sX3_HcVca6ie2Yyvq1U6kW4D_cDjQ"
           }));
         }
       } catch (_) {}
@@ -497,7 +589,14 @@
       ].join("");
 
       coursesGrid.innerHTML = SUBJECTS_META.filter(s => activeSubjKey === "all" || s.key === activeSubjKey).map(s => {
-        const count = state.media.filter(m => m.subject_key === s.key).length;
+        const count = state.media.filter(m => {
+          const k = (m.subject_key || "").toLowerCase();
+          return k === s.key || (s.key === "ar" && (m.subject || "").includes("العربية"))
+            || (s.key === "so" && (m.subject || "").includes("الدراسات"))
+            || (s.key === "sc" && (m.subject || "").includes("العلوم"))
+            || (s.key === "ma" && (m.subject || "").includes("الرياضيات"))
+            || (s.key === "en" && (m.subject || "").includes("الإنجليزية"));
+        }).length;
         return `<div class="card"><div><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><h3>${lang === "ar" ? s.ar : s.en}</h3><span class="badge">${count}</span></div><p style="color:var(--muted);font-size:.88rem;">${lang === "ar" ? s.descAr : s.descEn}</p></div><div style="display:grid;gap:10px;"><div class="bar-bg"><div class="bar-fill" style="width:${s.progress}%"></div></div><button class="btn btn-primary" onclick="openCourseModal('${s.key}')">${t.open_subj}</button></div></div>`;
       }).join("");
 
@@ -516,8 +615,25 @@
     function openCourseModal(key) {
       const meta = SUBJECTS_META.find(s => s.key === key);
       modalTitle.textContent = meta ? (lang === "ar" ? meta.ar : meta.en) : key;
-      const items = state.media.filter(m => m.subject_key === key);
-      modalItems.innerHTML = items.length ? items.map(m => `<div class="card"><h3>${esc(m.title)}</h3><a class="btn btn-primary" href="${esc(m.url)}" target="_blank">فتح المحتوى</a></div>`).join("") : `<div class="locked-box">لا يوجد محتوى مضاف لهذه المادة بعد.</div>`;
+      const items = state.media.filter(m => {
+        const k = (m.subject_key || "").toLowerCase();
+        return k === key || (key === "ar" && (m.subject || "").includes("العربية"))
+          || (key === "so" && (m.subject || "").includes("الدراسات"))
+          || (key === "sc" && (m.subject || "").includes("العلوم"))
+          || (key === "ma" && (m.subject || "").includes("الرياضيات"))
+          || (key === "en" && (m.subject || "").includes("الإنجليزية"));
+      });
+      modalItems.innerHTML = items.length ? items.map(m => {
+        const u = String(m.url || "");
+        const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+        let player = "";
+        if (yt) {
+          player = `<iframe src="https://www.youtube.com/embed/${yt[1]}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;" allowfullscreen></iframe>`;
+        } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(u)) {
+          player = `<video controls src="${esc(u)}" style="width:100%;border-radius:12px;background:#000;"></video>`;
+        }
+        return `<div class="card"><div><span class="badge">${esc(m.kind || "video")}</span><h3 style="margin-top:6px;">${esc(m.title)}</h3></div>${player}<a class="btn btn-primary" href="${esc(u)}" target="_blank">فتح في نافذة جديدة</a></div>`;
+      }).join("") : `<div class="locked-box">لا يوجد محتوى مضاف لهذه المادة بعد.</div>`;
       lessonModal.classList.add("show");
     }
 
@@ -565,7 +681,7 @@
     function openCloudModal() {
       const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
       sbUrl.value = cfg.url || "https://cfhiwovvivrtbhshegkl.supabase.co";
-      sbKey.value = cfg.key || "sb_publishable_4PwQvSyji6jd6TDwepy8ow_2Gce7Qk-";
+      sbKey.value = cfg.key || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmaGl3b3Z2aXZydGJoc2hlZ2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDUzODMsImV4cCI6MjExMzI4MTM4M30.x4l8KpOrmPCFr9sX3_HcVca6ie2Yyvq1U6kW4D_cDjQ";
       cloudModal.classList.add("show");
     }
     async function initCloudClient() {
@@ -593,7 +709,7 @@
         renderAll();
         updateCloudBadge(true, "متصل سحابياً — تمت المزامنة");
         if (showToast) alert("تمت المزامنة ✓");
-      } catch (_) { updateCloudBadge(false, "خطأ في قراءة السحابة"); }
+      } catch (err) { updateCloudBadge(false, "خطأ في قراءة السحابة: " + (err?.message || "")); }
     }
     cloudForm.onsubmit = async e => {
       e.preventDefault();
@@ -644,6 +760,154 @@
 
     applyLang();
     initCloudClient();
+  
+    const ADMIN_PASS = "23102012";
+    function unlockEmbeddedAdmin() {
+      const inp = document.getElementById("admPassInput");
+      if (!inp) return;
+      if (inp.value === ADMIN_PASS) {
+        document.getElementById("embeddedAdminGate").style.display = "none";
+        document.getElementById("embeddedAdminBody").style.display = "block";
+        const u = document.getElementById("admSbUrl");
+        const k = document.getElementById("admSbKey");
+        let cfg = {};
+        try { cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch (_) {}
+        if (u) u.value = cfg.url || "https://cfhiwovvivrtbhshegkl.supabase.co";
+        if (k) k.value = cfg.key || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmaGl3b3Z2aXZydGJoc2hlZ2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDUzODMsImV4cCI6MjExMzI4MTM4M30.x4l8KpOrmPCFr9sX3_HcVca6ie2Yyvq1U6kW4D_cDjQ";
+        const wa = document.getElementById("cfgWa");
+        const wl = document.getElementById("cfgWallet");
+        const pl = document.getElementById("cfgPlans");
+        if (wa) wa.value = WA_NUM;
+        if (wl) wl.value = WALLET_NUM;
+        if (pl && !pl.value) pl.value = JSON.stringify(state.plans || [], null, 2);
+        renderEmbeddedAdmin();
+      } else {
+        alert("كلمة مرور الإدارة غير صحيحة");
+      }
+    }
+    function lockEmbeddedAdmin() {
+      const body = document.getElementById("embeddedAdminBody");
+      const gate = document.getElementById("embeddedAdminGate");
+      const inp = document.getElementById("admPassInput");
+      if (body) body.style.display = "none";
+      if (gate) gate.style.display = "block";
+      if (inp) inp.value = "";
+    }
+    async function admConnect() {
+      const url = document.getElementById("admSbUrl")?.value?.trim();
+      const key = document.getElementById("admSbKey")?.value?.trim();
+      if (!url || !key) return alert("أدخل URL و Key");
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url, key }));
+      if (window.supabase?.createClient) {
+        sb = window.supabase.createClient(url, key);
+      }
+      await pullCloud(true);
+      const ct = document.getElementById("admConnTxt");
+      if (ct) ct.textContent = sb ? "متصل سحابياً ✓" : "غير متصل";
+      renderEmbeddedAdmin();
+    }
+    async function savePlans() {
+      const pl = document.getElementById("cfgPlans")?.value || "";
+      let parsed;
+      try {
+        parsed = JSON.parse(pl);
+        if (!Array.isArray(parsed)) throw new Error("يجب أن يكون مصفوفة JSON");
+      } catch (err) {
+        return alert("صيغة الباقات غير صحيحة: " + err.message);
+      }
+      state.plans = parsed;
+      localStorage.setItem("sf_plans_v1", JSON.stringify(parsed));
+      if (sb) {
+        try {
+          const { error } = await sb.from("platform_config").upsert({ id: "smart_flick_main", plans: parsed });
+          if (error) return alert("تعذر الحفظ سحابياً: " + error.message);
+        } catch (err) {
+          return alert("تعذر الحفظ سحابياً: " + err.message);
+        }
+      }
+      renderAll();
+      alert("تم حفظ الأسعار والباقات ✓");
+    }
+    function renderEmbeddedAdmin() {
+      const mc = document.getElementById("mediaControls");
+      if (mc) {
+        mc.innerHTML = (state.media || []).map(m => `
+          <div class="card" style="margin:0;">
+            <strong>${esc(m.title)}</strong>
+            <div style="color:var(--muted);font-size:.82rem;margin:4px 0;">${esc(m.subject || m.subject_key || "")} · ${esc(m.kind || "video")}</div>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn-rose" onclick="admDeleteMedia('${esc(m.id)}')">حذف</button>
+            </div>
+          </div>
+        `).join("") || '<div class="locked-box">لا توجد مواد مضافة بعد.</div>';
+      }
+      const qb = document.getElementById("qBox");
+      if (qb) {
+        qb.innerHTML = (state.questions || []).map(q => `
+          <div class="card" style="margin:0;">
+            <strong>${esc(q.student_name || "طالب")} · ${esc(q.subject || "")}</strong>
+            <div style="margin:6px 0;">${esc(q.question)}</div>
+            <div class="row">
+              <input id="adm_ans_${esc(q.id)}" value="${esc(q.answer || "")}" style="flex:1;" />
+              <button class="btn-sky" onclick="admAnswerQ('${esc(q.id)}')">حفظ الرد</button>
+            </div>
+          </div>
+        `).join("") || '<div class="locked-box">لا توجد أسئلة بعد.</div>';
+      }
+    }
+    async function admDeleteMedia(id) {
+      if (!sb) return alert("غير متصل بـ Supabase");
+      const { error } = await sb.from("library_media").delete().eq("id", id);
+      if (error) return alert("تعذر الحذف: " + error.message);
+      await pullCloud(false);
+      renderEmbeddedAdmin();
+    }
+    async function admAnswerQ(id) {
+      if (!sb) return alert("غير متصل بـ Supabase");
+      const val = document.getElementById("adm_ans_" + id)?.value?.trim() || "";
+      const { error } = await sb.from("questions").update({ answer: val }).eq("id", id);
+      if (error) return alert("تعذر حفظ الرد: " + error.message);
+      await pullCloud(false);
+      renderEmbeddedAdmin();
+      alert("تم حفظ الرد ✓");
+    }
+    (function bindEmbeddedAdminForm() {
+      const admForm = document.getElementById("addMediaForm");
+      if (!admForm) return;
+      admForm.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!sb) return alert("اربط Supabase أولاً من إعدادات السحابة");
+        const subjSel = document.getElementById("mSubject");
+        const subjKey = subjSel?.value || "ar";
+        const subjLabel = subjSel?.options?.[subjSel.selectedIndex]?.text || subjKey;
+        const kind = document.getElementById("mKind")?.value || "video";
+        const src = document.getElementById("mSource")?.value || "url";
+        let url = document.getElementById("mUrl")?.value?.trim() || "";
+        if (src === "storage") {
+          const f = document.getElementById("mFile")?.files?.[0];
+          if (!f) return alert("اختر ملفاً أولاً");
+          const path = `${Date.now()}_${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const up = await sb.storage.from("smart-flick-media").upload(path, f, { upsert: true });
+          if (up.error) return alert("فشل الرفع إلى Storage: " + up.error.message);
+          url = sb.storage.from("smart-flick-media").getPublicUrl(path).data.publicUrl;
+        }
+        if (!url) return alert("أدخل رابط المحتوى أو ارفع ملفاً");
+        const row = {
+          title: document.getElementById("mTitle")?.value?.trim() || "درس جديد",
+          subject_key: subjKey,
+          subject: subjLabel,
+          kind,
+          url
+        };
+        const { error } = await sb.from("library_media").insert(row);
+        if (error) return alert("فشل النشر: " + error.message);
+        admForm.reset();
+        await pullCloud(false);
+        renderEmbeddedAdmin();
+        alert("تم نشر المحتوى بنجاح ✓");
+      };
+    })();
+
   </script>
 </body>
 </html>
