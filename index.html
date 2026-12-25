@@ -1,595 +1,637 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تِكّة ذكاء | Smart Flick — منصة متكاملة</title>
+  <title>تِكّة ذكاء | Smart Flick</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
-      --bg: #070a13;
-      --bg-elev: #0d1222;
-      --card: rgba(18, 25, 48, 0.78);
-      --card-solid: #121a33;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(56, 189, 248, 0.38);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --blue: #2563eb;
-      --cyan: #22d3ee;
-      --gold: #fbbf24;
-      --emerald: #10b981;
-      --rose: #f43f5e;
-      --shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
-    }
-    [data-theme="light"] {
-      --bg: #f6f8fc; --bg-elev: #ffffff; --card: rgba(255, 255, 255, 0.9); --card-solid: #ffffff;
-      --border: rgba(15, 23, 42, 0.1); --border-glow: rgba(37, 99, 235, 0.28);
-      --text: #0f172a; --muted: #475569; --shadow: 0 20px 45px -18px rgba(15, 23, 42, 0.16);
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-2: #e6f4fb;
+      --border: #cde4f2;
+      --border-strong: #0ea5e9;
+      --ink: #132533;
+      --muted: #4b6578;
+      --accent: #0ea5e9;
+      --accent-2: #38bdf8;
+      --spark: #e5c66b;
+      --accent-ink: #ffffff;
+      --danger: #e11d48;
+      --danger-bg: rgba(225, 29, 72, 0.12);
+      --ok: #0d9488;
+      --ok-bg: rgba(13, 148, 136, 0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
-    .aurora { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60rem 36rem at 88% -8%, rgba(59,130,246,.22), transparent 60%), radial-gradient(50rem 32rem at 10% 12%, rgba(34,211,238,.15), transparent 60%), radial-gradient(45rem 30rem at 50% 105%, rgba(251,191,36,.12), transparent 60%); }
-    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+    body {
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    #bg3dCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.8;
+    }
+    .container { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 20px 20px 64px; }
 
-    /* Splash */
-    #splash { position: fixed; inset: 0; z-index: 999; background: radial-gradient(circle at 50% 40%, #101b38, #060912 72%); display: grid; place-items: center; transition: opacity .55s ease, visibility .55s ease; }
-    #splash.hide { opacity: 0; visibility: hidden; }
-    .splash-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; animation: splashPop .75s cubic-bezier(.22,1,.36,1); }
-    @keyframes splashPop { from { opacity: 0; transform: scale(.86) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-    .bulb-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
-    .bulb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(34,211,238,.38); animation: ringPulse 2s infinite; }
-    @keyframes ringPulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.26); opacity: 0; } }
-    .splash-title { font-size: 2.1rem; font-weight: 900; background: linear-gradient(120deg, #fff, var(--cyan), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .splash-sub { color: var(--muted); font-weight: 700; letter-spacing: .06em; }
-
-    /* Auth Gate */
-    #authGate { position: fixed; inset: 0; z-index: 500; background: rgba(5, 9, 20, .86); backdrop-filter: blur(18px); display: none; place-items: center; padding: 18px; }
-    #authGate.show { display: grid; }
-    .auth-card { width: 100%; max-width: 480px; background: var(--card-solid); border: 1px solid var(--border-glow); border-radius: 26px; padding: 28px; box-shadow: var(--shadow); }
-    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .auth-grid .full { grid-column: 1 / -1; }
+    /* 4D Splash */
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 42%, rgba(56,189,248,.22), transparent 52%), var(--bg);
+      display: grid; place-items: center;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 28px; }
+    .logo-4d-card {
+      width: 138px; height: 138px; border-radius: 34px;
+      background: linear-gradient(145deg, #fff 0%, #e6f4fb 62%, #fbf3dc 100%);
+      border: 2px solid rgba(229,198,107,.85);
+      box-shadow: 0 24px 50px rgba(14,165,233,.24);
+      display: grid; place-items: center;
+      animation: logo4D 3.2s ease-in-out infinite;
+    }
+    @keyframes logo4D {
+      0%,100% { transform: perspective(800px) rotateY(-18deg) rotateX(10deg) translateY(0); }
+      50% { transform: perspective(800px) rotateY(18deg) rotateX(-10deg) translateY(-8px); }
+    }
+    .splash-title { font-size: 1.9rem; font-weight: 900; }
+    .splash-sub { font-size: .92rem; font-weight: 800; color: var(--muted); }
+    .splash-bar { width: 180px; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .splash-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,var(--accent),var(--accent-2),var(--spark)); animation: loadBar 1.6s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
 
     /* Header */
-    header { position: sticky; top: 12px; z-index: 40; margin: 12px auto 0; max-width: 1280px; padding: 0 12px; }
-    .nav-shell { background: var(--card); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo-badge { width: 46px; height: 46px; border-radius: 14px; background: #fff; border: 1px solid var(--border-glow); display: grid; place-items: center; }
-    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    select, input, textarea, button, a.btn { font-family: inherit; border-radius: 13px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: .88rem; }
-    select, input, textarea { padding: 10px 13px; width: 100%; }
-    button, a.btn { padding: 10px 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; justify-content: center; text-decoration: none; white-space: nowrap; }
-    .btn-grad { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; border: none; }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #090d16; border: none; font-weight: 800; }
-    .btn-emerald { background: linear-gradient(135deg, #059669, var(--emerald)); color: #fff; border: none; }
-    .btn-rose { background: rgba(244,63,94,.16); color: #fda4af; border: 1px solid rgba(244,63,94,.35); }
-    .btn-soft { background: rgba(148,163,184,.12); }
+    header {
+      position: sticky; top: 12px; z-index: 40;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-top: 2px solid rgba(229,198,107,.75);
+      border-radius: 16px; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px; box-shadow: 0 12px 30px rgba(14,165,233,.12);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.05rem; }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2)); color: #fff;
+      display: grid; place-items: center; border: 1px solid rgba(229,198,107,.85);
+    }
+    nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-weight: 700; font-size: .9rem;
+      padding: 8px 13px; border-radius: 10px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent-ink); background: var(--accent); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-family: inherit; font-weight: 800; font-size: .84rem;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    }
 
-    .dock-wrap { margin-top: 12px; display: flex; justify-content: center; }
-    .dock { display: inline-flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow-x: auto; max-width: 100%; }
-    .nav-btn { background: transparent; border: none; border-radius: 999px; padding: 9px 15px; color: var(--muted); }
-    .nav-btn.active { background: linear-gradient(135deg, rgba(59,130,246,.24), rgba(34,211,238,.24)); color: var(--text); border: 1px solid var(--border-glow); }
+    .cloud-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 18px; font-size: .85rem;
+    }
+    .cloud-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; margin-inline-end: 6px; }
+    .cloud-dot.online { background: var(--ok); }
 
-    main { padding: 24px 0 72px; }
     .view { display: none; }
-    .view.active { display: block; animation: rise .3s ease; }
-    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .view.active { display: block; }
 
-    .glass { background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 18px; }
-    .bento { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-bottom: 18px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; height: 100%; }
-    .kpi { background: rgba(148,163,184,.07); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
-    .kpi-num { font-size: 1.7rem; font-weight: 900; color: var(--cyan); }
-    .lead { color: var(--muted); line-height: 1.7; }
+    .hero, .card, .price-card, .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 2px solid rgba(229,198,107,.65); border-radius: 20px;
+      box-shadow: 0 18px 38px -18px rgba(14,165,233,.22);
+    }
+    .hero { padding: 30px 26px; margin-bottom: 22px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: center; }
+    .hero h1 { font-size: 1.95rem; font-weight: 900; line-height: 1.25; margin: 8px 0 10px; }
+    .hero p { color: var(--muted); margin-bottom: 16px; }
+    .hero-meta { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+    .meta-line { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .meta-line:last-child { border-bottom: none; padding-bottom: 0; }
 
-    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
-    .plan-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .plan-price { font-size: 1.95rem; font-weight: 900; color: var(--gold); }
-    .plan-price span { font-size: .86rem; color: var(--muted); }
-    .tag { display: inline-flex; padding: 4px 11px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: rgba(34,211,238,.14); color: var(--cyan); border: 1px solid rgba(34,211,238,.3); margin-bottom: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-family: inherit; font-weight: 800; font-size: .9rem;
+      padding: 10px 18px; border-radius: 12px; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg,var(--accent),var(--accent-2)); color: #fff; border-color: rgba(229,198,107,.65); }
+    .btn-danger { color: var(--danger); border-color: rgba(225,29,72,.35); background: var(--danger-bg); }
 
-    .contact-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .contact-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .wallet-num { font-size: 1.1rem; font-weight: 900; color: var(--gold); direction: ltr; text-align: start; user-select: all; word-break: break-all; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head h2 { font-size: 1.3rem; font-weight: 900; }
+    .section-head p { color: var(--muted); font-size: .88rem; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .field label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-weight: 700; font-size: .84rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+    .pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
-    .media-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .media-frame { width: 100%; aspect-ratio: 16/9; border-radius: 12px; border: none; background: #050811; object-fit: cover; }
-    .doc-box { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: rgba(59,130,246,.12); border: 1px dashed var(--border-glow); display: grid; place-items: center; padding: 12px; text-align: center; }
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .bar-bg { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg,var(--accent),var(--accent-2),var(--spark)); }
 
-    .feed { display: flex; flex-direction: column; gap: 12px; max-height: 390px; overflow-y: auto; padding: 16px; border-radius: 18px; background: var(--bg-elev); border: 1px solid var(--border); margin-bottom: 14px; }
-    .bubble { padding: 12px 15px; border-radius: 16px; max-width: 85%; font-size: .94rem; }
-    .bubble.q { align-self: flex-start; background: rgba(59,130,246,.2); border: 1px solid rgba(59,130,246,.35); }
-    .bubble.a { align-self: flex-end; background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); }
-    .bubble small { display: block; color: var(--muted); font-size: .74rem; margin-bottom: 4px; font-weight: 700; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .price-card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .price-card.featured { border-color: var(--spark); border-width: 2px; }
+    .price-num { font-size: 2rem; font-weight: 900; }
+    .price-num small { font-size: .88rem; color: var(--muted); font-weight: 600; }
 
-    .table-card { overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: var(--bg-elev); }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: start; font-size: .9rem; }
-    th { color: var(--muted); background: rgba(148,163,184,.05); }
+    .badge { display: inline-block; font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+    .badge-lock { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
 
-    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .admin-tab.active { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; border: none; }
-    .admin-sec { display: none; }
-    .admin-sec.active { display: block; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-family: inherit; font-size: .9rem; outline: none;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: .88rem; }
+    html[dir="ltr"] th, html[dir="ltr"] td { text-align: left; }
 
-    .toast { position: fixed; bottom: 22px; inset-inline-end: 22px; z-index: 1000; background: var(--card-solid); border: 1px solid var(--cyan); color: var(--text); padding: 12px 18px; border-radius: 14px; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); transition: .25s ease; pointer-events: none; }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 960px) { .bento { grid-template-columns: 1fr; } .auth-grid { grid-template-columns: 1fr; } }
+    .modal-bg { position: fixed; inset: 0; background: rgba(19,37,51,.55); backdrop-filter: blur(6px); display: none; place-items: center; z-index: 100; padding: 16px; }
+    .modal-bg.show { display: grid; }
+    .modal { padding: 24px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; }
+    .wallet-box { background: linear-gradient(135deg,#fff 0%,#e6f4fb 65%,#fbf3dc 100%); border: 1px solid rgba(229,198,107,.85); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; font-size: .9rem; }
+    .locked-box { border: 1px dashed var(--border-strong); background: var(--surface-2); border-radius: 14px; padding: 20px; text-align: center; color: var(--muted); font-weight: 700; }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } header { justify-content: center; } }
   </style>
 </head>
 <body>
-  <div class="aurora"></div>
-  <div id="google_translate_element" style="display:none;"></div>
-
-  <!-- Splash Screen Built from Logo -->
-  <div id="splash">
-    <div class="splash-box">
-      <div class="bulb-wrap">
-        <div class="bulb-ring"></div>
-        <svg width="112" height="112" viewBox="0 0 120 120" fill="none">
-          <path d="M60 14C36.8 14 18 32.8 18 56C18 70.6 25.4 83.5 36.8 91L40 102H80L83.2 91C94.6 83.5 102 70.6 102 56C102 32.8 83.2 14 60 14Z" stroke="#2563eb" stroke-width="8" stroke-linejoin="round"/>
-          <path d="M44 108H76" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
-          <path d="M26 68L68 38L58 63L96 46L52 84L62 59L26 68Z" fill="#22d3ee"/>
-          <path d="M37 44C42 33 52 26 65 25" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+  <div id="splashScreen" onclick="hideSplashAndPrompt()">
+    <div class="splash-inner">
+      <div class="logo-4d-card">
+        <svg width="92" height="92" viewBox="0 0 120 120" fill="none">
+          <path d="M60 14C36.8 14 18 32.8 18 56c0 14.4 7.2 27.1 18.2 34.7 3.6 2.5 5.8 6.6 5.8 11v2.3h36v-2.3c0-4.4 2.2-8.5 5.8-11C94.8 83.1 102 70.4 102 56 102 32.8 83.2 14 60 14z" stroke="#0ea5e9" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M79 25L51 61h16L41 97l38-42H62L79 25z" fill="#38bdf8"/>
         </svg>
       </div>
-      <div class="splash-title" id="splashTitle">تِكّة ذكاء</div>
-      <div class="splash-sub" id="splashSub">SMART FLICK</div>
+      <div class="splash-title">✨ تِكّة ذكاء</div>
+      <div class="splash-sub">Smart Flick • 4D</div>
+      <div class="splash-bar"><i></i></div>
     </div>
   </div>
 
-  <!-- Registration Gate -->
-  <div id="authGate">
-    <div class="auth-card">
-      <h2 style="margin-bottom:4px;">تسجيل حساب طالب</h2>
-      <p class="lead" style="font-size:.88rem;">أدخل بياناتك الكاملة للوصول إلى المنصة (الاسم، الجيميل، الهاتف، الباسورد، العمر).</p>
-      <form id="regForm" class="auth-grid">
-        <input id="regName" type="text" placeholder="الاسم الكامل" required />
-        <input id="regAge" type="number" min="5" max="99" placeholder="العمر" required />
-        <input id="regEmail" type="email" class="full" placeholder="الجيميل (example@gmail.com)" required />
-        <input id="regPhone" type="tel" placeholder="رقم الهاتف" required />
-        <input id="regPass" type="password" placeholder="الباسورد" required />
-        <button class="btn-grad full" type="submit">إنشاء الحساب والدخول</button>
-      </form>
-    </div>
-  </div>
+  <canvas id="bg3dCanvas" aria-hidden="true"></canvas>
 
-  <header>
-    <div class="nav-shell">
+  <div class="container">
+    <header>
       <div class="brand">
-        <div class="logo-badge">
-          <svg width="32" height="32" viewBox="0 0 120 120" fill="none">
-            <path d="M60 14C36.8 14 18 32.8 18 56C18 70.6 25.4 83.5 36.8 91L40 102H80L83.2 91C94.6 83.5 102 70.6 102 56C102 32.8 83.2 14 60 14Z" stroke="#2563eb" stroke-width="10"/>
-            <path d="M26 68L68 38L58 63L96 46L52 84L62 59L26 68Z" fill="#22d3ee"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title" id="brandTitle">تِكّة ذكاء · Smart Flick</div>
-          <div class="brand-sub" id="userBadge">حساب الطالب</div>
-        </div>
+        <div class="brand-dot">⚡</div>
+        <span id="brandTitle">✨ تِكّة ذكاء</span>
+        <span style="color:var(--muted);font-weight:700;font-size:.82rem;">Smart Flick</span>
       </div>
-      <div class="controls">
-        <select id="langSelect" aria-label="100 Languages" style="width:auto;"></select>
-        <button id="themeToggle" class="btn-soft" type="button">🌓</button>
-        <a id="hdrWa" class="btn btn-emerald" href="#" target="_blank" rel="noopener">واتساب</a>
-        <a class="btn btn-gold" href="#subscriptions" onclick="openView('home');setTimeout(()=>document.getElementById('subscriptions').scrollIntoView({behavior:'smooth'}),80);">اشترك الآن</a>
-      </div>
-    </div>
-
-    <div class="dock-wrap">
-      <nav class="dock">
-        <button class="nav-btn active" data-view="home">الرئيسية</button>
-        <button class="nav-btn" data-view="library">المكتبة</button>
-        <button class="nav-btn" data-view="ask">اسأل معلم</button>
-        <button class="nav-btn" data-view="schedule">صانع الجدول</button>
-        <button class="nav-btn" data-view="admin">لوحة الإدارة</button>
+      <nav>
+        <button class="nav-btn active" data-v="courses" data-i18n="nav_courses">📚 المواد والدروس</button>
+        <button class="nav-btn" data-v="plans" data-i18n="nav_plans">💎 الباقات</button>
+        <button class="nav-btn" data-v="ask" data-i18n="nav_ask">🙋‍♂️ اسأل معلم</button>
+        <button class="nav-btn" data-v="schedule" data-i18n="nav_schedule">🗓️ الجدول</button>
+        <button class="nav-btn" data-v="account" data-i18n="nav_account">🎓 حسابي</button>
       </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="langToggleBtn" onclick="toggleLang()">🌐 English</button>
+        <button class="icon-btn" id="authHeaderBtn" onclick="openAuthModal()">👤 دخول</button>
+      </div>
+    </header>
+
+    <div class="cloud-bar">
+      <div><span class="cloud-dot" id="cloudDot"></span><strong id="cloudStatusText">وضع محلي — جاهز للربط بـ Supabase</strong></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="icon-btn" onclick="openCloudModal()">☁️ إعدادات السحابة</button>
+        <button class="icon-btn" onclick="pullCloud(true)">🔄 مزامنة الآن</button>
+      </div>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- HOME -->
-    <section id="view-home" class="view active">
-      <div class="bento">
-        <div class="glass">
-          <h1 id="heroTitle" style="font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:900;margin-bottom:10px;">ذاكر بذكاء.. ورتّب جدولك سحابياً</h1>
-          <p class="lead" id="heroDesc" style="margin-bottom:16px;">منصة متكاملة بدعم 100 لغة، ومزامنة سحابية، ولوحة إدارة شاملة تتحكم منها في كل شيء.</p>
+    <section id="view-courses" class="view active">
+      <div class="hero">
+        <div>
+          <span class="badge" id="syncTag">● وضع محلي</span>
+          <h1 data-i18n="hero_title">تعلّم بهدوء، بدون تشتيت</h1>
+          <p data-i18n="hero_desc">ملخصات مركّزة، شخصيات المنهج، امتحانات إلكترونية، وشروحات مرتّبة حسب مادتك بتجربة 4D.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a class="btn btn-gold" href="#subscriptions" onclick="document.getElementById('subscriptions').scrollIntoView({behavior:'smooth'})">اشترك الآن</a>
-            <a id="heroWa" class="btn btn-emerald" href="#" target="_blank" rel="noopener">تواصل واتساب</a>
-            <a id="heroYt" class="btn btn-grad" href="#" target="_blank" rel="noopener">قناتي على يوتيوب</a>
+            <button class="btn btn-primary" onclick="switchView('plans')" data-i18n="btn_plans">🚀 استعرض الباقات</button>
+            <a class="btn" href="https://wa.me/201122251199" target="_blank" data-i18n="btn_wa">💬 تواصل: 01122251199</a>
           </div>
         </div>
-        <div class="glass">
-          <div class="kpi-grid">
-            <div class="kpi"><span class="lead">لغات</span><span class="kpi-num">100</span></div>
-            <div class="kpi"><span class="lead">المحتوى</span><span class="kpi-num" id="kpiMedia">0</span></div>
-            <div class="kpi"><span class="lead">الأسئلة</span><span class="kpi-num" id="kpiAsk">0</span></div>
-          </div>
+        <div class="hero-meta">
+          <div class="meta-line"><span data-i18n="meta_acc">حالة الحساب</span><strong id="heroAccState">زائر</strong></div>
+          <div class="meta-line"><span data-i18n="meta_wallet">محفظة التحويل</span><strong>💳 01010111046</strong></div>
+          <div class="meta-line"><span data-i18n="meta_media">الملفات والدروس</span><strong id="heroMediaCount">0</strong></div>
         </div>
       </div>
-
-      <div class="glass" id="subscriptions">
-        <h2 style="margin-bottom:6px;">أسعار الاشتراك</h2>
-        <p class="lead">يمكنك تعديل هذه الباقات وأسعارها بالكامل من لوحة الإدارة.</p>
-        <div class="plans-grid" id="plansGrid"></div>
-      </div>
-
-      <div class="glass">
-        <h2 style="margin-bottom:12px;">قنوات التواصل والدفع</h2>
-        <div class="contact-strip">
-          <div class="contact-box">
-            <strong>واتساب الإدارة</strong>
-            <div class="wallet-num" id="dispWa">01122251199</div>
-            <a id="cardWa" class="btn btn-emerald" href="#" target="_blank" rel="noopener">فتح واتساب</a>
-          </div>
-          <div class="contact-box">
-            <strong>المحفظة الإلكترونية</strong>
-            <div class="wallet-num" id="dispWallet">01122251199</div>
-            <button class="btn-soft" type="button" onclick="copyWallet()">نسخ رقم المحفظة</button>
-          </div>
-          <div class="contact-box">
-            <strong>الجيميل الرسمي</strong>
-            <div class="wallet-num" id="dispEmail">smartflick.edu@gmail.com</div>
-            <a id="cardEmail" class="btn btn-grad" href="#">إرسال بريد جيميل</a>
-          </div>
-          <div class="contact-box">
-            <strong>قناتي على يوتيوب</strong>
-            <div class="wallet-num" id="dispYt">@SmartFlick-p5e</div>
-            <a id="cardYt" class="btn btn-gold" href="#" target="_blank" rel="noopener">زيارة القناة</a>
-          </div>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="subj_title">📖 المواد الدراسية</h2>
+          <p data-i18n="subj_sub">اختر المادة لفتح الفيديوهات، الامتحانات الإلكترونية، والملخصات.</p>
         </div>
       </div>
+      <div class="filters" id="subjFilters"></div>
+      <div class="bento-grid" id="coursesGrid"></div>
     </section>
 
-    <!-- LIBRARY -->
-    <section id="view-library" class="view">
-      <div class="glass">
-        <h2 style="margin-bottom:6px;">مكتبة الفيديوهات والملفات</h2>
-        <p class="lead">يعرض المحتوى الذي تضيفه من لوحة الإدارة (YouTube، Google Drive، أو ملفات الجهاز).</p>
-        <div class="media-grid" id="mediaGrid"></div>
+    <section id="view-plans" class="view">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="plans_title">👑 باقات الاشتراك</h2>
+          <p data-i18n="plans_sub">حوّل على المحفظة 01010111046 ثم فعّل اشتراكك عبر واتساب 01122251199.</p>
+        </div>
       </div>
+      <div class="wallet-box" style="margin-bottom:16px;">
+        <div>💳 <strong>المحفظة / Wallet:</strong> <span dir="ltr">01010111046</span></div>
+        <div>💬 <strong>واتساب / WhatsApp:</strong> <span dir="ltr">01122251199</span></div>
+      </div>
+      <div class="pricing-grid" id="plansGrid"></div>
     </section>
 
-    <!-- ASK TEACHER -->
     <section id="view-ask" class="view">
-      <div class="glass">
-        <h2 style="margin-bottom:10px;">اسأل معلم</h2>
-        <div class="feed" id="askFeed"></div>
-        <form id="askForm" style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input id="askSubject" type="text" placeholder="المادة" style="flex:1;min-width:150px;" required />
-          <input id="askText" type="text" placeholder="اكتب سؤالك للمعلم..." style="flex:3;min-width:220px;" required />
-          <button class="btn-grad" type="submit">إرسال السؤال</button>
+      <div class="card" style="margin-bottom:18px;">
+        <h2 data-i18n="ask_title" style="margin-bottom:6px;">💡 اسأل معلمك</h2>
+        <form id="askForm" style="display:grid;grid-template-columns:220px 1fr auto;gap:10px;align-items:center;">
+          <select id="askSubj"></select>
+          <input id="askText" data-i18n-ph="ask_ph" placeholder="اكتب سؤالك هنا..." required />
+          <button class="btn btn-primary" type="submit" data-i18n="send_btn">📤 إرسال</button>
         </form>
       </div>
+      <div class="bento-grid" id="askList"></div>
     </section>
 
-    <!-- SCHEDULE -->
     <section id="view-schedule" class="view">
-      <div class="glass">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-          <h2>صانع الجدول الأسبوعي</h2>
-          <button class="btn-grad" id="saveSch" type="button">حفظ الجدول سحابياً</button>
+      <div class="card">
+        <div class="section-head">
+          <div><h2 data-i18n="sch_title">⏳ جدول المذاكرة الأسبوعي</h2></div>
+          <button class="btn btn-primary" onclick="saveSchedule()" data-i18n="save_sch">💾 حفظ الجدول</button>
         </div>
-        <div class="table-card">
+        <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>اليوم</th><th>08:00 - 10:00</th><th>10:30 - 12:30</th><th>16:00 - 18:00</th><th>20:00 - 22:00</th></tr></thead>
-            <tbody id="schRows"></tbody>
+            <thead><tr><th data-i18n="day_col">اليوم</th><th>08-10</th><th>10-12</th><th>16-18</th><th>20-22</th></tr></thead>
+            <tbody id="schBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ADMIN PANEL -->
-    <section id="view-admin" class="view">
-      <div class="glass" id="adminLockBox">
-        <h2 style="margin-bottom:8px;">لوحة الإدارة الشاملة</h2>
-        <p class="lead" style="margin-bottom:14px;">أدخل كلمة المرور لفتح التحكم الكامل في المنصة.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:420px;">
-          <input id="adminPassInput" type="password" placeholder="كلمة المرور" style="flex:1;" />
-          <button class="btn-gold" id="adminUnlockBtn" type="button">دخول الإدارة</button>
+    <section id="view-account" class="view">
+      <div class="card" style="max-width:560px;margin:0 auto;">
+        <h2 style="font-weight:900;margin-bottom:6px;" id="accName">🎓 حساب الطالب</h2>
+        <p id="accDetails" style="margin-bottom:14px;color:var(--muted);">لم يتم تسجيل البيانات بعد.</p>
+        <div class="wallet-box" style="margin-bottom:14px;">
+          <div>💳 <strong>Wallet:</strong> <span dir="ltr">01010111046</span></div>
+          <div>💬 <strong>WhatsApp:</strong> <span dir="ltr">01122251199</span></div>
         </div>
-      </div>
-
-      <div id="adminPanel" style="display:none;">
-        <div class="glass">
-          <div class="admin-tabs">
-            <button class="btn btn-soft admin-tab active" data-sec="sec-media">الفيديوهات والملفات</button>
-            <button class="btn btn-soft admin-tab" data-sec="sec-ask">الرد على أسئلة الطلاب</button>
-            <button class="btn btn-soft admin-tab" data-sec="sec-brand">هوية المنصة والتواصل</button>
-            <button class="btn btn-soft admin-tab" data-sec="sec-plans">الباقات والأسعار</button>
-            <button class="btn btn-soft admin-tab" data-sec="sec-users">الطلاب</button>
-            <button class="btn btn-soft admin-tab" data-sec="sec-cloud">الأمان والسحابة</button>
+        <div style="display:grid;gap:10px;">
+          <div class="meta-line" style="border:1px solid var(--border);padding:12px;border-radius:12px;">
+            <span data-i18n="sub_status">حالة الاشتراك</span>
+            <strong id="accSubBadge" class="badge badge-lock">غير مسجل</strong>
           </div>
-
-          <!-- Media -->
-          <div id="sec-media" class="admin-sec active">
-            <h3 style="margin-bottom:10px;">إضافة فيديو أو ملف</h3>
-            <form id="adminMediaForm" class="grid-2" style="margin-bottom:12px;">
-              <input id="mTitle" type="text" placeholder="عنوان الدرس أو الملف" required />
-              <select id="mSource">
-                <option value="youtube">YouTube</option>
-                <option value="drive">Google Drive</option>
-                <option value="device">ملف / فيديو من الجهاز</option>
-              </select>
-              <input id="mUrl" type="url" placeholder="رابط YouTube أو Google Drive" />
-              <input id="mFile" type="file" accept="video/*,application/pdf,.doc,.docx,.ppt,.pptx,.zip,.txt" />
-              <button class="btn-grad" type="submit">نشر في المكتبة</button>
-            </form>
-          </div>
-
-          <!-- Ask -->
-          <div id="sec-ask" class="admin-sec">
-            <h3 style="margin-bottom:10px;">الرد على أسئلة «اسأل معلم»</h3>
-            <div id="adminQuestions"></div>
-          </div>
-
-          <!-- Brand & Contact -->
-          <div id="sec-brand" class="admin-sec">
-            <h3 style="margin-bottom:10px;">تعديل هوية المنصة وقنوات التواصل</h3>
-            <div class="grid-2">
-              <div class="field"><label>اسم المنصة</label><input id="cfgTitle" type="text" /></div>
-              <div class="field"><label>عنوان الصفحة الرئيسية</label><input id="cfgHero" type="text" /></div>
-              <div class="field"><label>وصف الصفحة الرئيسية</label><input id="cfgDesc" type="text" /></div>
-              <div class="field"><label>رقم واتساب</label><input id="cfgWa" type="text" /></div>
-              <div class="field"><label>رقم المحفظة</label><input id="cfgWallet" type="text" /></div>
-              <div class="field"><label>الجيميل الرسمي</label><input id="cfgEmail" type="email" /></div>
-              <div class="field"><label>رابط قناة يوتيوب</label><input id="cfgYtUrl" type="url" /></div>
-              <div class="field"><label>اسم القناة الظاهر</label><input id="cfgYtHandle" type="text" /></div>
-            </div>
-            <button class="btn-gold" style="margin-top:12px;" type="button" onclick="saveBrandConfig()">حفظ وتطبيق التعديلات</button>
-          </div>
-
-          <!-- Plans -->
-          <div id="sec-plans" class="admin-sec">
-            <h3 style="margin-bottom:10px;">إدارة الباقات والأسعار</h3>
-            <div id="adminPlansList" style="display:grid;gap:10px;margin-bottom:12px;"></div>
-            <div class="grid-2">
-              <input id="pBadge" type="text" placeholder="اسم الشارة (مثال: باقة VIP)" />
-              <input id="pName" type="text" placeholder="عنوان الباقة" />
-              <input id="pPrice" type="text" placeholder="السعر (مثال: 100 EGP)" />
-              <input id="pPeriod" type="text" placeholder="الفترة (مثال: / شهرياً)" />
-              <input id="pDesc" type="text" placeholder="وصف الباقة" />
-              <button class="btn-grad" type="button" onclick="addPlan()">إضافة باقة جديدة</button>
-            </div>
-          </div>
-
-          <!-- Users -->
-          <div id="sec-users" class="admin-sec">
-            <h3 style="margin-bottom:10px;">الطلاب المسجلون</h3>
-            <div class="table-card">
-              <table>
-                <thead><tr><th>الاسم</th><th>الجيميل</th><th>الهاتف</th><th>العمر</th></tr></thead>
-                <tbody id="usersRows"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Cloud & Security -->
-          <div id="sec-cloud" class="admin-sec">
-            <h3 style="margin-bottom:10px;">كلمة مرور الإدارة والمزامنة السحابية</h3>
-            <div class="grid-2">
-              <div class="field"><label>كلمة مرور الإدارة الجديدة</label><input id="cfgAdminPass" type="text" /></div>
-              <div class="field"><label>Supabase URL</label><input id="cfgSbUrl" type="url" /></div>
-              <div class="field"><label>Supabase Publishable Key</label><input id="cfgSbKey" type="text" /></div>
-              <div class="field"><label>Row ID</label><input id="cfgRowId" type="text" /></div>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-              <button class="btn-grad" type="button" onclick="saveCloudConfig()">حفظ إعدادات الإدارة والسحابة</button>
-              <button class="btn-soft" type="button" onclick="pushCloud()">مزامنة الآن</button>
-              <button class="btn-rose" type="button" onclick="exportJson()">تصدير نسخة JSON</button>
-            </div>
-          </div>
+          <button class="btn btn-primary" onclick="openAuthModal(true)" data-i18n="edit_profile">✏️ تعديل البيانات</button>
+          <a class="btn" href="https://wa.me/201122251199" target="_blank" data-i18n="activate_wa">📲 تفعيل الاشتراك عبر واتساب</a>
+          <button class="btn btn-danger" onclick="logout()" data-i18n="logout_btn">🚪 تسجيل الخروج</button>
         </div>
       </div>
     </section>
-  </main>
+  </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="modal-bg" id="lessonModal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="modalTitle" style="font-weight:900;">المحتوى</h3>
+        <button class="icon-btn" onclick="document.getElementById('lessonModal').classList.remove('show')">إغلاق ✕</button>
+      </div>
+      <div id="modalItems" style="display:grid;gap:12px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="authModal">
+    <div class="modal" style="max-width:460px;">
+      <h3 style="font-weight:900;margin-bottom:6px;" data-i18n="auth_title">🎓 تسجيل بيانات الطالب</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px;" data-i18n="auth_sub">أدخل بياناتك (الاسم، الجيميل، الرقم، الصف، العمر) للمتابعة.</p>
+      <form id="authForm" style="display:grid;gap:10px;">
+        <input id="inName" data-i18n-ph="ph_name" placeholder="الاسم الكامل" required />
+        <input id="inEmail" type="email" data-i18n-ph="ph_email" placeholder="البريد الإلكتروني (Gmail)" required />
+        <input id="inPhone" type="tel" data-i18n-ph="ph_phone" placeholder="رقم الهاتف (01xxxxxxxxx)" required />
+        <select id="inGrade" required>
+          <option value="" disabled selected>اختر الصف الدراسي</option>
+          <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+          <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+          <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+          <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+          <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+          <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+        </select>
+        <input id="inAge" type="number" min="5" max="99" data-i18n-ph="ph_age" placeholder="العمر" required />
+        <button class="btn btn-primary" type="submit" data-i18n="auth_save">✅ حفظ والدخول للمنصة</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="cloudModal" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal" style="max-width:460px;">
+      <h3 style="font-weight:900;margin-bottom:6px;">☁️ ربط المنصة سحابياً (Supabase)</h3>
+      <p style="color:var(--muted);font-size:.86rem;margin-bottom:12px;">أدخل Project URL و anon key للمزامنة اللحظية.</p>
+      <form id="cloudForm" style="display:grid;gap:10px;">
+        <input id="sbUrl" placeholder="https://xxxx.supabase.co" required />
+        <input id="sbKey" placeholder="Supabase anon public key" required />
+        <button class="btn btn-primary" type="submit">💾 حفظ وتفعيل المزامنة</button>
+      </form>
+    </div>
+  </div>
 
   <script>
-    const SB_TABLE = "platform_state";
-    const STORE_KEY = "sf_complete_platform_v1";
-    const DAYS = ["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
-    const RTL = new Set(["ar","fa","he","ur","ps","sd","yi","ug","ku"]);
-    const LANGS = [["ar","العربية"],["en","English"],["fr","Français"],["de","Deutsch"],["es","Español"],["it","Italiano"],["pt","Português"],["ru","Русский"],["zh-CN","中文 (简体)"],["zh-TW","中文 (繁體)"],["ja","日本語"],["ko","한국어"],["tr","Türkçe"],["hi","हिन्दी"],["bn","বাংলা"],["ur","اردو"],["fa","فارسی"],["id","Indonesia"],["ms","Melayu"],["vi","Tiếng Việt"],["th","ไทย"],["nl","Nederlands"],["sv","Svenska"],["no","Norsk"],["da","Dansk"],["fi","Suomi"],["pl","Polski"],["uk","Українська"],["cs","Čeština"],["el","Ελληνικά"],["he","עברית"],["ro","Română"],["hu","Magyar"],["bg","Български"],["hr","Hrvatski"],["sk","Slovenčina"],["sl","Slovenščina"],["sr","Српски"],["lt","Lietuvių"],["lv","Latviešu"],["et","Eesti"],["ka","ქართული"],["hy","Հայերեն"],["az","Azərbaycan"],["kk","Қазақ"],["uz","Oʻzbek"],["sw","Kiswahili"],["af","Afrikaans"],["am","አማርኛ"],["ha","Hausa"],["yo","Yorùbá"],["ig","Igbo"],["zu","isiZulu"],["ta","தமிழ்"],["te","తెలుగు"],["ml","മലയാളം"],["kn","ಕನ್ನಡ"],["mr","मराठी"],["gu","ગુજરાતી"],["pa","ਪੰਜਾਬੀ"],["ne","नेपाली"],["si","සිංহල"],["km","ខ្មែរ"],["lo","ລາວ"],["my","မြန်မာ"],["sq","Shqip"],["mk","Македонски"],["be","Беларуская"],["bs","Bosanski"],["ca","Català"],["cy","Cymraeg"],["eo","Esperanto"],["eu","Euskara"],["gl","Galego"],["is","Íslenska"],["ga","Gaeilge"],["mt","Malti"],["lb","Lëtzebuergesch"],["mg","Malagasy"],["mi","Māori"],["mn","Монгол"],["ps","پښتو"],["sd","سنڌي"],["so","Soomaali"],["su","Sunda"],["jw","Jawa"],["ceb","Cebuano"],["haw","Hawaiʻi"],["hmn","Hmong"],["ku","Kurdî"],["ky","Кыргыз"],["la","Latina"],["ny","Chichewa"],["sm","Samoan"],["gd","Gàidhlig"],["sn","Shona"],["st","Sesotho"],["tg","Тоҷикӣ"],["tt","Татар"]];
+    const WALLET_NUM = "01010111046";
+    const WA_NUM = "01122251199";
+    const ST_KEY = "sf_student_profile_v2";
+    const LANG_KEY = "sf_lang_v1";
+    const CFG_KEY = "sf_sb_client_cfg_v1";
+    const DAYS_AR = ["السبت","الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+    const DAYS_EN = ["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
 
-    const baseState = () => ({
-      lang:"ar", theme:"dark",
-      adminPass:"23102012",
-      sbUrl:"https://cfgfettnmrqqwsqaxnfw.supabase.co",
-      sbKey:"sb_publishable_QfnM4OJwSXlJ58WgmVdpzw_H0ikSZ4Z",
-      rowId:"smart_flick_main",
-      brand:{
-        title:"تِكّة ذكاء · Smart Flick",
-        hero:"ذاكر بذكاء.. ورتّب جدولك سحابياً",
-        desc:"منصة متكاملة بدعم 100 لغة، ومزامنة سحابية، ولوحة إدارة شاملة تتحكم منها في كل شيء.",
-        wa:"01122251199",
-        wallet:"01122251199",
-        email:"smartflick.edu@gmail.com",
-        ytUrl:"https://www.youtube.com/@SmartFlick-p5e",
-        ytHandle:"@SmartFlick-p5e"
+    const SUBJECTS_META = [
+      { key: "ar", ar: "✍️ اللغة العربية", en: "✍️ Arabic", descAr: "نحو، قراءة، نصوص ومراجعات شاملة.", descEn: "Grammar, reading, texts, and reviews.", progress: 35 },
+      { key: "so", ar: "🗺️ الدراسات الاجتماعية", en: "🗺️ Social Studies", descAr: "شخصيات تاريخية، خرائط، وتلخيصات.", descEn: "Historical figures, maps, and summaries.", progress: 65 },
+      { key: "sc", ar: "🔬 العلوم", en: "🔬 Science", descAr: "تجارب، مفاهيم أساسية، وامتحانات.", descEn: "Experiments, core concepts, and exams.", progress: 20 },
+      { key: "ma", ar: "📐 الرياضيات", en: "📐 Mathematics", descAr: "تمارين متدرجة ونماذج امتحانات.", descEn: "Step-by-step exercises and exam models.", progress: 45 },
+      { key: "en", ar: "🌍 اللغة الإنجليزية", en: "🌍 English", descAr: "قواعد، كلمات، وقطع فهم.", descEn: "Grammar, vocabulary, and comprehension.", progress: 30 }
+    ];
+
+    const I18N = {
+      ar: {
+        brand: "✨ تِكّة ذكاء", langBtn: "🌐 English",
+        nav_courses: "📚 المواد والدروس", nav_plans: "💎 الباقات", nav_ask: "🙋‍♂️ اسأل معلم", nav_schedule: "🗓️ الجدول", nav_account: "🎓 حسابي",
+        hero_title: "تعلّم بهدوء، بدون تشتيت", hero_desc: "ملخصات مركّزة، شخصيات المنهج، امتحانات إلكترونية، وشروحات مرتّبة حسب مادتك بتجربة 4D.",
+        btn_plans: "🚀 استعرض الباقات", btn_wa: "💬 تواصل: 01122251199",
+        meta_acc: "حالة الحساب", meta_wallet: "محفظة التحويل", meta_media: "الملفات والدروس",
+        subj_title: "📖 المواد الدراسية", subj_sub: "اختر المادة لفتح الفيديوهات، الامتحانات الإلكترونية، والملخصات.",
+        plans_title: "👑 باقات الاشتراك", plans_sub: "حوّل على المحفظة 01010111046 ثم فعّل اشتراكك عبر واتساب 01122251199.",
+        ask_title: "💡 اسأل معلمك", ask_ph: "اكتب سؤالك هنا...", send_btn: "📤 إرسال",
+        sch_title: "⏳ جدول المذاكرة الأسبوعي", save_sch: "💾 حفظ الجدول", day_col: "اليوم",
+        sub_status: "حالة الاشتراك", edit_profile: "✏️ تعديل البيانات", activate_wa: "📲 تفعيل الاشتراك عبر واتساب", logout_btn: "🚪 تسجيل الخروج",
+        auth_title: "🎓 تسجيل بيانات الطالب", auth_sub: "أدخل بياناتك (الاسم، الجيميل، الرقم، الصف، العمر) للمتابعة.",
+        ph_name: "الاسم الكامل", ph_email: "البريد الإلكتروني (Gmail)", ph_phone: "رقم الهاتف (01xxxxxxxxx)", ph_age: "العمر", auth_save: "✅ حفظ والدخول للمنصة",
+        all: "الكل", open_subj: "فتح المادة", subscribe_now: "💳 اشترك الآن"
       },
-      plans:[
-        {badge:"الباقة الأساسية",name:"التلخيص والامتحانات",price:"30 EGP",period:"/ شهرياً",desc:"مذكرات مركزة، خرائط ذهنية، واختبارات إلكترونية."},
-        {badge:"الباقة المتقدمة",name:"الشخصيات والأجزاء الغامضة",price:"50 EGP",period:"/ باقة",desc:"شروحات معمقة عبر يوتيوب وجوجل درايف وملفات المراجعة."},
-        {badge:"الباقة الشاملة",name:"كل الأدوات + اسأل معلم",price:"75 EGP",period:"/ شهرياً",desc:"وصول كامل للمكتبة، صانع الجدول، وأولوية الرد على الأسئلة."}
-      ],
-      currentUser:null, users:[], media:[], questions:[],
-      schedule:DAYS.map(()=>["","","",""])
-    });
+      en: {
+        brand: "✨ Smart Flick", langBtn: "🌐 العربية",
+        nav_courses: "📚 Courses", nav_plans: "💎 Plans", nav_ask: "🙋‍♂️ Ask Teacher", nav_schedule: "🗓️ Schedule", nav_account: "🎓 Account",
+        hero_title: "Learn Calmly, Zero Clutter", hero_desc: "Focused summaries, curriculum characters, online exams, and organized lessons in 4D.",
+        btn_plans: "🚀 Explore Plans", btn_wa: "💬 WhatsApp: 01122251199",
+        meta_acc: "Account Status", meta_wallet: "Transfer Wallet", meta_media: "Lessons & Files",
+        subj_title: "📖 Subjects", subj_sub: "Pick a subject to open videos, online exams, and summaries.",
+        plans_title: "👑 Subscription Plans", plans_sub: "Transfer to wallet 01010111046 then activate on WhatsApp 01122251199.",
+        ask_title: "💡 Ask Your Teacher", ask_ph: "Write your question...", send_btn: "📤 Send",
+        sch_title: "⏳ Weekly Study Schedule", save_sch: "💾 Save Schedule", day_col: "Day",
+        sub_status: "Subscription", edit_profile: "✏️ Edit Profile", activate_wa: "📲 Activate via WhatsApp", logout_btn: "🚪 Logout",
+        auth_title: "🎓 Student Registration", auth_sub: "Enter your name, Gmail, phone, grade, and age to continue.",
+        ph_name: "Full Name", ph_email: "Email (Gmail)", ph_phone: "Phone Number", ph_age: "Age", auth_save: "✅ Save & Enter",
+        all: "All", open_subj: "Open Subject", subscribe_now: "💳 Subscribe Now"
+      }
+    };
 
-    let state = (() => {
+    let lang = localStorage.getItem(LANG_KEY) || "ar";
+    let activeSubjKey = "all";
+    let currentStudent = JSON.parse(localStorage.getItem(ST_KEY) || "null");
+    let sb = null;
+    let state = {
+      plans: [
+        { badgeAr: "مقترح", badgeEn: "Popular", nameAr: "شخصيات المنهج", nameEn: "Curriculum Characters", price: "50 EGP", periodAr: "/ شهرياً", periodEn: "/ month", descAr: "شرح وتحليل كامل لشخصيات المنهج وأهم الأسئلة.", descEn: "Full analysis of curriculum characters.", featured: true },
+        { badgeAr: "سريع", badgeEn: "Quick", nameAr: "امتحانات وملخصات", nameEn: "Exams & Summaries", price: "30 EGP", periodAr: "/ شهرياً", periodEn: "/ month", descAr: "اختبارات إلكترونية فورية وملخصات مركّزة.", descEn: "Instant online exams & summaries.", featured: false },
+        { badgeAr: "شامل", badgeEn: "All-in-One", nameAr: "المسار الكامل", nameEn: "Full Track", price: "80 EGP", periodAr: "/ شهرياً", periodEn: "/ month", descAr: "شخصيات المنهج + امتحانات + ملخصات + متابعة.", descEn: "Characters + exams + summaries.", featured: false }
+      ],
+      media: [],
+      questions: [],
+      schedule: JSON.parse(localStorage.getItem("sf_schedule_v1") || "null") || DAYS_AR.map(() => ["","","",""])
+    };
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+    function switchView(v) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+      document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchView(b.dataset.v));
+
+    function openAuthModal(prefill = false) {
+      if (prefill && currentStudent) {
+        inName.value = currentStudent.full_name || "";
+        inEmail.value = currentStudent.email || "";
+        inPhone.value = currentStudent.phone || "";
+        inGrade.value = currentStudent.grade || "";
+        inAge.value = currentStudent.age || "";
+      }
+      authModal.classList.add("show");
+    }
+
+    function logout() {
+      currentStudent = null;
+      localStorage.removeItem(ST_KEY);
+      renderAll();
+      openAuthModal(false);
+    }
+
+    function hideSplashAndPrompt() {
+      const sp = document.getElementById("splashScreen");
+      if (sp && !sp.classList.contains("hide")) {
+        sp.classList.add("hide");
+        if (!currentStudent) setTimeout(() => openAuthModal(false), 250);
+      }
+    }
+    setTimeout(hideSplashAndPrompt, 1600);
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      localStorage.setItem(LANG_KEY, lang);
+      const t = I18N[lang];
+      brandTitle.textContent = t.brand;
+      langToggleBtn.textContent = t.langBtn;
+      document.querySelectorAll("[data-i18n]").forEach(el => { if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n]; });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (t[el.dataset.i18nPh]) el.placeholder = t[el.dataset.i18nPh]; });
+      askSubj.innerHTML = SUBJECTS_META.map(s => `<option value="${s.key}">${lang === "ar" ? s.ar : s.en}</option>`).join("");
+      renderAll();
+    }
+    function toggleLang() { lang = lang === "ar" ? "en" : "ar"; applyLang(); }
+
+    function renderAll() {
+      const t = I18N[lang];
+      heroMediaCount.textContent = String(state.media.length);
+      heroAccState.textContent = currentStudent ? currentStudent.full_name : (lang === "ar" ? "زائر" : "Guest");
+      authHeaderBtn.textContent = currentStudent ? `👤 ${currentStudent.full_name.split(" ")[0]}` : (lang === "ar" ? "👤 دخول" : "👤 Login");
+      if (currentStudent) {
+        accName.textContent = `🎓 ${currentStudent.full_name}`;
+        accDetails.textContent = `${currentStudent.email} • ${currentStudent.phone} • ${currentStudent.grade} • ${currentStudent.age}`;
+        accSubBadge.textContent = lang === "ar" ? "مسجّل" : "Registered";
+        accSubBadge.className = "badge badge-ok";
+      } else {
+        accName.textContent = lang === "ar" ? "🎓 حساب الطالب" : "🎓 Student Account";
+        accDetails.textContent = lang === "ar" ? "لم يتم تسجيل البيانات بعد." : "Not registered yet.";
+        accSubBadge.textContent = lang === "ar" ? "غير مسجل" : "Unregistered";
+        accSubBadge.className = "badge badge-lock";
+      }
+
+      subjFilters.innerHTML = [
+        `<button class="pill ${activeSubjKey === "all" ? "active" : ""}" onclick="activeSubjKey='all';renderAll()">${t.all}</button>`,
+        ...SUBJECTS_META.map(s => `<button class="pill ${activeSubjKey === s.key ? "active" : ""}" onclick="activeSubjKey='${s.key}';renderAll()">${lang === "ar" ? s.ar : s.en}</button>`)
+      ].join("");
+
+      coursesGrid.innerHTML = SUBJECTS_META.filter(s => activeSubjKey === "all" || s.key === activeSubjKey).map(s => {
+        const count = state.media.filter(m => m.subject_key === s.key).length;
+        return `<div class="card"><div><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><h3>${lang === "ar" ? s.ar : s.en}</h3><span class="badge">${count}</span></div><p style="color:var(--muted);font-size:.88rem;">${lang === "ar" ? s.descAr : s.descEn}</p></div><div style="display:grid;gap:10px;"><div class="bar-bg"><div class="bar-fill" style="width:${s.progress}%"></div></div><button class="btn btn-primary" onclick="openCourseModal('${s.key}')">${t.open_subj}</button></div></div>`;
+      }).join("");
+
+      plansGrid.innerHTML = state.plans.map(p => {
+        const planName = lang === "ar" ? p.nameAr : p.nameEn;
+        const msg = encodeURIComponent(`مرحباً، حوّلت على المحفظة ${WALLET_NUM} وأريد تفعيل باقة: ${planName} (${p.price})`);
+        return `<div class="price-card ${p.featured ? "featured" : ""}"><div><span class="badge">${esc(lang === "ar" ? p.badgeAr : p.badgeEn)}</span><h3 style="font-size:1.2rem;font-weight:900;margin:8px 0 4px;">${esc(planName)}</h3><div class="price-num">${esc(p.price)} <small>${esc(lang === "ar" ? p.periodAr : p.periodEn)}</small></div><p style="color:var(--muted);font-size:.9rem;margin-top:8px;">${esc(lang === "ar" ? p.descAr : p.descEn)}</p></div><a class="btn ${p.featured ? "btn-primary" : ""}" href="https://wa.me/20${WA_NUM}?text=${msg}" target="_blank">${t.subscribe_now}</a></div>`;
+      }).join("");
+
+      askList.innerHTML = state.questions.length ? state.questions.map(q => `<div class="card"><span class="badge">${esc(q.subject)}</span><p style="font-weight:700;margin:8px 0;">${esc(q.question)}</p><div style="font-size:.86rem;color:var(--muted);">${q.answer ? "💬 " + esc(q.answer) : "⏳ بانتظار الرد..."}</div></div>`).join("") : `<div class="locked-box" style="grid-column:1/-1;">لا توجد أسئلة بعد.</div>`;
+
+      const days = lang === "ar" ? DAYS_AR : DAYS_EN;
+      schBody.innerHTML = days.map((d, i) => `<tr><td><strong>${d}</strong></td>${(state.schedule[i] || ["","","",""]).map((v, j) => `<td><input value="${esc(v)}" onchange="state.schedule[${i}][${j}]=this.value"/></td>`).join("")}</tr>`).join("");
+    }
+
+    function openCourseModal(key) {
+      const meta = SUBJECTS_META.find(s => s.key === key);
+      modalTitle.textContent = meta ? (lang === "ar" ? meta.ar : meta.en) : key;
+      const items = state.media.filter(m => m.subject_key === key);
+      modalItems.innerHTML = items.length ? items.map(m => `<div class="card"><h3>${esc(m.title)}</h3><a class="btn btn-primary" href="${esc(m.url)}" target="_blank">فتح المحتوى</a></div>`).join("") : `<div class="locked-box">لا يوجد محتوى مضاف لهذه المادة بعد.</div>`;
+      lessonModal.classList.add("show");
+    }
+
+    authForm.onsubmit = async e => {
+      e.preventDefault();
+      currentStudent = {
+        full_name: inName.value.trim(),
+        email: inEmail.value.trim().toLowerCase(),
+        phone: inPhone.value.trim(),
+        grade: inGrade.value,
+        age: Number(inAge.value) || null
+      };
+      localStorage.setItem(ST_KEY, JSON.stringify(currentStudent));
+      if (sb) {
+        try { await sb.from("students").upsert(currentStudent, { onConflict: "email" }); await pullCloud(false); } catch (_) {}
+      }
+      authModal.classList.remove("show");
+      renderAll();
+    };
+
+    askForm.onsubmit = async e => {
+      e.preventDefault();
+      const row = { student_name: currentStudent?.full_name || "طالب", student_email: currentStudent?.email || "", subject: askSubj.value, question: askText.value.trim() };
+      askText.value = "";
+      if (sb) {
+        try { await sb.from("questions").insert(row); await pullCloud(false); return; } catch (_) {}
+      }
+      state.questions.unshift({ ...row, answer: "" });
+      renderAll();
+    };
+
+    async function saveSchedule() {
+      localStorage.setItem("sf_schedule_v1", JSON.stringify(state.schedule));
+      if (sb) {
+        try { await sb.from("schedules").upsert({ owner_key: "default_class", grid: state.schedule, updated_at: new Date().toISOString() }); alert("تم حفظ الجدول سحابياً ✓"); return; } catch (_) {}
+      }
+      alert("تم حفظ الجدول محلياً ✓");
+    }
+
+    function updateCloudBadge(online, msg) {
+      cloudDot.classList.toggle("online", Boolean(online));
+      cloudStatusText.textContent = msg || (online ? "متصل سحابياً (Supabase Realtime)" : "وضع محلي — اضغط إعدادات السحابة للربط");
+      syncTag.textContent = online ? "● متصل سحابياً" : "● وضع محلي";
+    }
+    function openCloudModal() {
+      const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      sbUrl.value = cfg.url || "";
+      sbKey.value = cfg.key || "";
+      cloudModal.classList.add("show");
+    }
+    async function initCloudClient() {
+      const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      if (!cfg.url || !cfg.key || !window.supabase?.createClient) { updateCloudBadge(false); return; }
       try {
-        const raw = JSON.parse(localStorage.getItem(STORE_KEY)||"{}");
-        const def = baseState();
-        return { ...def, ...raw, brand:{...def.brand,...(raw.brand||{})}, plans:Array.isArray(raw.plans)&&raw.plans.length?raw.plans:def.plans };
-      } catch { return baseState(); }
+        sb = window.supabase.createClient(cfg.url, cfg.key);
+        await pullCloud(false);
+        sb.channel("sf-live").on("postgres_changes", { event: "*", schema: "public", table: "*" }, () => pullCloud(false)).subscribe();
+      } catch (_) { updateCloudBadge(false, "تعذّر الاتصال بالسحابة"); }
+    }
+    async function pullCloud(showToast = false) {
+      if (!sb) { if (showToast) openCloudModal(); return; }
+      try {
+        const [cfg, med, q, sch] = await Promise.all([
+          sb.from("platform_config").select("*").eq("id", "smart_flick_main").maybeSingle(),
+          sb.from("library_media").select("*").order("created_at", { ascending: false }),
+          sb.from("questions").select("*").order("created_at", { ascending: false }),
+          sb.from("schedules").select("*").eq("owner_key", "default_class").maybeSingle()
+        ]);
+        if (cfg?.data?.plans?.length) state.plans = cfg.data.plans;
+        if (Array.isArray(med?.data)) state.media = med.data;
+        if (Array.isArray(q?.data)) state.questions = q.data;
+        if (Array.isArray(sch?.data?.grid)) state.schedule = sch.data.grid;
+        renderAll();
+        updateCloudBadge(true, "متصل سحابياً — تمت المزامنة");
+        if (showToast) alert("تمت المزامنة ✓");
+      } catch (_) { updateCloudBadge(false, "خطأ في قراءة السحابة"); }
+    }
+    cloudForm.onsubmit = async e => {
+      e.preventDefault();
+      localStorage.setItem(CFG_KEY, JSON.stringify({ url: sbUrl.value.trim(), key: sbKey.value.trim() }));
+      cloudModal.classList.remove("show");
+      await initCloudClient();
+    };
+
+    // Safe 4D background
+    (function () {
+      const canvas = document.getElementById("bg3dCanvas");
+      if (!canvas || !window.THREE) return;
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 11;
+        const verts = [];
+        for (let i = 0; i < 16; i++) verts.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+        const edges = [];
+        for (let i = 0; i < 16; i++) for (let j = i+1; j < 16; j++) { const d = i^j; if (d && (d&(d-1))===0) edges.push([i,j]); }
+        const pos = new Float32Array(edges.length * 6);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        const mesh = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.35 }));
+        mesh.scale.setScalar(2.1);
+        scene.add(mesh);
+        window.addEventListener("resize", () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+        const clock = new THREE.Clock();
+        (function loop() {
+          requestAnimationFrame(loop);
+          const t = clock.getElapsedTime() * 0.45;
+          const proj = verts.map(v => {
+            const x = v[0]*Math.cos(t) - v[3]*Math.sin(t);
+            const w = v[0]*Math.sin(t) + v[3]*Math.cos(t);
+            const sc = 2.6 / (2.6 - w);
+            return [x*sc, v[1]*sc, v[2]*sc];
+          });
+          let k = 0;
+          for (const [a,b] of edges) { pos[k++]=proj[a][0]; pos[k++]=proj[a][1]; pos[k++]=proj[a][2]; pos[k++]=proj[b][0]; pos[k++]=proj[b][1]; pos[k++]=proj[b][2]; }
+          geo.attributes.position.needsUpdate = true;
+          renderer.render(scene, camera);
+        })();
+      } catch (_) {}
     })();
 
-    let adminUnlocked = false;
-    const blobs = new Map();
-    const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-    const toast = m => { const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2500); };
-    const copyWallet = () => navigator.clipboard?.writeText(state.brand.wallet).then(()=>toast("تم نسخ رقم المحفظة ✓"));
-
-    const toYT = u => { const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/); return m?`https://www.youtube.com/embed/${m[1]}`:""; };
-    const toDR = u => { const m=String(u||"").match(/\/d\/([A-Za-z0-9_-]+)/); return m?`https://drive.google.com/file/d/${m[1]}/preview`:""; };
-
-    function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-    function openView(v){ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v)); document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v)); }
-
-    function renderBrandAndPlans(){
-      const b = state.brand;
-      brandTitle.textContent = b.title;
-      splashTitle.textContent = b.title.split("·")[0].trim();
-      heroTitle.textContent = b.hero;
-      heroDesc.textContent = b.desc;
-      dispWa.textContent = b.wa;
-      dispWallet.textContent = b.wallet;
-      dispEmail.textContent = b.email;
-      dispYt.textContent = b.ytHandle;
-      const waLink = `https://wa.me/${String(b.wa).replace(/\D/g,"")}`;
-      hdrWa.href = waLink; heroWa.href = waLink; cardWa.href = waLink;
-      cardEmail.href = `mailto:${encodeURIComponent(b.email)}?subject=${encodeURIComponent("اشتراك "+b.title)}`;
-      heroYt.href = b.ytUrl; cardYt.href = b.ytUrl;
-
-      plansGrid.innerHTML = state.plans.map(p=>`<div class="plan-card"><div><span class="tag">${esc(p.badge)}</span><h3>${esc(p.name)}</h3><div class="plan-price">${esc(p.price)} <span>${esc(p.period)}</span></div><p class="lead" style="font-size:.9rem;margin-top:6px;">${esc(p.desc)}</p></div><a class="btn btn-gold" href="${waLink}?text=${encodeURIComponent("اشتراك "+p.name+" ("+p.price+")")}" target="_blank" rel="noopener">اشترك الآن</a></div>`).join("");
-
-      adminPlansList.innerHTML = state.plans.map((p,i)=>`<div class="media-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;"><div><strong>${esc(p.name)}</strong> — <span style="color:var(--gold);">${esc(p.price)}</span></div><button class="btn-rose" type="button" onclick="delPlan(${i})">حذف</button></div>`).join("");
-
-      cfgTitle.value = b.title; cfgHero.value = b.hero; cfgDesc.value = b.desc;
-      cfgWa.value = b.wa; cfgWallet.value = b.wallet; cfgEmail.value = b.email;
-      cfgYtUrl.value = b.ytUrl; cfgYtHandle.value = b.ytHandle;
-      cfgAdminPass.value = state.adminPass; cfgSbUrl.value = state.sbUrl; cfgSbKey.value = state.sbKey; cfgRowId.value = state.rowId;
-    }
-
-    function renderMedia(){
-      mediaGrid.innerHTML = state.media.map(item=>{
-        const yt = item.source==="youtube" ? toYT(item.url) : "";
-        const dr = item.source==="drive" ? toDR(item.url) : "";
-        const blob = item.localKey ? blobs.get(item.localKey) : "";
-        let view = `<div class="doc-box"><div><strong>${esc(item.fileName||item.source)}</strong><br><a href="${esc(item.url||"#")}" target="_blank" rel="noopener" style="color:var(--cyan);">فتح الملف</a></div></div>`;
-        if(yt||dr) view = `<iframe class="media-frame" src="${esc(yt||dr)}" allowfullscreen loading="lazy"></iframe>`;
-        else if(blob && item.isVideo) view = `<video class="media-frame" src="${esc(blob)}" controls></video>`;
-        const delBtn = adminUnlocked ? `<button class="btn-rose" type="button" onclick="delMedia(${item.id})">حذف</button>` : "";
-        return `<div class="media-card"><strong>${esc(item.title)}</strong>${view}${delBtn}</div>`;
-      }).join("");
-    }
-
-    function renderAsk(){
-      askFeed.innerHTML = state.questions.map(q=>`<div class="bubble q"><small>${esc(q.student||"طالب")} · ${esc(q.subject)}</small>${esc(q.q)}</div><div class="bubble a"><small>المعلم</small>${esc(q.a||"بانتظار رد الإدارة...")}</div>`).join("");
-      adminQuestions.innerHTML = state.questions.map((q,i)=>`<div class="media-card" style="margin-bottom:10px;"><strong>${esc(q.student||"طالب")} — ${esc(q.subject)}:</strong><div>${esc(q.q)}</div><div style="display:flex;gap:8px;"><input id="rep_${i}" type="text" value="${esc(q.a||"")}" placeholder="اكتب الرد..." style="flex:1;" /><button class="btn-grad" type="button" onclick="replyQ(${i})">حفظ الرد</button></div></div>`).join("");
-    }
-
-    function renderSchedule(){
-      schRows.innerHTML = DAYS.map((day,d)=>`<tr><td><strong>${day}</strong></td>${(state.schedule[d]||["","","",""]).map((v,s)=>`<td><input type="text" value="${esc(v)}" onchange="setSlot(${d},${s},this.value)" /></td>`).join("")}</tr>`).join("");
-    }
-
-    function renderUsers(){ usersRows.innerHTML = state.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.phone)}</td><td>${esc(u.age)}</td></tr>`).join(""); }
-
-    function saveBrandConfig(){
-      state.brand = { title:cfgTitle.value.trim(), hero:cfgHero.value.trim(), desc:cfgDesc.value.trim(), wa:cfgWa.value.trim(), wallet:cfgWallet.value.trim(), email:cfgEmail.value.trim(), ytUrl:cfgYtUrl.value.trim(), ytHandle:cfgYtHandle.value.trim() };
-      save(); renderBrandAndPlans(); pushCloud(); toast("تم حفظ الهوية والتواصل ✓");
-    }
-    function addPlan(){
-      if(!pName.value.trim()||!pPrice.value.trim()) return;
-      state.plans.push({ badge:pBadge.value.trim()||"باقة", name:pName.value.trim(), price:pPrice.value.trim(), period:pPeriod.value.trim()||"", desc:pDesc.value.trim() });
-      pBadge.value=pName.value=pPrice.value=pPeriod.value=pDesc.value="";
-      save(); renderBrandAndPlans(); pushCloud(); toast("تمت إضافة الباقة ✓");
-    }
-    function delPlan(i){ state.plans.splice(i,1); save(); renderBrandAndPlans(); pushCloud(); }
-    function saveCloudConfig(){ state.adminPass = cfgAdminPass.value.trim()||state.adminPass; state.sbUrl = cfgSbUrl.value.trim(); state.sbKey = cfgSbKey.value.trim(); state.rowId = cfgRowId.value.trim()||"smart_flick_main"; save(); toast("تم حفظ إعدادات الإدارة والسحابة ✓"); }
-    function exportJson(){ const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="smart-flick-backup.json"; a.click(); }
-
-    function delMedia(id){ if(!adminUnlocked) return; state.media = state.media.filter(x=>x.id!==id); save(); renderMedia(); pushCloud(); }
-    function replyQ(i){ if(!adminUnlocked) return; state.questions[i].a = document.getElementById(`rep_${i}`).value.trim(); save(); renderAsk(); pushCloud(); toast("تم حفظ الرد ✓"); }
-    function setSlot(d,s,v){ if(!Array.isArray(state.schedule[d])) state.schedule[d]=["","","",""]; state.schedule[d][s]=v; save(); }
-
-    async function pushCloud(){
-      try{
-        const r = await fetch(`${state.sbUrl}/rest/v1/${SB_TABLE}?on_conflict=id`,{ method:"POST", headers:{"Content-Type":"application/json","apikey":state.sbKey,"Authorization":`Bearer ${state.sbKey}`,"Prefer":"resolution=merge-duplicates,return=minimal"}, body:JSON.stringify([{id:state.rowId,data:state}]) });
-        if(!r.ok) throw 0;
-        toast("تمت المزامنة السحابية ✓");
-      }catch{ toast("تم الحفظ محلياً"); }
-    }
-    async function pullCloud(){
-      try{
-        const r = await fetch(`${state.sbUrl}/rest/v1/${SB_TABLE}?id=eq.${encodeURIComponent(state.rowId)}&select=data`,{headers:{"apikey":state.sbKey,"Authorization":`Bearer ${state.sbKey}`}});
-        if(!r.ok) throw 0;
-        const rows = await r.json();
-        if(rows?.[0]?.data){ state={...baseState(),...rows[0].data}; save(); mount(); }
-      }catch{}
-    }
-
-    function applyLang(code){
-      state.lang = code;
-      document.documentElement.lang = code;
-      document.documentElement.dir = RTL.has(code) ? "rtl" : "ltr";
-      document.cookie = `googtrans=/ar/${code};path=/`;
-      const gt = document.querySelector(".goog-te-combo");
-      if(gt){ gt.value = code; gt.dispatchEvent(new Event("change")); }
-      save();
-    }
-
-    function mount(){
-      langSelect.innerHTML = LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
-      langSelect.value = state.lang || "ar";
-      document.documentElement.setAttribute("data-theme", state.theme || "dark");
-      document.documentElement.dir = RTL.has(state.lang) ? "rtl" : "ltr";
-      kpiMedia.textContent = state.media.length;
-      kpiAsk.textContent = state.questions.length;
-      userBadge.textContent = state.currentUser ? `${state.currentUser.name} · ${state.currentUser.email}` : "حساب الطالب";
-      renderBrandAndPlans(); renderMedia(); renderAsk(); renderSchedule(); renderUsers(); save();
-      authGate.classList.toggle("show", !state.currentUser);
-    }
-
-    document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
-    document.querySelectorAll(".admin-tab").forEach(b=>b.addEventListener("click",()=>{
-      document.querySelectorAll(".admin-tab").forEach(x=>x.classList.remove("active"));
-      document.querySelectorAll(".admin-sec").forEach(x=>x.classList.remove("active"));
-      b.classList.add("active"); document.getElementById(b.dataset.sec).classList.add("active");
-    }));
-    langSelect.addEventListener("change",e=>applyLang(e.target.value));
-    themeToggle.addEventListener("click",()=>{ state.theme = state.theme==="dark"?"light":"dark"; document.documentElement.setAttribute("data-theme",state.theme); save(); });
-    saveSch.addEventListener("click",()=>{ save(); pushCloud(); });
-
-    regForm.addEventListener("submit",e=>{
-      e.preventDefault();
-      const u = { name:regName.value.trim(), email:regEmail.value.trim(), phone:regPhone.value.trim(), password:regPass.value, age:regAge.value.trim() };
-      state.currentUser = u; state.users.unshift(u); save(); renderUsers(); pushCloud(); authGate.classList.remove("show");
-    });
-    askForm.addEventListener("submit",e=>{
-      e.preventDefault();
-      state.questions.push({ id:Date.now(), student:state.currentUser?.name||"طالب", subject:askSubject.value.trim(), q:askText.value.trim(), a:"" });
-      askText.value=""; save(); renderAsk(); pushCloud();
-    });
-    adminUnlockBtn.addEventListener("click",()=>{
-      if(adminPassInput.value === state.adminPass){
-        adminUnlocked = true; adminLockBox.style.display="none"; adminPanel.style.display="block";
-        renderBrandAndPlans(); renderMedia(); renderAsk(); renderUsers(); toast("تم فتح لوحة الإدارة الشاملة ✓");
-      } else toast("كلمة المرور غير صحيحة");
-    });
-    adminMediaForm.addEventListener("submit",e=>{
-      e.preventDefault(); if(!adminUnlocked) return;
-      const file = mFile.files?.[0];
-      let localKey="", isVideo=false, fileName="";
-      if(file){ localKey=String(Date.now()); blobs.set(localKey,URL.createObjectURL(file)); isVideo=file.type.startsWith("video/"); fileName=file.name; }
-      state.media.unshift({ id:Date.now(), title:mTitle.value.trim(), source:mSource.value, url:mUrl.value.trim(), localKey, isVideo, fileName });
-      e.target.reset(); save(); renderMedia(); pushCloud(); toast("تم نشر المحتوى ✓");
-    });
-
-    window.googleTranslateElementInit = () => new google.translate.TranslateElement({ pageLanguage:"ar", autoDisplay:false }, "google_translate_element");
-    setTimeout(()=>splash.classList.add("hide"), 1300);
-    mount(); pullCloud();
+    applyLang();
+    initCloudClient();
   </script>
-  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 </body>
 </html>
